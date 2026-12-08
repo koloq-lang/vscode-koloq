@@ -1,0 +1,147 @@
+{
+  "Program": {
+    "prefix": "program",
+    "body": [
+      "; ${1:prog}: ${2:what it does}",
+      ".export main",
+      ".extern native io_println fn",
+      "",
+      ".text",
+      "    .fn main()",
+      "    .text",
+      "        mov (string) r1, \"${3:Hello, NXA}\"",
+      "        calln r0, io_println, 1",
+      "        ret",
+      "    .end"
+    ],
+    "description": "An NXA program: main prints a line"
+  },
+  "Function": {
+    "prefix": ".fn",
+    "body": [
+      ".fn ${1:name}(${2:n : int32}) -> ${3:int32}",
+      ".local",
+      "    ${4:total : int32}",
+      ".text",
+      "    ${0:add total, n, n}",
+      "    ret ${5:total}",
+      ".end"
+    ],
+    "description": "A function: its parameters, its locals, its body"
+  },
+  "Block": {
+    "prefix": ".block",
+    "body": [
+      ".block ${1:name}",
+      ".local",
+      "    ${2:i : int64}",
+      ".text",
+      "    ${0:mov i, 0}",
+      ".end"
+    ],
+    "description": "A block: a scope with its own locals"
+  },
+  "Label": {
+    "prefix": "label",
+    "body": ["${1:loop}:"],
+    "description": "A label of the function"
+  },
+  "Loop": {
+    "prefix": "loop",
+    "body": [
+      "${1:loop}:",
+      "    jge ${2:i}, ${3:n}, ${4:done}",
+      "    ${0}",
+      "    add $2, $2, 1",
+      "    jmp $1",
+      "$4:"
+    ],
+    "description": "A counted loop: a fused jump out, a jump back"
+  },
+  "Call": {
+    "prefix": "callk",
+    "body": [
+      "mov r${1:2}, ${2:15}",
+      "callk r${3:1}, ${4:function}, ${5:1}"
+    ],
+    "description": "A call: the arguments in d+1 … d+n, the result in d"
+  },
+  "Try": {
+    "prefix": "try",
+    "body": [
+      "try ${1:handler}",
+      "${0}",
+      "try_end",
+      "jmp ${2:after}",
+      "$1:",
+      "exc ${3:r9}",
+      "$2:"
+    ],
+    "description": "A try region, its handler reading the exception"
+  },
+  "Extern": {
+    "prefix": ".extern",
+    "body": ".extern ${1|native ,|}${2:symbol} ${3|fn,data,label|}",
+    "description": "Declare a symbol of another unit: a function, data, a label"
+  },
+  "Extern Type": {
+    "prefix": ".extern type",
+    "body": ".extern ${1:Point} type ${2|struct,enum,class,actor class,interface,actor interface|}",
+    "description": "Declare a type of another unit and what it is (an alias written in place is taken too: ptr<T>, array<T, N>, a base type)"
+  },
+  "Extern From": {
+    "prefix": ".extern from",
+    "body": ".extern ${1:symbol} ${2|fn,data,type|} from ${3:library} ${4:package} ${5:1.0.0} = 0x${6:0000000000000000}",
+    "description": "A symbol, the library, package and version it comes from, and its fingerprint (the compatibility section; nxa computes it with the library on -L)"
+  },
+  "Package": {
+    "prefix": ".package",
+    "body": ".package ${1:name} ${2:1.0.0}",
+    "description": "The package of the compatibility section: what the .export lines offer"
+  },
+  "Export": {
+    "prefix": ".export",
+    "body": ".export ${1:symbol}",
+    "description": "Export a function, a global or a type"
+  },
+  "Export Required": {
+    "prefix": ".export required",
+    "body": ".export required ${1:symbol}",
+    "description": "Export a symbol the linker must keep"
+  },
+  "Struct Type": {
+    "prefix": "struct",
+    "body": "${1:Point} : struct { ${2:x : int32, y : int32} }",
+    "description": "A struct type, in .type"
+  },
+  "Actor Class": {
+    "prefix": "actor class",
+    "body": "${1:Counter} : actor class extends ${2:koloq_actor} { ${3:count : int32} }",
+    "description": "An actor class, in .type"
+  },
+  "Future Type": {
+    "prefix": "future",
+    "body": "future<${1:T}>",
+    "description": "A future type"
+  },
+  "Interface Type": {
+    "prefix": "interface",
+    "body": "${1:Shape} : ${2|interface,actor interface|} { @${3:area} : fn(ptr) -> ${4:int64} }",
+    "description": "An interface: its methods as signatures, no function"
+  },
+  "Class Implements": {
+    "prefix": "class implements",
+    "body": "${1:Square} : class implements ${2:Shape} { ${3:public n : int64}, public virtual @${4:area} : fn(ptr) -> ${5:int64} }",
+    "description": "A class that implements interfaces: each of their methods in its own"
+  },
+  "Signal Receiver": {
+    "prefix": "handles",
+    "body": [
+      ".fn ${1:Display}@${2:show}(self : ${1:Display}, ${3:track : string}) handles ${4:PlayerApi}.${5:trackChanged}",
+      ".text",
+      "    ${0:ret}",
+      ".end"
+    ],
+    "description": "A method that receives a signal, named by its type and its name"
+  }
+}

@@ -1,0 +1,45 @@
+name: ci
+
+# On each push and pull request: the extension compiles, and its .vsix is built the way
+# vscode-publish builds it. The integration tests (npm test) need the Koloq toolchain and
+# VS Code; they join this workflow once the toolchain can be installed from the releases of
+# koloq-lang/koloq by an action.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    runs-on: ubuntu-24.04
+    env:
+      VSCE: '@vscode/vsce@4.1.1'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Dependencies
+        run: npm ci
+
+      - name: Compile
+        run: npm run compile
+
+      # vscode:prepublish compiles and bundles (dist/extension.js); .vscodeignore keeps the
+      # sources, the tests and the maps out.
+      - name: Package
+        run: |
+          vsix="$(node -p 'require("./package.json").name')-$(node -p 'require("./package.json").version').vsix"
+          npx --yes "$VSCE" package --out "$RUNNER_TEMP/$vsix"
+          echo "VSIX=$vsix" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vsix
+          path: ${{ runner.temp }}/${{ env.VSIX }}
+          retention-days: 7

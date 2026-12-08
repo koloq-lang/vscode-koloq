@@ -1,0 +1,1537 @@
+{
+  "name": "vscode-koloq",
+  "displayName": "Koloq",
+  "description": "Visual Studio Code support for Koloq: syntax highlighting, LSP language server, build integration, and debugging.",
+  "version": "0.20.0",
+  "publisher": "koloq",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/koloq-lang/vscode-koloq.git"
+  },
+  "icon": "icons/koloq-icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "koloq": {
+    "toolchain": ">=1.0.0-beta.6"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Formatters",
+    "Debuggers"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "iconThemes": [
+      {
+        "id": "koloq-icons",
+        "label": "Koloq File Icons",
+        "path": "./icons/koloq-icon-theme.json"
+      }
+    ],
+    "languages": [
+      {
+        "id": "koloq",
+        "aliases": [
+          "Koloq",
+          "kq"
+        ],
+        "extensions": [
+          ".kq"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/kq-file.svg",
+          "dark": "./icons/kq-file.svg"
+        }
+      },
+      {
+        "id": "koloq-kqx",
+        "aliases": [
+          "Koloq Executable",
+          "kqx"
+        ],
+        "extensions": [
+          ".kqx"
+        ],
+        "icon": {
+          "light": "./icons/kqx-file.svg",
+          "dark": "./icons/kqx-file.svg"
+        }
+      },
+      {
+        "id": "koloq-kqo",
+        "aliases": [
+          "Koloq Object",
+          "kqo"
+        ],
+        "extensions": [
+          ".kqo"
+        ],
+        "icon": {
+          "light": "./icons/kqo-file.svg",
+          "dark": "./icons/kqo-file.svg"
+        }
+      },
+      {
+        "id": "koloq-kqs",
+        "aliases": [
+          "Koloq Static Library",
+          "kqs"
+        ],
+        "extensions": [
+          ".kqs"
+        ],
+        "icon": {
+          "light": "./icons/kqs-file.svg",
+          "dark": "./icons/kqs-file.svg"
+        }
+      },
+      {
+        "id": "koloq-kqd",
+        "aliases": [
+          "Koloq Dynamic Library",
+          "kqd"
+        ],
+        "extensions": [
+          ".kqd"
+        ],
+        "icon": {
+          "light": "./icons/kqd-file.svg",
+          "dark": "./icons/kqd-file.svg"
+        }
+      },
+      {
+        "id": "koloq-manifest",
+        "aliases": [
+          "Koloq Manifest",
+          "koloq.toml"
+        ],
+        "filenames": [
+          "koloq.toml"
+        ],
+        "configuration": "./language-configuration-toml.json"
+      },
+      {
+        "id": "koloq-cases",
+        "aliases": [
+          "Koloq Test Cases",
+          "cases.toml"
+        ],
+        "filenames": [
+          "cases.toml"
+        ],
+        "configuration": "./language-configuration-toml.json"
+      },
+      {
+        "id": "koloq-kqp",
+        "aliases": [
+          "Koloq Built Package",
+          "kqp"
+        ],
+        "extensions": [
+          ".kqp"
+        ],
+        "configuration": "./language-configuration-toml.json",
+        "icon": {
+          "light": "./icons/kqp-file.svg",
+          "dark": "./icons/kqp-file.svg"
+        }
+      },
+      {
+        "id": "koloq-actor",
+        "aliases": [
+          "Koloq Actor Descriptor",
+          "actor"
+        ],
+        "extensions": [
+          ".actor"
+        ],
+        "configuration": "./language-configuration-toml.json",
+        "icon": {
+          "light": "./icons/actor-file.svg",
+          "dark": "./icons/actor-file.svg"
+        }
+      },
+      {
+        "id": "koloq-runtime",
+        "aliases": [
+          "Koloq Runtime Configuration",
+          "runtime.toml"
+        ],
+        "filenames": [
+          "runtime.toml"
+        ],
+        "configuration": "./language-configuration-toml.json",
+        "icon": {
+          "light": "./icons/actor-file.svg",
+          "dark": "./icons/actor-file.svg"
+        }
+      },
+      {
+        "id": "koloq-lock",
+        "aliases": [
+          "Koloq Lock",
+          "koloq.lock"
+        ],
+        "filenames": [
+          "koloq.lock"
+        ],
+        "configuration": "./language-configuration-toml.json"
+      },
+      {
+        "id": "koloq-config",
+        "aliases": [
+          "Koloq Configuration",
+          "config.toml"
+        ],
+        "filenamePatterns": [
+          "**/.koloq/config.toml"
+        ],
+        "configuration": "./language-configuration-toml.json"
+      },
+      {
+        "id": "koloq-policy",
+        "aliases": [
+          "Koloq Compilation Policy",
+          "policy.toml"
+        ],
+        "filenamePatterns": [
+          "*.policy.toml"
+        ],
+        "configuration": "./language-configuration-toml.json"
+      },
+      {
+        "id": "koloq-schema",
+        "aliases": [
+          "Koloq Configuration Schema",
+          "schema.toml"
+        ],
+        "filenamePatterns": [
+          "*.schema.toml"
+        ],
+        "configuration": "./language-configuration-toml.json"
+      },
+      {
+        "id": "nxa",
+        "aliases": [
+          "NXA",
+          "Koloq Assembly"
+        ],
+        "extensions": [
+          ".kqa"
+        ],
+        "configuration": "./language-configuration-nxa.json",
+        "icon": {
+          "light": "./icons/nxa-file.svg",
+          "dark": "./icons/nxa-file.svg"
+        }
+      },
+      {
+        "id": "kqdis",
+        "aliases": [
+          "KQDIS",
+          "Koloq Disassembly"
+        ],
+        "configuration": "./language-configuration-nxa.json",
+        "firstLine": "^NXD Dynamic Library Disassembly\\s*$",
+        "icon": {
+          "light": "./icons/kqdis-file.svg",
+          "dark": "./icons/kqdis-file.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "koloq",
+        "scopeName": "source.koloq",
+        "path": "./syntaxes/koloq.tmLanguage.json"
+      },
+      {
+        "language": "koloq-manifest",
+        "scopeName": "source.toml.koloq",
+        "path": "./syntaxes/toml.tmLanguage.json"
+      },
+      {
+        "language": "koloq-kqp",
+        "scopeName": "source.toml.koloq",
+        "path": "./syntaxes/toml.tmLanguage.json"
+      },
+      {
+        "language": "koloq-config",
+        "scopeName": "source.toml.koloq",
+        "path": "./syntaxes/toml.tmLanguage.json"
+      },
+      {
+        "language": "koloq-policy",
+        "scopeName": "source.toml.koloq",
+        "path": "./syntaxes/toml.tmLanguage.json"
+      },
+      {
+        "language": "koloq-schema",
+        "scopeName": "source.toml.koloq",
+        "path": "./syntaxes/toml.tmLanguage.json"
+      },
+      {
+        "language": "koloq-lock",
+        "scopeName": "source.toml.koloq",
+        "path": "./syntaxes/toml.tmLanguage.json"
+      },
+      {
+        "language": "koloq-cases",
+        "scopeName": "source.toml.koloq",
+        "path": "./syntaxes/toml.tmLanguage.json"
+      },
+      {
+        "language": "koloq-actor",
+        "scopeName": "source.toml.koloq",
+        "path": "./syntaxes/toml.tmLanguage.json"
+      },
+      {
+        "language": "koloq-runtime",
+        "scopeName": "source.toml.koloq",
+        "path": "./syntaxes/toml.tmLanguage.json"
+      },
+      {
+        "language": "nxa",
+        "scopeName": "source.nxa",
+        "path": "./syntaxes/nxa.tmLanguage.json"
+      },
+      {
+        "language": "kqdis",
+        "scopeName": "source.kqdis",
+        "path": "./syntaxes/kqdis.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "koloq",
+        "path": "./snippets/koloq.code-snippets"
+      },
+      {
+        "language": "koloq-manifest",
+        "path": "./snippets/koloq-toml.code-snippets"
+      },
+      {
+        "language": "nxa",
+        "path": "./snippets/nxa.code-snippets"
+      }
+    ],
+    "commands": [
+      {
+        "command": "koloq.restartLsp",
+        "title": "Koloq: Restart Language Server",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.build",
+        "title": "Koloq: Build Project / Workspace",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.buildRelease",
+        "title": "Koloq: Build Project (Release)",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.run",
+        "title": "Koloq: Run Project",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.runWithArgs",
+        "title": "Koloq: Run Project with Arguments...",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.test",
+        "title": "Koloq: Run Tests",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.clean",
+        "title": "Koloq: Clean Project (.koloq/ & target/)",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.lock",
+        "title": "Koloq: Update Lockfile (koloq.lock)",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.envDoctor",
+        "title": "Koloq: Environment Doctor",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.tree",
+        "title": "Koloq: Show Dependency Tree",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.openrpc",
+        "title": "Koloq: Write OpenRPC Document",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.contractCheck",
+        "title": "Koloq: Check Interface Contract",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.selectProfile",
+        "title": "Koloq: Switch Build Profile",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.init",
+        "title": "Koloq: Initialize Package (koloq.toml)",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.new",
+        "title": "Koloq: New Package (koloq new)",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.add",
+        "title": "Koloq: Add Dependency...",
+        "category": "Koloq",
+        "icon": "$(add)"
+      },
+      {
+        "command": "koloq.package.remove",
+        "title": "Koloq: Remove Dependency (koloq remove)",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.runCurrentFile",
+        "title": "Koloq: Run Package of Current File",
+        "category": "Koloq",
+        "icon": "$(play)"
+      },
+      {
+        "command": "koloq.doc.generate",
+        "title": "Koloq: Generate Documentation",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.doc.preview",
+        "title": "Koloq: Preview Documentation",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.doc.openBrowser",
+        "title": "Koloq: Open Documentation in Browser",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.debug.currentFile",
+        "title": "Koloq: Debug Current File",
+        "category": "Koloq",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "koloq.debug.stepIntoProgram",
+        "title": "Koloq: Debug Current File, Stopping at the Start of main",
+        "category": "Koloq",
+        "icon": "$(debug-step-into)"
+      },
+      {
+        "command": "koloq.debug.project",
+        "title": "Koloq: Debug Project (koloq)",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.packages.refresh",
+        "title": "Refresh",
+        "category": "Koloq",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "koloq.packages.fetch",
+        "title": "Fetch Dependencies",
+        "category": "Koloq",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "koloq.packages.lock",
+        "title": "Lock Dependencies",
+        "category": "Koloq",
+        "icon": "$(lock)"
+      },
+      {
+        "command": "koloq.package.release",
+        "title": "Release Package...",
+        "category": "Koloq",
+        "icon": "$(tag)"
+      },
+      {
+        "command": "koloq.package.pack",
+        "title": "Pack Package (.kqp)...",
+        "category": "Koloq",
+        "icon": "$(package)"
+      },
+      {
+        "command": "koloq.kqp.show",
+        "title": "Show Built Package",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.kqp.showSbom",
+        "title": "Show Bill of Materials",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.packages.showKqp",
+        "title": "Show Built Package",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.kqp.verify",
+        "title": "Verify Built Package...",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.kqp.publish",
+        "title": "Publish Built Package...",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.kqp.newKey",
+        "title": "New Signing Key...",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.moveToDependencies",
+        "title": "Move Test Dependency to [dependencies]",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.package.addResolved",
+        "title": "Add Resolved Dependency",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.manifest.lockNow",
+        "title": "Lock Now",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.packages.removeDependency",
+        "title": "Remove Dependency",
+        "category": "Koloq",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "koloq.packages.updateDependency",
+        "title": "Update Dependency",
+        "category": "Koloq",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "koloq.packages.why",
+        "title": "Why Is It Here?",
+        "category": "Koloq",
+        "icon": "$(question)"
+      },
+      {
+        "command": "koloq.packages.revealGlobal",
+        "title": "Reveal Global Library File",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.packages.runTool",
+        "title": "Run Tool…",
+        "category": "Koloq",
+        "icon": "$(play)"
+      },
+      {
+        "command": "koloq.packages.openDependency",
+        "title": "Open Its koloq.toml",
+        "category": "Koloq",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "koloq.package.selectMember",
+        "title": "Koloq: Select Workspace Member",
+        "category": "Koloq"
+      },
+      {
+        "command": "nxa.showInstructionHelp",
+        "title": "NXA: Show Instruction Help",
+        "category": "Koloq",
+        "icon": "$(book)"
+      },
+      {
+        "command": "koloq.kqa.disassemble",
+        "title": "Disassemble",
+        "category": "Koloq",
+        "icon": "$(file-binary)"
+      },
+      {
+        "command": "koloq.kqa.showInstructions",
+        "title": "Show Instructions for This Line",
+        "category": "Koloq",
+        "icon": "$(symbol-operator)"
+      },
+      {
+        "command": "koloq.toolchain.check",
+        "title": "Check Toolchain",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.kqp.run",
+        "title": "Run Application...",
+        "category": "Koloq",
+        "icon": "$(play)"
+      },
+      {
+        "command": "koloq.kqp.install",
+        "title": "Install Application...",
+        "category": "Koloq",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "koloq.installed.refresh",
+        "title": "Refresh",
+        "category": "Koloq",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "koloq.installed.run",
+        "title": "Run Installed Program...",
+        "category": "Koloq",
+        "icon": "$(play)"
+      },
+      {
+        "command": "koloq.installed.upgrade",
+        "title": "Upgrade Application",
+        "category": "Koloq",
+        "icon": "$(arrow-circle-up)"
+      },
+      {
+        "command": "koloq.installed.upgradeAll",
+        "title": "Upgrade All Applications",
+        "category": "Koloq",
+        "icon": "$(arrow-circle-up)"
+      },
+      {
+        "command": "koloq.installed.reconfigure",
+        "title": "Reconfigure Application...",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.installed.uninstall",
+        "title": "Uninstall Application...",
+        "category": "Koloq",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "koloq.installed.reveal",
+        "title": "Reveal Installation",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.profile.run",
+        "title": "Profile Program",
+        "category": "Koloq",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "koloq.profile.compare",
+        "title": "Compare Profiles",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.profile.export",
+        "title": "Export Profile...",
+        "category": "Koloq",
+        "icon": "$(export)"
+      },
+      {
+        "command": "koloq.packages.build",
+        "title": "Build",
+        "category": "Koloq",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "koloq.packages.run",
+        "title": "Run",
+        "category": "Koloq",
+        "icon": "$(play)"
+      },
+      {
+        "command": "koloq.packages.debug",
+        "title": "Debug",
+        "category": "Koloq",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "koloq.packages.clean",
+        "title": "Clean...",
+        "category": "Koloq",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "koloq.runtime.createDescriptor",
+        "title": "Create Actor Descriptor",
+        "category": "Koloq"
+      },
+      {
+        "command": "koloq.profile.delete",
+        "title": "Delete Profile",
+        "category": "Koloq",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "koloq.profile.hideCosts",
+        "title": "Hide Profile Costs",
+        "category": "Koloq",
+        "enablement": "koloq.profileMargin"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "koloq.package.add",
+          "when": "editorLangId == koloq-manifest",
+          "group": "navigation"
+        },
+        {
+          "command": "koloq.profile.export",
+          "when": "activeCustomEditorId == koloq.profileViewer",
+          "group": "navigation"
+        }
+      ],
+      "editor/title/run": [
+        {
+          "command": "koloq.runCurrentFile",
+          "group": "navigation@1",
+          "when": "editorLangId == koloq"
+        },
+        {
+          "command": "koloq.debug.currentFile",
+          "group": "navigation@2",
+          "when": "editorLangId == koloq"
+        },
+        {
+          "command": "koloq.profile.run",
+          "group": "navigation@3",
+          "when": "editorLangId == koloq && koloq.profiler"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "koloq.packages.refresh",
+          "when": "view == koloqPackages",
+          "group": "navigation@2"
+        },
+        {
+          "command": "koloq.packages.lock",
+          "when": "view == koloqPackages && koloq.packagesLockDrift",
+          "group": "navigation@1"
+        },
+        {
+          "command": "koloq.package.clean",
+          "when": "view == koloqPackages",
+          "group": "2_project@1"
+        },
+        {
+          "command": "koloq.packages.fetch",
+          "when": "view == koloqPackages",
+          "group": "2_project@2"
+        },
+        {
+          "command": "koloq.package.add",
+          "when": "view == koloqPackages",
+          "group": "navigation@0"
+        },
+        {
+          "command": "koloq.installed.refresh",
+          "when": "view == koloqInstalled",
+          "group": "navigation@9"
+        },
+        {
+          "command": "koloq.kqp.install",
+          "when": "view == koloqInstalled",
+          "group": "navigation@1"
+        },
+        {
+          "command": "koloq.installed.upgradeAll",
+          "when": "view == koloqInstalled",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "koloq.packages.updateDependency",
+          "when": "view == koloqPackages && viewItem =~ /^koloqDependency/",
+          "group": "inline@1"
+        },
+        {
+          "command": "koloq.packages.removeDependency",
+          "when": "view == koloqPackages && viewItem =~ /^koloqDependency/",
+          "group": "inline@2"
+        },
+        {
+          "command": "koloq.packages.showKqp",
+          "when": "view == koloqPackages && viewItem == koloqDependencyKqp"
+        },
+        {
+          "command": "koloq.packages.why",
+          "when": "view == koloqPackages && viewItem =~ /koloqDependency|koloqLocked|koloqGlobal|koloqTool/",
+          "group": "1_info"
+        },
+        {
+          "command": "koloq.packages.revealGlobal",
+          "when": "view == koloqPackages && viewItem == koloqGlobal",
+          "group": "1_info"
+        },
+        {
+          "command": "koloq.packages.runTool",
+          "when": "view == koloqPackages && viewItem == koloqTool",
+          "group": "inline"
+        },
+        {
+          "command": "koloq.packages.runTool",
+          "when": "view == koloqPackages && viewItem == koloqTool",
+          "group": "0_run"
+        },
+        {
+          "command": "koloq.packages.build",
+          "when": "view == koloqPackages && viewItem =~ /^koloqPackage/",
+          "group": "0_run@1"
+        },
+        {
+          "command": "koloq.packages.run",
+          "when": "view == koloqPackages && viewItem == koloqPackageProgram",
+          "group": "0_run@2"
+        },
+        {
+          "command": "koloq.packages.debug",
+          "when": "view == koloqPackages && viewItem == koloqPackageProgram",
+          "group": "0_run@3"
+        },
+        {
+          "command": "koloq.profile.run",
+          "when": "view == koloqPackages && viewItem == koloqPackageProgram && koloq.profiler",
+          "group": "0_run@4"
+        },
+        {
+          "command": "koloq.packages.clean",
+          "when": "view == koloqPackages && viewItem =~ /^koloqPackage/",
+          "group": "2_clean@1"
+        },
+        {
+          "command": "koloq.profile.export",
+          "when": "view == koloqPackages && viewItem == koloqProfile",
+          "group": "0_profile@1"
+        },
+        {
+          "command": "koloq.profile.compare",
+          "when": "view == koloqPackages && viewItem == koloqProfile",
+          "group": "0_profile@2"
+        },
+        {
+          "command": "koloq.profile.delete",
+          "when": "view == koloqPackages && viewItem == koloqProfile",
+          "group": "inline"
+        },
+        {
+          "command": "koloq.packages.openDependency",
+          "when": "view == koloqPackages && viewItem =~ /^koloqDependency/",
+          "group": "1_info"
+        },
+        {
+          "command": "koloq.packages.updateDependency",
+          "when": "view == koloqPackages && viewItem == koloqLocked",
+          "group": "2_change"
+        },
+        {
+          "command": "koloq.installed.run",
+          "when": "view == koloqInstalled && viewItem =~ /^koloqInstalled/",
+          "group": "inline@1"
+        },
+        {
+          "command": "koloq.installed.upgrade",
+          "when": "view == koloqInstalled && viewItem == koloqInstalledUpgradable",
+          "group": "inline@2"
+        },
+        {
+          "command": "koloq.installed.run",
+          "when": "view == koloqInstalled && viewItem =~ /^koloqInstalled/",
+          "group": "1_run@1"
+        },
+        {
+          "command": "koloq.installed.upgrade",
+          "when": "view == koloqInstalled && viewItem =~ /^koloqInstalled/",
+          "group": "2_change@1"
+        },
+        {
+          "command": "koloq.installed.reconfigure",
+          "when": "view == koloqInstalled && viewItem =~ /^koloqInstalled/",
+          "group": "2_change@2"
+        },
+        {
+          "command": "koloq.installed.uninstall",
+          "when": "view == koloqInstalled && viewItem =~ /^koloqInstalled/",
+          "group": "2_change@3"
+        },
+        {
+          "command": "koloq.installed.reveal",
+          "when": "view == koloqInstalled && viewItem =~ /^koloqInstalled/",
+          "group": "3_reveal@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "koloq.packages.build",
+          "when": "false"
+        },
+        {
+          "command": "koloq.packages.run",
+          "when": "false"
+        },
+        {
+          "command": "koloq.packages.debug",
+          "when": "false"
+        },
+        {
+          "command": "koloq.packages.clean",
+          "when": "false"
+        },
+        {
+          "command": "koloq.profile.delete",
+          "when": "false"
+        },
+        {
+          "command": "koloq.packages.showKqp",
+          "when": "false"
+        },
+        {
+          "command": "koloq.packages.revealGlobal",
+          "when": "false"
+        },
+        {
+          "command": "koloq.packages.runTool",
+          "when": "false"
+        },
+        {
+          "command": "koloq.manifest.lockNow",
+          "when": "false"
+        },
+        {
+          "command": "koloq.package.addResolved",
+          "when": "false"
+        },
+        {
+          "command": "koloq.package.moveToDependencies",
+          "when": "false"
+        },
+        {
+          "command": "koloq.package.remove",
+          "when": "false"
+        },
+        {
+          "command": "koloq.packages.removeDependency",
+          "when": "koloq.hasManifest"
+        },
+        {
+          "command": "koloq.packages.updateDependency",
+          "when": "koloq.hasManifest"
+        },
+        {
+          "command": "koloq.packages.why",
+          "when": "koloq.hasManifest"
+        },
+        {
+          "command": "koloq.packages.openDependency",
+          "when": "false"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "koloq.kqa.disassemble",
+          "when": "resourceExtname =~ /^\\.kq[oeld]$/",
+          "group": "navigation@9"
+        },
+        {
+          "command": "koloq.kqp.show",
+          "when": "resourceExtname == .kqp",
+          "group": "navigation@9"
+        },
+        {
+          "command": "koloq.kqp.showSbom",
+          "when": "resourceExtname == .kqp",
+          "group": "navigation@9"
+        },
+        {
+          "command": "koloq.kqp.verify",
+          "when": "resourceExtname == .kqp",
+          "group": "navigation@9"
+        },
+        {
+          "command": "koloq.kqp.publish",
+          "when": "resourceExtname == .kqp",
+          "group": "navigation@9"
+        },
+        {
+          "command": "koloq.kqp.run",
+          "when": "resourceExtname == .kqp",
+          "group": "navigation@9"
+        },
+        {
+          "command": "koloq.kqp.install",
+          "when": "resourceExtname == .kqp",
+          "group": "navigation@9"
+        },
+        {
+          "command": "koloq.profile.run",
+          "when": "resourceExtname == .kqx && koloq.profiler",
+          "group": "navigation@9"
+        },
+        {
+          "command": "koloq.profile.compare",
+          "when": "resourceExtname == .kqprof",
+          "group": "navigation@9"
+        },
+        {
+          "command": "koloq.profile.export",
+          "when": "resourceExtname == .kqprof",
+          "group": "navigation@9"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "koloq.kqa.showInstructions",
+          "when": "editorLangId == koloq",
+          "group": "navigation@9"
+        }
+      ]
+    },
+    "breakpoints": [
+      {
+        "language": "koloq"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "koloq",
+        "label": "Koloq Debug",
+        "languages": [
+          "koloq"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "What to debug: a .kq file or a directory of a package (built and started as `koloq run` would), or a built .kqx.",
+                "default": "${file}"
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Pause at the start of main. Default: the `koloq.debug.stopOnEntry` setting (false): the program runs to the first breakpoint.",
+                "default": true
+              },
+              "cwd": {
+                "type": "string",
+                "description": "Working directory for the program execution.",
+                "default": "${workspaceFolder}"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Arguments passed to the Koloq program.",
+                "default": []
+              },
+              "profile": {
+                "type": "string",
+                "description": "Build profile (debug, release, or one of koloq.toml).",
+                "default": "debug"
+              },
+              "sourceRoots": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Package name → directory of its sources, to find the files the debug information names. Filled from `koloq run --print --json` when debugging a package."
+              },
+              "kqp": {
+                "type": "string",
+                "description": "A built package to debug instead of a project (koloq run --kqp): a .kqp file, an https:// URL, github:<owner>/<repo>[@<tag>], or <name>[@<requirement>] of the index. Its source roots come from its src/ (pack --with-sources)."
+              },
+              "kqpOptions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "With kqp: koloq's options, e.g. [\"--checksum\", \"sha256:…\"], [\"--signer\", \"ed25519:…\"], [\"--index\", \"acme\"]."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "koloq",
+            "request": "launch",
+            "name": "Koloq: Debug Current File",
+            "program": "${file}"
+          },
+          {
+            "type": "koloq",
+            "request": "launch",
+            "name": "Koloq: Debug Project (koloq)",
+            "program": "${workspaceFolder}"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Koloq: Launch Current File",
+            "description": "Build the package of the active .kq file and debug its program",
+            "body": {
+              "type": "koloq",
+              "request": "launch",
+              "name": "Koloq: Debug Current File",
+              "program": "^\"\\${file}\""
+            }
+          },
+          {
+            "label": "Koloq: Launch Project (koloq)",
+            "description": "Build the package and debug its program",
+            "body": {
+              "type": "koloq",
+              "request": "launch",
+              "name": "Koloq: Debug Project",
+              "program": "^\"\\${workspaceFolder}\""
+            }
+          }
+        ]
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "koloq",
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The koloq command to run (build, run, test, clean, lock, update, env, tree, exec)"
+          },
+          "tool": {
+            "type": "string",
+            "description": "With command exec: the tool of [tool-dependencies] to run; its arguments in args"
+          },
+          "profile": {
+            "type": "string",
+            "description": "Build profile (debug, release, or custom profile defined in koloq.toml)"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of features to activate"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Fail if koloq.lock would be modified (CI gate)"
+          },
+          "offline": {
+            "type": "boolean",
+            "description": "Never touch network; use store only"
+          },
+          "package": {
+            "type": "string",
+            "description": "Relative path to workspace member directory"
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Arguments passed to program when running koloq run"
+          },
+          "member": {
+            "type": "string",
+            "description": "A workspace member (-p)"
+          }
+        }
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "kqc",
+        "owner": "koloq",
+        "source": "kqc",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": [
+          {
+            "regexp": "^\\t?(.*?):(\\d+):(\\d+):\\s+(error|warning|info|note)(?:\\[([A-Za-z0-9-]+)\\])?:\\s+(.*)$",
+            "file": 1,
+            "line": 2,
+            "column": 3,
+            "severity": 4,
+            "code": 5,
+            "message": 6
+          }
+        ]
+      },
+      {
+        "name": "koloq",
+        "owner": "koloq",
+        "source": "koloq",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": [
+          {
+            "regexp": "^error:\\s+(.*?):(\\d+):(\\d+):\\s+(.*)$",
+            "file": 1,
+            "line": 2,
+            "column": 3,
+            "message": 4
+          }
+        ],
+        "severity": "error"
+      }
+    ],
+    "configuration": {
+      "type": "object",
+      "title": "Koloq Configuration",
+      "properties": {
+        "koloq.cliPath": {
+          "type": "string",
+          "default": "",
+          "description": "Directory of the Koloq commands (koloq, koloq-lsp, koloq-dap, ...). Default: KOLOQ_STD_BIN, else the directory of koloq on the PATH."
+        },
+        "koloq.stdLibPath": {
+          "type": "string",
+          "default": "",
+          "description": "Koloq standard library directory. Default: KOLOQ_STD_LIB, else lib/ beside the commands' bin/."
+        },
+        "koloq.build.defaultProfile": {
+          "type": "string",
+          "enum": [
+            "debug",
+            "release"
+          ],
+          "default": "debug",
+          "description": "Default build profile for koloq."
+        },
+        "koloq.build.offline": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run koloq in offline mode (store only, never fetch over network)."
+        },
+        "koloq.build.locked": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enforce strict lockfile check (--locked)."
+        },
+        "koloq.build.features": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Features to enable for koloq builds."
+        },
+        "koloq.build.indexUrl": {
+          "type": "string",
+          "default": "",
+          "description": "Git-hosted package index URL for registry-form dependencies."
+        },
+        "koloq.build.compileOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Trigger koloq build automatically whenever an .kq file is saved."
+        },
+        "koloq.languageServer.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable the Koloq Language Server."
+        },
+        "koloq.languageServer.nativePath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to koloq-lsp, or a directory holding it (default: koloq-lsp in the commands' directory, see koloq.cliPath)."
+        },
+        "koloq.languageServer.librarySources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Directories holding the sources of the installed libraries, by module directory (e.g. std): go to definition opens them. Default: the KOLOQ_LIB_SRC environment variable."
+        },
+        "koloq.languageServer.maxUnits": {
+          "type": "integer",
+          "default": 4,
+          "minimum": 1,
+          "description": "The most units (a program or module and its files, or a file alone) the language server keeps analysed at once, each in an actor of its own: the least recently used is dropped and analysed again when needed. Read when the server starts."
+        },
+        "koloq.docs.baseUrl": {
+          "type": "string",
+          "default": "",
+          "description": "Base URL for generated documentation links in hover."
+        },
+        "koloq.doc.includePrivate": {
+          "type": "boolean",
+          "default": false,
+          "description": "Include private and internal symbols when generating koloq-doc documentation (--private)."
+        },
+        "koloq.doc.includeDependencies": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also document every package of the resolved dependency graph (koloq doc --deps), with an index listing them."
+        },
+        "koloq.doc.format": {
+          "type": "string",
+          "enum": [
+            "html",
+            "md"
+          ],
+          "default": "html",
+          "description": "Format of the generated documentation (koloq doc --format): HTML is previewed in a webview, Markdown in the Markdown preview."
+        },
+        "koloq.debug.stopOnEntry": {
+          "type": "boolean",
+          "default": false,
+          "description": "Default value for stopOnEntry in debug sessions."
+        },
+        "koloq.debug.adapterPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the debug adapter, or a directory holding it (default: koloq-dap in the commands' directory, see koloq.cliPath)."
+        },
+        "koloq.package.lockOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run `koloq lock` when a saved koloq.toml no longer matches koloq.lock. By default the drift is only shown (a code lens \"Lock now\")."
+        },
+        "nxa.liveDiagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable lightweight static diagnostics while editing."
+        },
+        "nxa.labels.color": {
+          "type": "string",
+          "default": "#ae8f14",
+          "description": "Editor decoration color used for the labels of a function."
+        },
+        "nxa.labels.fontWeight": {
+          "type": "string",
+          "default": "400",
+          "description": "Editor decoration font weight used for the labels of a function."
+        },
+        "nxa.labels.backgroundColor": {
+          "type": "string",
+          "default": "transparent",
+          "description": "Editor decoration background color used for the labels of a function."
+        },
+        "nxa.labels.border": {
+          "type": "string",
+          "default": "none",
+          "description": "Editor decoration border used for the labels of a function."
+        },
+        "nxa.labels.afterText": {
+          "type": "string",
+          "default": "",
+          "description": "Optional text rendered after the labels of a function."
+        },
+        "nxa.slots.color": {
+          "type": "string",
+          "default": "#71310f",
+          "description": "Editor decoration color used for the slots named by their index (r0 … r255)."
+        },
+        "nxa.slots.fontWeight": {
+          "type": "string",
+          "default": "400",
+          "description": "Editor decoration font weight used for the slots named by their index (r0 … r255)."
+        },
+        "nxa.slots.backgroundColor": {
+          "type": "string",
+          "default": "transparent",
+          "description": "Editor decoration background color used for the slots named by their index (r0 … r255)."
+        },
+        "nxa.slots.border": {
+          "type": "string",
+          "default": "none",
+          "description": "Editor decoration border used for the slots named by their index (r0 … r255)."
+        },
+        "nxa.format.indentSize": {
+          "type": "integer",
+          "default": 4,
+          "description": "Number of spaces used to indent instructions."
+        },
+        "nxa.format.alignOperands": {
+          "type": "boolean",
+          "default": false,
+          "description": "Align operands across consecutive instruction lines."
+        },
+        "nxa.format.normalizeInstructionCase": {
+          "type": "boolean",
+          "default": true,
+          "description": "Write the mnemonics in lower case when formatting, as the assembler reads them and kqdis writes them."
+        },
+        "nxa.format.keepConsecutiveBlankLines": {
+          "type": "integer",
+          "default": 1,
+          "description": "Maximum number of consecutive blank lines to preserve."
+        },
+        "koloq.format.keepConsecutiveBlankLines": {
+          "type": "integer",
+          "default": 1,
+          "minimum": 0,
+          "markdownDescription": "The most consecutive blank lines *Format Document* keeps in a `.kq` file (koloq-lsp). The indentation follows `editor.tabSize` and `editor.insertSpaces`. Restart the language server after a change."
+        },
+        "koloq.profile.mode": {
+          "type": "string",
+          "enum": ["sampled", "instrumented"],
+          "enumDescriptions": [
+            "Samples the running stack every period: the program runs at about its own speed (about 10 % slower), times are estimates.",
+            "Follows every call: exact calls, instructions and allocations, but the program runs about twice as slow and short functions look costlier."
+          ],
+          "default": "sampled",
+          "description": "How Profile Program profiles (koloq-prof run, or koloq-prof run --instrument). A timeline or the natives' CPU time always instrument."
+        },
+        "koloq.profile.release": {
+          "type": "boolean",
+          "default": true,
+          "description": "Profile Program builds the release profile, what is shipped (koloq profile --release); off: the build profile chosen in the status bar (debug is compiled without optimization)."
+        },
+        "koloq.profile.allocBytes": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "In sampled mode, the mean bytes allocated between two allocation samples (koloq-prof run --alloc-bytes, at least 1024). 0: koloq-prof's default, 262144."
+        },
+        "koloq.profile.heap": {
+          "type": "boolean",
+          "default": false,
+          "description": "Profile Program counts the live objects by type at each new peak of a heap (koloq-prof run --heap): a full collection each time, a little more time in the collector."
+        },
+        "koloq.profile.samplePeriodMicroseconds": {
+          "type": "number",
+          "default": 500,
+          "minimum": 10,
+          "description": "The sampling period of Profile Program in sampled mode (koloq-prof run --period)."
+        },
+        "koloq.profile.timelineMicroseconds": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "Profile Program records a timeline: every call that lasted at least this many microseconds (koloq-prof run --timeline). 0: no timeline."
+        },
+        "koloq.profile.nativeCpu": {
+          "type": "boolean",
+          "default": false,
+          "description": "Profile Program measures each native's CPU time too (koloq-prof run --native-cpu): how much of a native's time was waiting."
+        }
+      }
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "koloqPackages",
+          "name": "Koloq Project",
+          "icon": "$(package)",
+          "when": "koloq.hasManifest"
+        },
+        {
+          "id": "koloqInstalled",
+          "name": "Koloq Applications",
+          "icon": "$(terminal)"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "koloqPackages",
+        "contents": "No Koloq package here.\n[Initialize Package](command:koloq.package.init)"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "koloq.binaryViewer",
+        "displayName": "Koloq Binary",
+        "selector": [
+          {
+            "filenamePattern": "*.kqx"
+          },
+          {
+            "filenamePattern": "*.kqs"
+          },
+          {
+            "filenamePattern": "*.kqd"
+          },
+          {
+            "filenamePattern": "*.kqo"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "koloq.profileViewer",
+        "displayName": "Koloq Profile",
+        "selector": [
+          {
+            "filenamePattern": "*.kqprof"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "configurationDefaults": {
+      "files.readonlyInclude": {
+        "**/kqlsp-api/**": true
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile && npm run bundle -- --minify",
+    "compile": "tsc -p ./",
+    "bundle": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --target=node20 --sourcemap",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && npm run bundle && node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/test-electron": "^3.1.0",
+    "esbuild": "^0.28.2",
+    "mocha": "^12.0.3",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "activationEvents": [
+    "onCustomEditor:koloq.binaryViewer",
+    "onLanguage:kqdis",
+    "onLanguage:koloq-actor",
+    "onLanguage:koloq-runtime",
+    "onLanguage:koloq-policy",
+    "onLanguage:koloq-schema",
+    "onLanguage:nxa",
+    "onCustomEditor:koloq.profileViewer",
+    "onCommand:koloq.profile.run",
+    "onCommand:koloq.profile.compare"
+  ]
+}

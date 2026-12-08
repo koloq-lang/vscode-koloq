@@ -1,0 +1,84 @@
+name: vscode-publish
+
+# The extension on the Visual Studio Marketplace, under the publisher koloq, with the
+# Marketplace's Trusted Publishing: no token is stored. The publisher has a policy naming
+# this repository and this file (vscode-publish.yml); the job's GitHub OIDC token is
+# exchanged for a Marketplace credential (vsce publish --oidc).
+#
+# By hand only, from the tag v<version> of the version to publish:
+#   gh workflow run vscode-publish --ref v<version> -f action=package    the .vsix, as an artifact
+#   gh workflow run vscode-publish --ref v<version> -f action=publish    the same, then published
+#
+# package checks and builds the .vsix the way publish does, and needs no policy: its
+# artifact is also what is uploaded by hand on the publisher's page when Trusted
+# Publishing cannot be used. Both refuse an extension whose publisher is not koloq, so an
+# extension that still has its former name is never published, and a tag that is not
+# package.json's version.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'package: the .vsix only; publish: the .vsix, then published'
+        type: choice
+        options: [package, publish]
+        default: package
+
+jobs:
+  extension:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # The OIDC token Trusted Publishing exchanges; not used by package.
+      id-token: write
+    env:
+      PUBLISHER: koloq
+      VSCE: '@vscode/vsce@4.1.1'
+    steps:
+      - name: From the tag of a version
+        run: |
+          case "$GITHUB_REF" in
+              refs/tags/v[0-9]*) ;;
+              *) echo "run it on the tag of a version (--ref v<version>), not on $GITHUB_REF"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: The publisher and the version
+        run: |
+          publisher="$(node -p 'require("./package.json").publisher')"
+          version="$(node -p 'require("./package.json").version')"
+          if [ "$publisher" != "$PUBLISHER" ]; then
+              echo "package.json names the publisher '$publisher', not '$PUBLISHER'"; exit 1
+          fi
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+              echo "the tag $GITHUB_REF_NAME is not package.json's version, v$version"; exit 1
+          fi
+          echo "VSIX=$(node -p 'require("./package.json").name')-$version.vsix" >> "$GITHUB_ENV"
+
+      - name: Dependencies
+        run: npm ci
+
+      # vscode:prepublish compiles and bundles (dist/extension.js); .vscodeignore keeps the
+      # sources, the tests and the maps out.
+      - name: Package
+        run: npx --yes "$VSCE" package --out "$RUNNER_TEMP/$VSIX"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vsix
+          path: ${{ runner.temp }}/${{ env.VSIX }}
+          retention-days: 7
+
+      - name: Publish (Trusted Publishing)
+        if: inputs.action == 'publish'
+        run: npx --yes "$VSCE" publish --oidc --packagePath "$RUNNER_TEMP/$VSIX"
+
+      - name: Summary
+        if: inputs.action == 'publish'
+        run: |
+          item="$PUBLISHER.$(node -p 'require("./package.json").name')"
+          echo "Published $VSIX on the Marketplace: https://marketplace.visualstudio.com/items?itemName=$item" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,24 @@
+# Licensing of the files that carry no header of their own (REUSE 3.2,
+# https://reuse.software). A source file -- the TypeScript, the scripts -- states its
+# license in its first lines (SPDX-License-Identifier). The files below cannot or need
+# not: documentation, data, the icons, snippets, packaging list, license file and the
+# Koloq project the tests open (a header would move what they check).
+version = 1
+
+[[annotations]]
+path = [
+    "**/*.md",
+    "**/*.json",
+    "**/*.toml",
+    "**/*.svg",
+    "**/*.png",
+    "**/*.code-snippets",
+    "**/.vscodeignore",
+    "**/.gitignore",
+    "LICENSE",
+    "test-fixtures/**",
+    ".github/**",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Koloq contributors"
+SPDX-License-Identifier = "MIT OR Apache-2.0"

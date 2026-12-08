@@ -1,0 +1,668 @@
+; forms2: an object disassembled by kqdis
+.export __init__main = 0x0dfed4b1b5281bba
+.export Base@init_sb0e1983a02 = 0x15b7d707034f0324
+.export Base@name_s8f28b40dff = 0x758d86836dbfeb60
+.export Square@init_s0503d580d1 = 0x8705ee55979d6c3d
+.export Square@area_se0cd9ebeb7 = 0xcaaf69946ab12ec6
+.export Weight@init_s82cb908dfb = 0x5c1f63b4ae1842c9
+.export Weight@`operator_<_s64af84cb0f` = 0xcfaeccb1d82c6289
+.export Cart@init_s0bdfae9d68 = 0x7ababf1d0010c760
+.export Cart@total_se0cd9ebeb7 = 0x8e2fa035696604bb
+.export Cart@CartV2.total_s1aea61ee86 = 0xaf968f2f39cd5c66
+.export BigCart@init_sd85eea1ce8 = 0x2da0fe748c420ab7
+.export BigCart@CartV2.total_s1aea61ee86 = 0x37a825e6f07dbbea
+.export Handle@__init_transient__ = 0x1bcc1a1f555ca76f
+.export Handle@init_s1af92a1481 = 0xecacdb48723b9b94
+.export Report@__init_fields__ = 0xa49abd3465efd756
+.export Report@init_sc77b005ff1 = 0x2b851d36e79f4798
+.export Report@add_s9c012e0f1b = 0x63fa4839b474b79b
+.export Player@__init_fields__ = 0x1b114ef8a25447d9
+.export Player@play_s9c012e0f1b = 0x52687b4047c3fad7
+.export Player@length_sc938c42c37 = 0x4bf91662b779f661
+.export Display@__init_fields__ = 0x192bda08a84053db
+.export Display@watch_sc3b534af04 = 0x49b2a4146596ce51
+.export Display@watch_named_s7d64c5272e = 0x9f4abc23f2d8e89a
+.export Display@forget_sc3b534af04 = 0xbc54832f4969d38c
+.export Display@show_s9c012e0f1b = 0x83f7c50567022231
+.export Display@ask_sc3b534af04 = 0x8c1cb7faeac62430
+.export Display@answered_s7eb19d5c8c = 0xb3ac1f71c565b64d
+.export Display@report_s8f28b40dff = 0x524a113d91d48f49
+.export Display@on_os_signal_s1cf4b00ec8 = 0xe7067a12a9d4b762
+.export main = 0xec260dc7ad359b34
+.export Shape
+.extern native actor_reply_to fn
+.extern native io_println fn
+.extern native io_eprintln fn
+.extern native text_join fn
+.extern __init__nxroot fn from root std 1.0.0-beta.6 = 0xd7fded5fe80e9a1c
+.extern __init__nxstdext fn from stdext std 1.0.0-beta.6 = 0x0e2dec69d5419cd2
+.extern __init__io fn from io std 1.0.0-beta.6 = 0x000f783447e6e2bd
+.extern __init__os_signal fn from os std 1.0.0-beta.6 = 0x8fb373ac2bec54a1
+.extern __koloq_map_ptr type
+.extern koloq_actor type actor class
+.extern koloq_exception type class
+.extern stack_trace_entry type struct
+.extern stack_trace type array<stack_trace_entry, 0>
+.extern os_signal_Signal type enum from os std 1.0.0-beta.6 = 0x4e5e474527f017c2, SIGABRT = 0x68f07397fbc22d98, SIGCHLD = 0xdb33e40f67ea3529, SIGCONT = 0x3d2ef0209f857c5a, SIGFPE = 0x611543164fec92cf, SIGHUP = 0xdd14919fc2081e03, SIGILL = 0x34c17ed479d7c4c3, SIGINT = 0x9282cc7bb994cebc, SIGKILL = 0xfa09443da8a94192, SIGPIPE = 0x6897a520a520a1f7, SIGQUIT = 0x17972d343f9dde66, SIGSEGV = 0x35b4abf66683a784, SIGSTOP = 0x30943e04ccdd9c34, SIGTERM = 0xbb49fb4367d518a0, SIGUSR1 = 0x5121d3a0f1993c62, SIGUSR2 = 0x607d400cd0d73692
+.type
+    Shape : interface { @area_se0cd9ebeb7 : fn(ptr) -> int64 }
+    Named : interface { @name_s8f28b40dff : fn(ptr) -> string }
+    Solid : interface extends Shape { @volume_se0cd9ebeb7 : fn(ptr) -> int64 }
+    CartV1 : interface { @total_se0cd9ebeb7 : fn(ptr) -> int64 }
+    CartV2 : interface { @total_s1aea61ee86 : fn(ptr) -> float64 }
+    Base : class { public @init_sb0e1983a02 : fn(ptr), public virtual @name_s8f28b40dff : fn(ptr) -> string }
+    Square : class extends Base implements Shape, Named { public side : int64, public @init_s0503d580d1 : fn(ptr, int64), public virtual @area_se0cd9ebeb7 : fn(ptr) -> int64 }
+    forward Weight : class
+    `Ordered<Weight>` : interface { @`operator_<_s64af84cb0f` : fn(ptr, Weight) -> bool }
+    Weight : class implements `Ordered<Weight>` { public grams : int64, public @init_s82cb908dfb : fn(ptr, int64), public virtual @`operator_<_s64af84cb0f` : fn(ptr, Weight) -> bool }
+    Cart : class implements CartV1, CartV2 { public @init_s0bdfae9d68 : fn(ptr), public virtual @total_se0cd9ebeb7 : fn(ptr) -> int64, public virtual @CartV2.total_s1aea61ee86 : fn(ptr) -> float64 }
+    BigCart : class extends Cart { public @init_sd85eea1ce8 : fn(ptr), public virtual @CartV2.total_s1aea61ee86 : fn(ptr) -> float64 }
+    Handle : exclusive class { public fd : int32, public transient reads : int32, public @init_s1af92a1481 : fn(ptr, int32), private @__init_transient__ : fn(ptr) }
+    forward Report : class
+    array#1 : array<string, 0>
+    Report : class { public lines : array#1, public @init_sc77b005ff1 : fn(ptr), public @add_s9c012e0f1b : fn(ptr, string) }
+    PlayerApi : actor interface { @play_s9c012e0f1b : fn(ptr, string), @length_sc938c42c37 : fn(ptr) -> int32, signal @trackChanged : fn(string) }
+    Player : actor class extends koloq_actor implements PlayerApi { public count : int32, public virtual @play_s9c012e0f1b : fn(ptr, string), public virtual @length_sc938c42c37 : fn(ptr) -> int32, private virtual @__init_fields__ : fn(ptr) }
+    ptr#2 : ptr<koloq_exception>
+    array#3 : array<stack_trace_entry, 0>
+    init_s893341bd8f : fn(ptr)
+    what_s8f28b40dff : fn(ptr) -> string
+    code_s4c0ce689b4 : fn(ptr) -> uint32
+    root_cause_s0494d9f7a9 : fn(ptr) -> ptr#2
+    to_string_s8f28b40dff : fn(ptr) -> string
+    onStart_s7d64c5272e : fn(ptr)
+    onStop_s7d64c5272e : fn(ptr)
+    onError_s27913df78c : fn(ptr, ptr#2)
+    onRestart_s9c012e0f1b : fn(ptr, string)
+    onTimer_s9c012e0f1b : fn(ptr, string)
+    onBeforeMessage_s9c012e0f1b : fn(ptr, string)
+    onAfterMessage_s9762cca400 : fn(ptr, string, bool)
+    onActivate_s7d64c5272e : fn(ptr)
+    onPassivate_s7d64c5272e : fn(ptr)
+    onFailure_s2cc3949229 : fn(ptr, string, koloq_actor, bool)
+    onBeforeAwait_s7d64c5272e : fn(ptr)
+    self_s9a6cf79194 : fn(ptr) -> koloq_actor
+    sender_s9a6cf79194 : fn(ptr) -> koloq_actor
+    scheduleTimer_sf09c3c20bb : fn(ptr, string, int64)
+    scheduleTimer_sc48a1e1106 : fn(ptr, string, int64, int64)
+    scheduleOnce_sf09c3c20bb : fn(ptr, string, int64)
+    scheduleAt_sf09c3c20bb : fn(ptr, string, int64)
+    cancelTimer_s9c012e0f1b : fn(ptr, string)
+    cancelAllTimers_s7d64c5272e : fn(ptr)
+    hasTimer_s520a3e2fd0 : fn(ptr, string) -> bool
+    stop_s7d64c5272e : fn(ptr)
+    forward Display : actor class
+    future#4 : future<int32>
+    Display : actor class extends koloq_actor { public seen : array#1, public reply : int32, public @watch_sc3b534af04 : fn(ptr, PlayerApi), public @watch_named_s7d64c5272e : fn(ptr), public @forget_sc3b534af04 : fn(ptr, PlayerApi), public @show_s9c012e0f1b : fn(ptr, string), public @ask_sc3b534af04 : fn(ptr, PlayerApi), public @answered_s7eb19d5c8c : fn(ptr, future#4), public @report_s8f28b40dff : fn(ptr) -> string, public virtual @on_os_signal_s1cf4b00ec8 : fn(ptr, os_signal_Signal), private virtual @__init_fields__ : fn(ptr) }
+    __nx_funcobj : tuple<ptr, int64>
+    array#5 : array<Weight, 0>
+.text
+
+    .fn __init__main()
+    .frame 1
+    .text
+        ret                                          ; 0: RET0
+    .end
+
+    .fn Base@init_sb0e1983a02(self : Base)
+    .frame 1
+    .text
+        ret                                          ; 1: RET0
+    .end
+
+    .fn Base@name_s8f28b40dff(self : Base) -> string
+    .frame 2
+    .text
+        mov r1, "base"                               ; 2: LOADK
+        ret r1                                       ; 3: RET
+    .end
+
+    .fn Square@init_s0503d580d1(self : Square, side : int64)
+    .frame 4
+    .text
+        mov r3, self                                 ; 4: MOVE
+        callk r2, Base@init_sb0e1983a02, 1           ; 5: CALLK
+        mov [self.side], side                        ; 6: SETF
+        ret                                          ; 7: RET0
+    .end
+
+    .fn Square@area_se0cd9ebeb7(self : Square) -> int64
+    .frame 3
+    .text
+        mov r1, [self.side]                          ; 8: GETF
+        mov r2, [self.side]                          ; 9: GETF
+        mul r1, r1, r2                               ; 10: MULL
+        ret r1                                       ; 11: RET
+    .end
+
+    .fn Weight@init_s82cb908dfb(self : Weight, grams : int64)
+    .frame 2
+    .text
+        mov [self.grams], grams                      ; 12: SETF
+        ret                                          ; 13: RET0
+    .end
+
+    .fn Weight@`operator_<_s64af84cb0f`(self : Weight, other : Weight) -> bool
+    .frame 4
+    .text
+        mov r2, [self.grams]                         ; 14: GETF
+        mov r3, [other.grams]                        ; 15: GETF
+        lt (bool) r2, r2, r3                         ; 16: LTI
+        ret r2                                       ; 17: RET
+    .end
+
+    .fn Cart@init_s0bdfae9d68(self : Cart)
+    .frame 1
+    .text
+        ret                                          ; 18: RET0
+    .end
+
+    .fn Cart@total_se0cd9ebeb7(self : Cart) -> int64
+    .frame 2
+    .text
+        mov (int64) r1, 7                            ; 19: LOADK
+        ret r1                                       ; 20: RET
+    .end
+
+    .fn Cart@CartV2.total_s1aea61ee86(self : Cart) -> float64
+    .frame 2
+    .text
+        mov r1, 7.5                                  ; 21: LOADK
+        ret r1                                       ; 22: RET
+    .end
+
+    .fn BigCart@init_sd85eea1ce8(self : BigCart)
+    .frame 3
+    .text
+        mov r2, self                                 ; 23: MOVE
+        callk r1, Cart@init_s0bdfae9d68, 1           ; 24: CALLK
+        ret                                          ; 25: RET0
+    .end
+
+    .fn BigCart@CartV2.total_s1aea61ee86(self : BigCart) -> float64
+    .frame 3
+    .text
+        mov r2, self                                 ; 26: MOVE
+        callb r1, Cart@CartV2.total_s1aea61ee86, 1   ; 27: CALLB
+        mov (float64) r2, 1.0                        ; 28: LOADK
+        add r1, r1, r2                               ; 29: ADDF
+        ret r1                                       ; 30: RET
+    .end
+
+    .fn Handle@__init_transient__(self : Handle)
+    .frame 2
+    .text
+        mov r1, 0                                    ; 31: LOADI
+        mov [self.reads], r1                         ; 32: SETF
+        ret                                          ; 33: RET0
+    .end
+
+    .fn Handle@init_s1af92a1481(self : Handle, fd : int32)
+    .frame 4
+    .text
+        mov [self.fd], fd                            ; 34: SETF
+        mov r3, self                                 ; 35: MOVE
+        callk r2, Handle@__init_transient__, 1       ; 36: CALLK
+        ret                                          ; 37: RET0
+    .end
+
+    .fn Report@__init_fields__(self : Report)
+    .frame 3
+    .text
+        mov r2, 0                                    ; 38: LOADI
+        newarr (array#1) r1, array#1, (int64) r2     ; 39: NEWARR
+        mov [self.lines], r1                         ; 40: SETF
+        ret                                          ; 41: RET0
+    .end
+
+    .fn Report@init_sc77b005ff1(self : Report)
+    .frame 3
+    .text
+        mov r2, self                                 ; 42: MOVE
+        callk r1, Report@__init_fields__, 1          ; 43: CALLK
+        ret                                          ; 44: RET0
+    .end
+
+    .fn Report@add_s9c012e0f1b(self : Report, line : string)
+    .frame 3
+    .text
+        mov r2, [self.lines]                         ; 45: GETF
+        push r2, line                                ; 46: APUSH
+        ret                                          ; 47: RET0
+    .end
+
+    .fn Player@__init_fields__(self : Player)
+    .frame 2
+    .text
+        mov r1, 0                                    ; 48: LOADI
+        mov [self.count], r1                         ; 49: SETF
+        ret                                          ; 50: RET0
+    .end
+
+    .fn Player@play_s9c012e0f1b(self : Player, track : string)
+    .frame 4
+    .text
+        mov r2, [self.count]                         ; 51: GETF
+        add r2, r2, 1                                ; 52: ADDIK
+        mov [self.count], r2                         ; 53: SETF
+        mov r3, track                                ; 54: MOVE
+        actor_emit r2, PlayerApi.trackChanged, 1     ; 55: AEMIT
+        ret                                          ; 56: RET0
+    .end
+
+    .fn Player@length_sc938c42c37(self : Player) -> int32
+    .frame 2
+    .text
+        mov r1, [self.count]                         ; 57: GETF
+        ret r1                                       ; 58: RET
+    .end
+
+    .fn Display@__init_fields__(self : Display)
+    .frame 3
+    .text
+        mov r2, 0                                    ; 59: LOADI
+        newarr (array#1) r1, array#1, (int64) r2     ; 60: NEWARR
+        mov [self.seen], r1                          ; 61: SETF
+        mov (int32) r1, -1                           ; 62: LOADI
+        mov [self.reply], r1                         ; 63: SETF
+        ret                                          ; 64: RET0
+    .end
+
+    .fn Display@watch_sc3b534af04(self : Display, p : actor)
+    .frame 2
+    .text
+        actor_subscribe p, PlayerApi.trackChanged    ; 65: ASUB
+        ret                                          ; 66: RET0
+    .end
+
+    .fn Display@watch_named_s7d64c5272e(self : Display)
+    .frame 2
+    .text
+        mov r1, "name:player"                        ; 67: LOADK
+        actor_subscribe_from r1, PlayerApi.trackChanged ; 68: ASUBFROM
+        ret                                          ; 69: RET0
+    .end
+
+    .fn Display@forget_sc3b534af04(self : Display, p : actor)
+    .frame 2
+    .text
+        actor_unsubscribe p, PlayerApi.trackChanged  ; 70: AUNSUB
+        ret                                          ; 71: RET0
+    .end
+
+    .fn Display@show_s9c012e0f1b(self : Display, track : string) handles PlayerApi.trackChanged
+    .frame 3
+    .text
+        mov r2, [self.seen]                          ; 72: GETF
+        push r2, track                               ; 73: APUSH
+        ret                                          ; 74: RET0
+    .end
+
+    .fn Display@ask_sc3b534af04(self : Display, p : actor)
+    .frame 8
+    .text
+        mov r2, p                                    ; 75: MOVE
+        actor_call_async (ptr) r2, PlayerApi.length_sc938c42c37, 0 ; 76: ACALLA
+        mov r4, r2                                   ; 77: MOVE
+        mov (uint64) r5, 26                          ; 78: LOADK
+        mov (uint64) r6, 0                           ; 79: LOADK
+        mov (int64) r7, 500                          ; 80: LOADK
+        calln r3, actor_reply_to, 4                  ; 81: CALLN
+        ret                                          ; 83: RET0
+    .end
+
+    .fn Display@answered_s7eb19d5c8c(self : Display, f : future)
+    .frame 3
+    .text
+        future_wait r2, f                            ; 84: FWAIT
+        mov [self.reply], (int32) r2                 ; 85: SETF
+        ret                                          ; 86: RET0
+    .end
+
+    .fn Display@report_s8f28b40dff(self : Display) -> string
+    .frame 5
+    .text
+        mov r1, [self.seen]                          ; 87: GETF
+        mov r3, r1                                   ; 88: MOVE
+        mov r4, ","                                  ; 89: LOADK
+        callk r2, array#1_join_s51886da107, 2        ; 90: CALLK
+        ret r2                                       ; 91: RET
+    .end
+
+    .fn Display@on_os_signal_s1cf4b00ec8(self : Display, sig : os_signal_Signal)
+    .frame 8
+    .text
+        mov r4, "signal "                            ; 92: LOADK
+        mov r5, sig                                  ; 93: MOVE
+        mov r6, r5                                   ; 94: MOVE
+        cast r6, int64                               ; 95: CAST
+        mov (int64) r7, 1                            ; 96: LOADK
+        jeq r6, r7, L129                             ; 97: JEQI
+        mov r7, 2                                    ; 98: LOADK
+        jeq r6, r7, L131                             ; 99: JEQI
+        mov r7, 3                                    ; 100: LOADK
+        jeq r6, r7, L133                             ; 101: JEQI
+        mov r7, 4                                    ; 102: LOADK
+        jeq r6, r7, L135                             ; 103: JEQI
+        mov r7, 6                                    ; 104: LOADK
+        jeq r6, r7, L137                             ; 105: JEQI
+        mov r7, 8                                    ; 106: LOADK
+        jeq r6, r7, L139                             ; 107: JEQI
+        mov r7, 9                                    ; 108: LOADK
+        jeq r6, r7, L141                             ; 109: JEQI
+        mov r7, 10                                   ; 110: LOADK
+        jeq r6, r7, L143                             ; 111: JEQI
+        mov r7, 11                                   ; 112: LOADK
+        jeq r6, r7, L145                             ; 113: JEQI
+        mov r7, 12                                   ; 114: LOADK
+        jeq r6, r7, L147                             ; 115: JEQI
+        mov r7, 13                                   ; 116: LOADK
+        jeq r6, r7, L149                             ; 117: JEQI
+        mov r7, 15                                   ; 118: LOADK
+        jeq r6, r7, L151                             ; 119: JEQI
+        mov r7, 17                                   ; 120: LOADK
+        jeq r6, r7, L153                             ; 121: JEQI
+        mov r7, 18                                   ; 122: LOADK
+        jeq r6, r7, L155                             ; 123: JEQI
+        mov r7, 19                                   ; 124: LOADK
+        jeq r6, r7, L157                             ; 125: JEQI
+        mov (int64) r5, r6                           ; 126: MOVE
+        cast r5, string                              ; 127: CAST
+        jmp L158                                     ; 128: JMP
+    L129:
+        mov r5, "SIGHUP"                             ; 129: LOADK
+        jmp L158                                     ; 130: JMP
+    L131:
+        mov r5, "SIGINT"                             ; 131: LOADK
+        jmp L158                                     ; 132: JMP
+    L133:
+        mov r5, "SIGQUIT"                            ; 133: LOADK
+        jmp L158                                     ; 134: JMP
+    L135:
+        mov r5, "SIGILL"                             ; 135: LOADK
+        jmp L158                                     ; 136: JMP
+    L137:
+        mov r5, "SIGABRT"                            ; 137: LOADK
+        jmp L158                                     ; 138: JMP
+    L139:
+        mov r5, "SIGFPE"                             ; 139: LOADK
+        jmp L158                                     ; 140: JMP
+    L141:
+        mov r5, "SIGKILL"                            ; 141: LOADK
+        jmp L158                                     ; 142: JMP
+    L143:
+        mov r5, "SIGUSR1"                            ; 143: LOADK
+        jmp L158                                     ; 144: JMP
+    L145:
+        mov r5, "SIGSEGV"                            ; 145: LOADK
+        jmp L158                                     ; 146: JMP
+    L147:
+        mov r5, "SIGUSR2"                            ; 147: LOADK
+        jmp L158                                     ; 148: JMP
+    L149:
+        mov r5, "SIGPIPE"                            ; 149: LOADK
+        jmp L158                                     ; 150: JMP
+    L151:
+        mov r5, "SIGTERM"                            ; 151: LOADK
+        jmp L158                                     ; 152: JMP
+    L153:
+        mov r5, "SIGCHLD"                            ; 153: LOADK
+        jmp L158                                     ; 154: JMP
+    L155:
+        mov r5, "SIGCONT"                            ; 155: LOADK
+        jmp L158                                     ; 156: JMP
+    L157:
+        mov r5, "SIGSTOP"                            ; 157: LOADK
+    L158:
+        str_cat r4, r4, r5                           ; 158: SCAT
+        mov r3, r4                                   ; 159: MOVE
+        calln r2, io_println, 1                      ; 160: CALLN
+        ret                                          ; 162: RET0
+    .end
+
+    .fn main() -> int32
+    .frame 18
+    .text
+        try L292                                     ; 163: TRY
+        callk r0, __init__nxroot, 0                  ; 164: CALLK
+        callk r0, __init__nxstdext, 0                ; 165: CALLK
+        callk r0, __init__io, 0                      ; 166: CALLK
+        callk r0, __init__os_signal, 0               ; 167: CALLK
+        callk r0, __init__main, 0                    ; 168: CALLK
+        .block b169
+        .local
+            shape#849 : Shape
+        .text
+        newobj (Square) r10, Square                  ; 169: NEWOBJ
+        mov r12, r10                                 ; 170: MOVE
+        mov (int64) r13, 3                           ; 171: LOADK
+        callk r11, Square@init_s0503d580d1, 2        ; 172: CALLK
+        mov shape#849, r10                           ; 173: MOVE
+        cast shape#849, Shape                        ; 174: CAST
+            .block b175
+            .local
+                named#869 : Named
+            .text
+        newobj r10, Square                           ; 175: NEWOBJ
+        mov r12, r10                                 ; 176: MOVE
+        mov r13, 2                                   ; 177: LOADK
+        callk r11, Square@init_s0503d580d1, 2        ; 178: CALLK
+        mov named#869, r10                           ; 179: MOVE
+        cast named#869, Named                        ; 180: CAST
+                .block b181
+                .local
+                    cart#889 : CartV2
+                .text
+        newobj (BigCart) r10, BigCart                ; 181: NEWOBJ
+        mov (BigCart) r12, r10                       ; 182: MOVE
+        callk r11, BigCart@init_sd85eea1ce8, 1       ; 183: CALLK
+        mov cart#889, r10                            ; 184: MOVE
+        cast cart#889, CartV2                        ; 185: CAST
+                    .block b186
+                    .local
+                        w#904 : Weight
+                    .text
+        mov (int32) r13, 3                           ; 186: LOADI
+        newarr (array#5) r12, array#5, (int64) r13   ; 187: NEWARR
+        newobj (Weight) r14, Weight                  ; 188: NEWOBJ
+        mov r16, r14                                 ; 189: MOVE
+        mov (int64) r17, 30                          ; 190: LOADK
+        callk r15, Weight@init_s82cb908dfb, 2        ; 191: CALLK
+        mov (int32) r13, 0                           ; 192: LOADI
+        seti r12, r13, r14                           ; 193: SETI
+        newobj r14, Weight                           ; 194: NEWOBJ
+        mov r16, r14                                 ; 195: MOVE
+        mov r17, 10                                  ; 196: LOADK
+        callk r15, Weight@init_s82cb908dfb, 2        ; 197: CALLK
+        mov r13, 1                                   ; 198: LOADI
+        seti r12, r13, r14                           ; 199: SETI
+        newobj r14, Weight                           ; 200: NEWOBJ
+        mov r16, r14                                 ; 201: MOVE
+        mov r17, 20                                  ; 202: LOADK
+        callk r15, Weight@init_s82cb908dfb, 2        ; 203: CALLK
+        mov r13, 2                                   ; 204: LOADI
+        seti r12, r13, r14                           ; 205: SETI
+        mov r11, r12                                 ; 206: MOVE
+        callk (Weight) r10, smallest_s53611b3ab7, 1  ; 207: CALLK
+        mov w#904, r10                               ; 208: MOVE
+                        .block b209
+                        .local
+                            h#963 : Handle
+                        .text
+        newobj (Handle) r10, Handle                  ; 209: NEWOBJ
+        mov (Handle) r12, r10                        ; 210: MOVE
+        mov r13, 3                                   ; 211: LOADI
+        callk r11, Handle@init_s1af92a1481, 2        ; 212: CALLK
+        mov h#963, r10                               ; 213: MOVE
+                            .block b214
+                            .local
+                                r#983 : Report
+                            .text
+        newobj (Report) r10, Report                  ; 214: NEWOBJ
+        mov (Report) r12, r10                        ; 215: MOVE
+        callk r11, Report@init_sc77b005ff1, 1        ; 216: CALLK
+        mov r#983, r10                               ; 217: MOVE
+        mov (Report) r11, r#983                      ; 218: MOVE
+        mov (Named) r14, named#869                   ; 219: MOVE
+        callm r13, Named.name_s8f28b40dff, 1         ; 220: CALLM
+        mov (int32) r12, r13                         ; 221: MOVE
+        callk r10, Report@add_s9c012e0f1b, 2         ; 222: CALLK
+                                .block b223
+                                .local
+                                    p#1016 : actor
+                                .text
+        mov r12, 2                                   ; 223: LOADI
+        newarr (array#1) r11, array#1, (int64) r12   ; 224: NEWARR
+        mov (string) r13, "name"                     ; 225: LOADK
+        mov (int32) r12, 0                           ; 226: LOADI
+        seti r11, r12, r13                           ; 227: SETI
+        mov r13, "player"                            ; 228: LOADK
+        mov r12, 1                                   ; 229: LOADI
+        seti r11, r12, r13                           ; 230: SETI
+        actor_spawn_with (Player) r10, Player, 0     ; 231: ASPAWNW
+        mov p#1016, r10                              ; 232: MOVE
+                                    .block b233
+                                    .local
+                                        d#1036 : actor
+                                    .text
+        actor_spawn (Display) r10, Display, 0        ; 233: ASPAWN
+        mov d#1036, r10                              ; 234: MOVE
+        mov (actor) r10, d#1036                      ; 235: MOVE
+        mov (actor) r11, p#1016                      ; 236: MOVE
+        actor_call_wait (ptr) r10, Display@watch_sc3b534af04, 1 ; 237: ACALLW
+        mov (actor) r10, p#1016                      ; 238: MOVE
+        mov (string) r11, "a"                        ; 239: LOADK
+        actor_call_wait (ptr) r10, PlayerApi.play_s9c012e0f1b, 1 ; 240: ACALLW
+                                        .block b241
+                                        .local
+                                            n#1087 : int32
+                                        .text
+        mov (actor) r10, p#1016                      ; 241: MOVE
+        mov (int64) r11, 1000                        ; 242: LOADK
+        actor_call_wait_within (ptr) r10, PlayerApi.length_sc938c42c37, 0 ; 243: ACALLWW
+        mov (ptr) n#1087, r10                        ; 244: MOVE
+        mov (actor) r10, d#1036                      ; 245: MOVE
+        mov (actor) r11, p#1016                      ; 246: MOVE
+        actor_call_wait (ptr) r10, Display@ask_sc3b534af04, 1 ; 247: ACALLW
+                                            .block b248
+                                            .local
+                                                empty#1127 : Shape
+                                            .text
+        mov empty#1127, null                         ; 248: LOADK
+        mov (Shape) r13, shape#849                   ; 249: MOVE
+        callm r12, Shape.area_se0cd9ebeb7, 1         ; 250: CALLM
+        cast r12, string                             ; 251: CAST
+        mov (string) r13, " "                        ; 252: LOADK
+        str_cat r12, r12, r13                        ; 253: SCAT
+        mov (CartV2) r14, cart#889                   ; 254: MOVE
+        callm r13, CartV2.total_s1aea61ee86, 1       ; 255: CALLM
+        cast r13, string                             ; 256: CAST
+        str_cat r12, r12, r13                        ; 257: SCAT
+        mov r13, " "                                 ; 258: LOADK
+        str_cat r12, r12, r13                        ; 259: SCAT
+        mov (int64) r13, [w#904.grams]               ; 260: GETF
+        cast r13, string                             ; 261: CAST
+        str_cat r12, r12, r13                        ; 262: SCAT
+        mov r13, " "                                 ; 263: LOADK
+        str_cat r12, r12, r13                        ; 264: SCAT
+        mov (int32) r14, n#1087                      ; 265: MOVE
+        callk (int32) r13, keep_s518960361e, 1       ; 266: CALLK
+        cast r13, string                             ; 267: CAST
+        str_cat r12, r12, r13                        ; 268: SCAT
+        mov r13, " "                                 ; 269: LOADK
+        str_cat r12, r12, r13                        ; 270: SCAT
+        mov (int32) r13, [h#963.fd]                  ; 271: GETF
+        cast r13, string                             ; 272: CAST
+        str_cat r12, r12, r13                        ; 273: SCAT
+        mov r13, " "                                 ; 274: LOADK
+        str_cat r12, r12, r13                        ; 275: SCAT
+        mov (array#1) r13, [r#983.lines]             ; 276: GETF
+        len (int64) r14, r13                         ; 277: LEN
+        cast r14, string                             ; 278: CAST
+        str_cat r12, r12, r14                        ; 279: SCAT
+        mov (string) r13, " "                        ; 280: LOADK
+        str_cat r12, r12, r13                        ; 281: SCAT
+        mov (Shape) r13, null                        ; 282: LOADK
+        eq (bool) r13, empty#1127, r13               ; 283: EQR
+        cast r13, string                             ; 284: CAST
+        str_cat r12, r12, r13                        ; 285: SCAT
+        mov (string) r11, r12                        ; 286: MOVE
+        calln r10, io_println, 1                     ; 287: CALLN
+        mov (int32) r10, 0                           ; 289: LOADI
+        ret r10                                      ; 290: RET
+                                            .end
+                                        .end
+                                    .end
+                                .end
+                            .end
+                        .end
+                    .end
+                .end
+            .end
+        .end
+        try_end                                      ; 291: TRYEND
+    L292:
+        mov r1, "Koloq VM: Uncaught exception"  ; 292: LOADK
+        calln r0, io_eprintln, 1                     ; 293: CALLN
+        mov r0, 0                                    ; 295: LOADI
+        syscall (int64) r0, 254, r0                  ; 296: SYSCALLK
+        mov (int32) r0, 1                            ; 297: LOADI
+        halt r0                                      ; 298: HALT
+    .end
+
+    .fn array#1_join_s51886da107(nx_array : array#1, separator : string) -> string
+    .frame 5
+    .text
+        mov r3, nx_array                             ; 299: MOVE
+        mov r4, separator                            ; 300: MOVE
+        calln r2, text_join, 2                       ; 301: CALLN
+        ret (string) r2                              ; 303: RET
+    .end
+
+    .fn smallest_s53611b3ab7(items : array#5) -> Weight
+    .local
+        best#7553 : Weight
+    .frame 9
+    .text
+        mov r2, 0                                    ; 304: LOADI
+        geti (Weight) r3, items, r2                  ; 305: GETI
+        mov best#7553, r3                            ; 306: MOVE
+        .block b307
+        .local
+            item#7617 : Weight
+            __for#7568_0 : array#5
+        .text
+        mov __for#7568_0, items                      ; 307: MOVE
+            .block b308
+            .local
+                __for#7568_1 : int64
+            .text
+        len __for#7568_1, __for#7568_0               ; 308: LEN
+                .block b309
+                .local
+                    __for#7568_2 : int32
+                .text
+        mov __for#7568_2, 0                          ; 309: LOADI
+    L310:
+        jle __for#7568_1, (int64) __for#7568_2, L319 ; 310: JLEI
+        geti item#7617, __for#7568_0, __for#7568_2   ; 311: GETI
+        mov r7, item#7617                            ; 312: MOVE
+        mov r8, best#7553                            ; 313: MOVE
+        callm r6, `Weight.operator_<_s64af84cb0f`, 2 ; 314: CALLM
+        jz (bool) r6, L317                           ; 315: JZ
+        mov best#7553, item#7617                     ; 316: MOVE
+    L317:
+        add __for#7568_2, __for#7568_2, 1            ; 317: ADDIK
+        jmp L310                                     ; 318: JMP
+                .end
+            .end
+        .end
+    L319:
+        ret best#7553                                ; 319: RET
+    .end
+
+    .fn keep_s518960361e(v : int32) -> int32
+    .frame 1
+    .text
+        ret v                                        ; 320: RET
+    .end

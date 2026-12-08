@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "KQDIS",
+  "scopeName": "source.kqdis",
+  "comment": "What kqdis writes: an NXA source (source.nxa), after the header and the flags of a .kqd.",
+  "patterns": [
+    {
+      "match": "^NXD Dynamic Library Disassembly\\s*$",
+      "name": "markup.heading.kqa"
+    },
+    {
+      "match": "^(Data size|Pool size|BSS size|Text size|GOT size|PLT size|Exports|Imports|Init function|Fini function)(:)\\s*(.*)$",
+      "captures": {
+        "1": {
+          "name": "keyword.other.header.kqa"
+        },
+        "3": {
+          "name": "constant.numeric.kqa"
+        }
+      }
+    },
+    {
+      "match": "^[┌└├].*[┐┘┤]\\s*$",
+      "name": "punctuation.definition.box.kqa"
+    },
+    {
+      "match": "^(│)\\s*(.+?)\\s*(│)\\s*$",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.box.kqa"
+        },
+        "2": {
+          "name": "entity.name.section.kqa"
+        },
+        "3": {
+          "name": "punctuation.definition.box.kqa"
+        }
+      }
+    },
+    {
+      "match": "^(?:LAZY_BINDING|PIC|BIND_NOW|NO_DELETE|INIT_FIRST|NONE)(?:\\s*\\|\\s*(?:LAZY_BINDING|PIC|BIND_NOW|NO_DELETE|INIT_FIRST|NONE))*\\s*$",
+      "name": "constant.language.flag.kqa"
+    },
+    {
+      "include": "source.nxa"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+program hello
+
+import io
+import os
+
+/# Builds a greeting.
+@param name Who to greet.
+@returns The greeting. #/
+fn greet(name : string) -> string {
+    return "Hello, " + name
+}
+
+fn main() {
+    var args : array<string, 0> = os.args()
+    var message : string = greet("Koloq")
+    io.println(message)
+    io.println("args " + cast<string>(args.len() - 1))
+}

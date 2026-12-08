@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%" fill="none">
+  <defs>
+    <linearGradient id="act_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5EEAD4"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+    <linearGradient id="act_fold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+    <filter id="act_drop" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0F766E" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Document Body -->
+  <g filter="url(#act_drop)">
+    <path d="M 12 8 C 12 5.79 13.79 4 16 4 L 40 4 L 52 16 L 52 56 C 52 58.21 50.21 60 48 60 L 16 60 C 13.79 60 12 58.21 12 56 Z" fill="url(#act_bg)"/>
+    <!-- Folded Corner -->
+    <path d="M 40 4 L 40 14 C 40 15.1 40.9 16 42 16 L 52 16 Z" fill="url(#act_fold)"/>
+  </g>
+
+  <!-- Runtime Symbol: a supervisor over three actors -->
+  <path d="M 32 27 L 22 38 M 32 27 L 32 38 M 32 27 L 42 38" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.85"/>
+  <circle cx="32" cy="23" r="5" fill="#0F172A" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="1.6"/>
+  <circle cx="22" cy="42" r="4" fill="#FFFFFF" fill-opacity="0.9"/>
+  <circle cx="32" cy="42" r="4" fill="#FFFFFF" fill-opacity="0.9"/>
+  <circle cx="42" cy="42" r="4" fill="#FFFFFF" fill-opacity="0.9"/>
+</svg>

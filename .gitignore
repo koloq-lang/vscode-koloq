@@ -1,0 +1,8 @@
+node_modules/
+out/
+dist/
+.vscode-test/
+*.vsix
+test-fixtures/hello/tmp-store-*/
+test-fixtures/hello/tmp-format.kq
+test-fixtures/hello/tmp-debug-*/

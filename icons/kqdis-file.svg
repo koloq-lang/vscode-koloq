@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%" fill="none">
+  <defs>
+    <linearGradient id="kqdis_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#4338CA"/>
+    </linearGradient>
+    <linearGradient id="kqdis_fold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+    <filter id="kqdis_drop" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#4338CA" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Document Body -->
+  <g filter="url(#kqdis_drop)">
+    <path d="M 12 8 C 12 5.79 13.79 4 16 4 L 40 4 L 52 16 L 52 56 C 52 58.21 50.21 60 48 60 L 16 60 C 13.79 60 12 58.21 12 56 Z" fill="url(#kqdis_bg)"/>
+    <!-- Folded Corner -->
+    <path d="M 40 4 L 40 14 C 40 15.1 40.9 16 42 16 L 52 16 Z" fill="url(#kqdis_fold)"/>
+  </g>
+
+  <!-- Disassembly: bytecode made readable -->
+  <text x="32" y="27" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="900" fill="#FFFFFF">0x2A</text>
+  <path d="M 20 33 L 25 33 M 28 33 L 44 33 M 20 38.5 L 25 38.5 M 28 38.5 L 40 38.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 20 33 L 25 33 M 20 38.5 L 25 38.5" stroke="#C7D2FE" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Extension Tag Label -->
+  <rect x="17" y="45" width="30" height="10" rx="3" fill="#0F172A" fill-opacity="0.8"/>
+  <text x="32" y="53" text-anchor="middle" font-family="-apple-system, 'Inter', sans-serif" font-size="7.5" font-weight="900" fill="#C7D2FE" letter-spacing="0.5">.DIS</text>
+</svg>

@@ -1,0 +1,536 @@
+{
+  "Program": {
+    "prefix": "program",
+    "body": [
+      "program ${1:myapp}",
+      "",
+      "import io",
+      "",
+      "fn main() {",
+      "    io.println(\"${2:Hello, Koloq!}\")",
+      "}"
+    ],
+    "description": "Koloq executable program template"
+  },
+  "Module": {
+    "prefix": "module",
+    "body": [
+      "module ${1:my_module}",
+      "",
+      "export fn ${2:hello}() -> ${3:int32} {",
+      "    return ${0:0}",
+      "}"
+    ],
+    "description": "Koloq library module skeleton"
+  },
+  "Import": {
+    "prefix": "import",
+    "body": [
+      "import ${1:io}"
+    ],
+    "description": "Import module"
+  },
+  "Import As": {
+    "prefix": "import as",
+    "body": [
+      "import ${1:encoding.json} as ${2:json}"
+    ],
+    "description": "Import a module under another name in this file"
+  },
+  "Val": {
+    "prefix": "val",
+    "body": [
+      "val ${1:name} = ${2:value}"
+    ],
+    "description": "Immutable variable (val)"
+  },
+  "Val Typed": {
+    "prefix": "val:",
+    "body": [
+      "val ${1:name}: ${2:int32} = ${3:value}"
+    ],
+    "description": "Immutable variable with explicit type"
+  },
+  "Var": {
+    "prefix": "var",
+    "body": [
+      "var ${1:name} = ${2:value}"
+    ],
+    "description": "Mutable variable (var)"
+  },
+  "Var Typed": {
+    "prefix": "var:",
+    "body": [
+      "var ${1:name}: ${2:int32} = ${3:value}"
+    ],
+    "description": "Mutable variable with explicit type"
+  },
+  "Const": {
+    "prefix": "const",
+    "body": [
+      "const ${1:NAME}: ${2:int32} = ${3:value}"
+    ],
+    "description": "Compile-time constant (const)"
+  },
+  "Println": {
+    "prefix": "println",
+    "body": [
+      "io.println(${1:\"${2:text}\"})"
+    ],
+    "description": "Print to console with newline (io.println)"
+  },
+  "Print": {
+    "prefix": "print",
+    "body": [
+      "io.print(${1:\"${2:text}\"})"
+    ],
+    "description": "Print to console without newline (io.print)"
+  },
+  "Function": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:name}(${2:param}: ${3:int32})${4: -> ${5:int32}} {",
+      "    ${0:return 0}",
+      "}"
+    ],
+    "description": "Function declaration"
+  },
+  "Export Function": {
+    "prefix": "export fn",
+    "body": [
+      "export fn ${1:name}(${2:param}: ${3:int32})${4: -> ${5:int32}} {",
+      "    ${0:return 0}",
+      "}"
+    ],
+    "description": "Exported function declaration (in a module)"
+  },
+  "Class": {
+    "prefix": "class",
+    "body": [
+      "class ${1:Name} {",
+      "    var ${2:value}: ${3:int32} = 0",
+      "",
+      "    fn init(${4:initial_val}: ${3:int32}) var {",
+      "        self.${2:value} = ${4:initial_val}",
+      "    }",
+      "",
+      "    fn ${5:getValue}() -> ${3:int32} {",
+      "        return self.${2:value}",
+      "    }",
+      "}"
+    ],
+    "description": "Class declaration with attributes, mutating constructor, and method"
+  },
+  "Class Extends": {
+    "prefix": "class extends",
+    "body": [
+      "class ${1:Name} extends ${2:Base} {",
+      "    fn init() var {",
+      "        super.init()",
+      "    }",
+      "}"
+    ],
+    "description": "Class declaration inheriting from base class"
+  },
+  "Partial Class": {
+    "prefix": "partial class",
+    "body": [
+      "partial class ${1:Name} {",
+      "    $0",
+      "}"
+    ],
+    "description": "One piece of a class written in several files of a unit (spec 8.12); one piece carries export and extends"
+  },
+  "Interface": {
+    "prefix": "interface",
+    "body": [
+      "interface ${1:Shape} {",
+      "    fn ${2:area}() -> ${3:int32}",
+      "}"
+    ],
+    "description": "An interface: methods and operators without a body"
+  },
+  "Actor Interface": {
+    "prefix": "actor interface",
+    "body": [
+      "actor interface ${1:Greeter} {",
+      "    fn ${2:greet}(${3:who}: ${4:string}) -> ${5:string}",
+      "}"
+    ],
+    "description": "The contract of an actor class: its methods, and its signals"
+  },
+  "Class Implements": {
+    "prefix": "class implements",
+    "body": [
+      "class ${1:Square} implements ${2:Shape} {",
+      "    fn init() var {",
+      "    }",
+      "",
+      "    fn ${3:area}() -> ${4:int32} {",
+      "        return ${5:0}",
+      "    }",
+      "}"
+    ],
+    "description": "A class that implements an interface"
+  },
+  "Exclusive Class": {
+    "prefix": "exclusive class",
+    "body": [
+      "exclusive class ${1:Handle} {",
+      "    fn init() var {",
+      "        ${0}",
+      "    }",
+      "}"
+    ],
+    "description": "A class whose values are never copied: moved only"
+  },
+  "Partial Actor Class": {
+    "prefix": "partial actor class",
+    "body": [
+      "partial actor class ${1:Worker}${2: extends Actor} {",
+      "    ${0}",
+      "}"
+    ],
+    "description": "A piece of an actor class written in several pieces: `actor` on every piece, the header on one"
+  },
+  "Constructor": {
+    "prefix": "init",
+    "body": [
+      "fn init(${1:param}: ${2:int32}) var {",
+      "    ${0:// constructor body (mutating with var)}",
+      "}"
+    ],
+    "description": "Class constructor (init)"
+  },
+  "Method": {
+    "prefix": "method",
+    "body": [
+      "fn ${1:name}(${2:params})${3: -> ${4:ReturnType}} {",
+      "    ${0:// body}",
+      "}"
+    ],
+    "description": "Class method (non-mutating)"
+  },
+  "Mutating Method": {
+    "prefix": "method var",
+    "body": [
+      "fn ${1:name}(${2:params}) var${3: -> ${4:ReturnType}} {",
+      "    ${0:// body (can assign to self attributes)}",
+      "}"
+    ],
+    "description": "Class method mutating instance state (with var suffix)"
+  },
+  "Actor Class": {
+    "prefix": "actor class",
+    "body": [
+      "actor class ${1:Counter} extends Actor {",
+      "    private var ${2:value}: ${3:int32} = 0",
+      "",
+      "    fn ${4:increment}(${5:by}: ${3:int32}) var {",
+      "        self.${2:value} += ${5:by}",
+      "    }",
+      "",
+      "    fn ${6:getValue}() -> ${3:int32} {",
+      "        return self.${2:value}",
+      "    }",
+      "}"
+    ],
+    "description": "Actor class declaration (extends Actor)"
+  },
+  "Spawn Actor": {
+    "prefix": "spawn",
+    "body": [
+      "var ${1:actor} = spawn<${2:Counter}>(${3})"
+    ],
+    "description": "Spawn an actor instance"
+  },
+  "Await Message": {
+    "prefix": "await",
+    "body": [
+      "var ${1:result} = await ${2:actor}.${3:getValue}(${4})"
+    ],
+    "description": "Send a message and wait for its result"
+  },
+  "Async Message": {
+    "prefix": "async",
+    "body": [
+      "var ${1:pending} = async ${2:actor}.${3:getValue}(${4})"
+    ],
+    "description": "Send a message and keep a future for its result"
+  },
+  "Await Future": {
+    "prefix": "await future",
+    "body": [
+      "var ${1:value} = await ${2:pending}"
+    ],
+    "description": "Wait for a future"
+  },
+  "Await All Responses": {
+    "prefix": "await all_responses",
+    "body": [
+      "var ${1:results} = await all_responses(${2:futures})"
+    ],
+    "description": "Wait for every future of an array, and get their results"
+  },
+  "Await First Response": {
+    "prefix": "await first_response",
+    "body": [
+      "var ${1:first} = await first_response(${2:futures})"
+    ],
+    "description": "Wait for the first future of an array to give a result"
+  },
+  "Await Within": {
+    "prefix": "await within",
+    "body": [
+      "var ${1:result} = await ${2:actor}.${3:getValue}(${4}) within ${5:500}"
+    ],
+    "description": "Wait for a reply, at most the milliseconds after `within` (ActorTimeoutException past them)"
+  },
+  "Reply Call": {
+    "prefix": "replyto",
+    "body": [
+      "async ${1:actor}.${2:getValue}(${3}) replyto self.${4:onReply}"
+    ],
+    "description": "Send a message and go on: the reply comes back as a message to the method after `replyto`"
+  },
+  "Reply Handler": {
+    "prefix": "reply handler",
+    "body": [
+      "fn ${1:onReply}(${2:f}: future<${3:int32}>) {",
+      "    var ${4:value}: ${3:int32} = await ${2:f}",
+      "    ${0}",
+      "}"
+    ],
+    "description": "The method a reply call names: its one argument is the future of the call, already resolved"
+  },
+  "Signal": {
+    "prefix": "signal",
+    "body": [
+      "signal ${1:changed}(${2:value}: ${3:int32})"
+    ],
+    "description": "A signal of an actor class or an actor interface: emitted, received by its subscribers"
+  },
+  "Emit": {
+    "prefix": "emit",
+    "body": [
+      "emit ${1:changed}(${2:value})"
+    ],
+    "description": "Emit a signal of the actor's class: every subscribed actor receives it"
+  },
+  "Subscribe": {
+    "prefix": "subscribe",
+    "body": [
+      "subscribe ${1:source}.${2:changed}"
+    ],
+    "description": "Subscribe this actor to a signal of another actor"
+  },
+  "Subscribe By Name": {
+    "prefix": "subscribe from",
+    "body": [
+      "subscribe ${1:Source}.${2:changed} from \"name:${3:source}\""
+    ],
+    "description": "Subscribe this actor to a signal of the actor the program names, now or later"
+  },
+  "Unsubscribe": {
+    "prefix": "unsubscribe",
+    "body": [
+      "unsubscribe ${1:source}.${2:changed}"
+    ],
+    "description": "End a subscription to a signal"
+  },
+  "Signal Handler": {
+    "prefix": "handles",
+    "body": [
+      "fn ${1:onChanged}(${2:value}: ${3:int32}) handles ${4:Source}.${5:changed} var {",
+      "    ${0}",
+      "}"
+    ],
+    "description": "A method that receives a signal: its parameters are the signal's"
+  },
+  "Schedule At": {
+    "prefix": "scheduleAt",
+    "body": [
+      "self.scheduleAt(\"${1:timer}\", ${2:atMs})"
+    ],
+    "description": "Arm a timer for an instant (milliseconds since the epoch): onTimer receives its name"
+  },
+  "OS Signal Handler": {
+    "prefix": "on_os_signal",
+    "body": [
+      "virtual fn on_os_signal(${1:sig}: enum os.signal.Signal) {",
+      "    ${0}",
+      "}"
+    ],
+    "description": "Receive the OS signals os.signal.notify routes to this actor (declared virtual)"
+  },
+  "OS Signal Notify": {
+    "prefix": "os.signal.notify",
+    "body": [
+      "os.signal.notify(os.signal.Signal.${1:SIGINT}, ${2:actor})"
+    ],
+    "description": "Route an OS signal to an actor's on_os_signal"
+  },
+  "Struct": {
+    "prefix": "struct",
+    "body": [
+      "struct ${1:Point} {",
+      "    ${2:x}: ${3:int32},",
+      "    ${4:y}: ${5:int32}",
+      "}"
+    ],
+    "description": "Struct declaration"
+  },
+  "Struct Init": {
+    "prefix": "struct init",
+    "body": [
+      "var ${1:p}: struct ${2:Point} = { ${3:x}: ${4:0}, ${5:y}: ${6:0} }"
+    ],
+    "description": "Struct initialization"
+  },
+  "Enum": {
+    "prefix": "enum",
+    "body": [
+      "enum ${1:Status} {",
+      "    ${2:Active},",
+      "    ${3:Inactive}",
+      "}"
+    ],
+    "description": "Enum declaration"
+  },
+  "If Statement": {
+    "prefix": "if",
+    "body": [
+      "if (${1:condition}) {",
+      "    ${0:// body}",
+      "}"
+    ],
+    "description": "If statement"
+  },
+  "If Else": {
+    "prefix": "ifelse",
+    "body": [
+      "if (${1:condition}) {",
+      "    ${2:// if body}",
+      "} else {",
+      "    ${0:// else body}",
+      "}"
+    ],
+    "description": "If-else statement"
+  },
+  "For Loop": {
+    "prefix": "for",
+    "body": [
+      "for var ${1:i} in ${2:0..10} {",
+      "    ${0:// body}",
+      "}"
+    ],
+    "description": "For loop over range (requires 'var')"
+  },
+  "While Loop": {
+    "prefix": "while",
+    "body": [
+      "while (${1:condition}) {",
+      "    ${0:// body}",
+      "}"
+    ],
+    "description": "While loop"
+  },
+  "Try Catch": {
+    "prefix": "try",
+    "body": [
+      "try {",
+      "    ${1:// guarded}",
+      "} catch (${2:e}: ${3:Exception}) {",
+      "    ${0:// handler}",
+      "}"
+    ],
+    "description": "Try-catch block"
+  },
+  "Try Catch Finally": {
+    "prefix": "tryfinally",
+    "body": [
+      "try {",
+      "    ${1:// guarded}",
+      "} catch (${2:e}: ${3:Exception}) {",
+      "    ${4:// handler}",
+      "} finally {",
+      "    ${0:// cleanup}",
+      "}"
+    ],
+    "description": "Try-catch-finally block"
+  },
+  "Match": {
+    "prefix": "match",
+    "body": [
+      "match (${1:value}) {",
+      "    ${2:pattern}: {",
+      "        ${3:// branch}",
+      "    }",
+      "    _: {",
+      "        ${0:// default}",
+      "    }",
+      "}"
+    ],
+    "description": "Match statement"
+  },
+  "Extension": {
+    "prefix": "extension",
+    "body": [
+      "extension<myself: T is ${1:Type}> {",
+      "    fn ${2:method}(${3:params})${4: -> ${5:ReturnType}} {",
+      "        ${0:// body, use myself}",
+      "    }",
+      "}"
+    ],
+    "description": "Type extension block (extension<myself: T is Type>)"
+  },
+  "Typedef": {
+    "prefix": "typedef",
+    "body": [
+      "typedef ${1:NewType} ${2:int32}"
+    ],
+    "description": "Distinct named type definition"
+  },
+  "Sum Type": {
+    "prefix": ["sumtype", "typedef variant"],
+    "body": [
+      "typedef ${1:Shape} variant<struct ${2:Circle} { ${3:r : float64} }, struct ${4:Empty} { }>"
+    ],
+    "description": "Sum type: a typedef whose variant has its cases written in line (spec 3.8)"
+  },
+  "Match Sum Type": {
+    "prefix": "matchcase",
+    "body": [
+      "match (${1:shape}) {",
+      "    ${2:Shape.Circle}: ${3:return shape.r}",
+      "    ${4:Shape.Empty}: ${0:return 0.0}",
+      "}"
+    ],
+    "description": "Match on the cases of a sum type: in its branch, the subject is that case (spec 6.5)"
+  },
+  "Using": {
+    "prefix": "using",
+    "body": [
+      "using (${1:r} = ${2:Resource()}) {",
+      "    ${0:// r is closed when the block is left}",
+      "}"
+    ],
+    "description": "Closes a Closeable when its block is left, however it is left (spec 6.7)"
+  },
+  "Typealias": {
+    "prefix": "typealias",
+    "body": [
+      "typealias ${1:Alias} ${2:int32}"
+    ],
+    "description": "Transparent type alias"
+  },
+  "Doc Comment": {
+    "prefix": "doc",
+    "body": [
+      "/#",
+      "${0:Documentation description}",
+      "#/"
+    ],
+    "description": "Koloq documentation comment (/# ... #/)"
+  }
+}

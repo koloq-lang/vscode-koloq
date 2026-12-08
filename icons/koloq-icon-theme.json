@@ -1,0 +1,53 @@
+{
+  "iconDefinitions": {
+    "_kq_file": {
+      "iconPath": "./kq-file.svg"
+    },
+    "_nxa_file": {
+      "iconPath": "./nxa-file.svg"
+    },
+    "_kqo_file": {
+      "iconPath": "./kqo-file.svg"
+    },
+    "_kqx_file": {
+      "iconPath": "./kqx-file.svg"
+    },
+    "_kqs_file": {
+      "iconPath": "./kqs-file.svg"
+    },
+    "_kqd_file": {
+      "iconPath": "./kqd-file.svg"
+    },
+    "_kqp_file": {
+      "iconPath": "./kqp-file.svg"
+    },
+    "_actor_file": {
+      "iconPath": "./actor-file.svg"
+    },
+    "_kqdis_file": {
+      "iconPath": "./kqdis-file.svg"
+    }
+  },
+  "fileExtensions": {
+    "kq": "_kq_file",
+    "kqa": "_nxa_file",
+    "kqo": "_kqo_file",
+    "kqx": "_kqx_file",
+    "kqs": "_kqs_file",
+    "kqd": "_kqd_file",
+    "kqp": "_kqp_file",
+    "actor": "_actor_file"
+  },
+  "languageIds": {
+    "koloq": "_kq_file",
+    "nxa": "_nxa_file",
+    "koloq-kqo": "_kqo_file",
+    "koloq-kqx": "_kqx_file",
+    "koloq-kqs": "_kqs_file",
+    "koloq-kqd": "_kqd_file",
+    "koloq-kqp": "_kqp_file",
+    "koloq-actor": "_actor_file",
+    "koloq-runtime": "_actor_file",
+    "kqdis": "_kqdis_file"
+  }
+}

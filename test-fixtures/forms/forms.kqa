@@ -1,0 +1,65 @@
+; The forms of NXA the editor shows: the package of the compatibility section, types of another
+; unit and what an .extern line depends on, interfaces, an exclusive class and its transient
+; member, an actor interface and its signal, a method named after its interface, a method that
+; receives a signal, and names between backquotes. kqa assembles it.
+.package geo 1.2.0
+.export main
+.export Square@area
+.export `Box<int32>`@put
+.extern native io_println fn
+.extern lib_value fn from geo.lib geo 1.2.0 = 0x4377f552dfc814bd
+.extern geo_Point type struct
+.extern koloq_actor type actor class
+.extern UserId type int32
+.extern Ids type array<int32, 3>
+.type
+    Shape : interface { @area : fn(ptr) -> int64 }
+    Left : interface { @side : fn(ptr) -> int64 }
+    forward Display : actor class
+    PlayerApi : actor interface { @play : fn(ptr, string), signal @trackChanged : fn(string) }
+    Square : class implements Shape, Left { public n : int64, public virtual @area : fn(ptr) -> int64, public virtual @Left.side : fn(ptr) -> int64 }
+    Lock : exclusive class { public fd : int32, public transient reads : int32 }
+    Display : actor class extends koloq_actor { public shown : int64, public virtual @show : fn(ptr, string) }
+    `Box<int32>` : class { public v : int32, public @put : fn(ptr, int32) }
+.text
+    .fn Square@area(self : Square) -> int64
+    .text
+        mov (int64) r1, [self.n]
+        mul r1, r1, r1
+        ret r1
+    .end
+
+    .fn Square@Left.side(self : Square) -> int64
+    .text
+        mov (int64) r1, [self.n]
+        ret r1
+    .end
+
+    .fn Display@show(self : Display, track : string) handles PlayerApi.trackChanged
+    .text
+        mov r2, [self.shown]
+        add r2, r2, 1
+        mov [self.shown], r2
+        ret
+    .end
+
+    .fn `Box<int32>`@put(self : `Box<int32>`, v : int32)
+    .text
+        mov [self.v], v
+        ret
+    .end
+
+    .fn main() -> int64
+    .local
+        s : Shape
+        n : int64
+    .text
+        newobj (Square) r3, Square
+        mov (int64) r4, 3
+        mov [r3.n], r4
+        mov s, r3
+        mov (Shape) r5, s
+        callm (int64) r4, Shape.area, 1
+        mov n, r4
+        ret n
+    .end

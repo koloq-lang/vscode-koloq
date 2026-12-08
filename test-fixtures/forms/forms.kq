@@ -1,0 +1,209 @@
+/#
+The forms of the 1.0 language the editor shows: interfaces and actor interfaces, `implements`,
+explicit implementations, operators in an interface, constraints, `exclusive` and `transient`,
+classes in pieces, signals, reply calls and `within`. It compiles and runs (exit 0).
+#/
+
+program forms
+
+import io
+import os.signal
+
+/# A contract of methods and operators, without a body. #/
+export interface Shape {
+    fn area() -> int64
+}
+
+interface Named {
+    fn name() -> string
+}
+
+interface Solid extends Shape {
+    fn volume() -> int64
+}
+
+interface Ordered<T> {
+    operator < (other : T) -> bool
+}
+
+interface CartV1 {
+    fn total() -> int64
+}
+
+interface CartV2 {
+    fn total() -> float64
+}
+
+class Base {
+    fn init() {
+    }
+
+    fn name() -> string {
+        return "base"
+    }
+}
+
+class Square extends Base implements Shape, Named {
+    val side : int64
+
+    fn init(side : int64) {
+        super.init()
+        self.side = side
+    }
+
+    fn area() -> int64 {
+        return self.side * self.side
+    }
+}
+
+class Weight implements Ordered<Weight> {
+    val grams : int64
+
+    fn init(grams : int64) {
+        self.grams = grams
+    }
+
+    operator < (other : Weight) -> bool {
+        return self.grams < other.grams
+    }
+}
+
+/# Two interfaces of one method name, each held by its own method. #/
+class Cart implements CartV1, CartV2 {
+    fn init() {
+    }
+
+    fn total() -> int64 {
+        return 7
+    }
+
+    fn CartV2.total() -> float64 {
+        return 7.5
+    }
+}
+
+class BigCart extends Cart {
+    fn init() {
+        super.init()
+    }
+
+    override fn CartV2.total() -> float64 {
+        return super.CartV2.total() + 1.0
+    }
+}
+
+/# Its values are moved, never copied. #/
+exclusive class Handle {
+    val fd : int32
+    transient var reads : int32 = 0
+
+    fn init(fd : int32) {
+        self.fd = fd
+    }
+}
+
+/# A class written in two pieces of one unit. #/
+partial class Report {
+    var lines : array<string> = []
+
+    fn init() {
+    }
+}
+
+partial class Report {
+    fn add(line : string) var {
+        self.lines.append(line)
+    }
+}
+
+fn smallest<T isfrom Ordered<T>>(items : array<T>) -> T {
+    var best : T = items[0]
+    for var item in items {
+        if item < best {
+            best = item
+        }
+    }
+    return best
+}
+
+fn keep<T is not exclusive>(v : T) -> T {
+    return v
+}
+
+/# An actor's contract: its messages and its signals. #/
+actor interface PlayerApi {
+    fn play(track : string)
+    fn length() -> int32
+    signal trackChanged(track : string)
+}
+
+partial actor class Player extends Actor implements PlayerApi {
+    var count : int32 = 0
+}
+
+partial actor class Player {
+    fn play(track : string) var {
+        self.count = self.count + 1
+        emit trackChanged(track)
+    }
+
+    fn length() -> int32 {
+        return self.count
+    }
+}
+
+actor class Display extends Actor {
+    var seen : array<string> = []
+    var reply : int32 = -1
+
+    fn watch(p : PlayerApi) var {
+        subscribe p.trackChanged
+    }
+
+    fn watch_named() var {
+        subscribe PlayerApi.trackChanged from "name:player"
+    }
+
+    fn forget(p : PlayerApi) var {
+        unsubscribe p.trackChanged
+    }
+
+    fn show(track : string) handles PlayerApi.trackChanged var {
+        self.seen.append(track)
+    }
+
+    fn ask(p : PlayerApi) {
+        async p.length() within 500 replyto self.answered
+    }
+
+    fn answered(f : future<int32>) var {
+        self.reply = await f
+    }
+
+    fn report() -> string {
+        return self.seen.join(",")
+    }
+
+    virtual fn on_os_signal(sig : enum os.signal.Signal) {
+        io.println("signal {sig}")
+    }
+}
+
+fn main() -> int32 {
+    var shape : Shape = Square(3)
+    var named : Named = Square(2)
+    var cart : CartV2 = BigCart()
+    var w : Weight = smallest([Weight(30), Weight(10), Weight(20)])
+    var h : Handle = Handle(3)
+    var r : Report = Report()
+    r.add(named.name())
+    var p : PlayerApi = spawn<Player>(name: "player")
+    var d : Display = spawn<Display>()
+    await d.watch(p)
+    await p.play("a")
+    var n : int32 = await p.length() within 1000
+    await d.ask(p)
+    var empty : Shape = nil
+    io.println("{shape.area()} {cart.total()} {w.grams} {keep(n)} {h.fd} {r.lines.len()} {empty == nil}")
+    return 0
+}

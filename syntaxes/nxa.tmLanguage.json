@@ -1,0 +1,515 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "NXA",
+  "scopeName": "source.nxa",
+  "comment": "NXA, the assembly of the frame-slot VM (the NXA guide, appendix C).",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#directives"
+    },
+    {
+      "include": "#function"
+    },
+    {
+      "include": "#label"
+    },
+    {
+      "include": "#declaration"
+    },
+    {
+      "include": "#instruction"
+    },
+    {
+      "include": "#operands"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "comment": "kqdis's `; <word>: <OPCODE>` after an instruction",
+          "match": "(;)\\s*(\\d+)(:)\\s*([A-Z][A-Z0-9_]*)\\s*$",
+          "captures": {
+            "0": {
+              "name": "comment.line.semicolon.kqa"
+            },
+            "2": {
+              "name": "constant.numeric.word.kqa"
+            },
+            "4": {
+              "name": "support.function.opcode.kqa"
+            }
+          }
+        },
+        {
+          "comment": "kqdis -s: `; <file>:<line>` before the instructions of a source line",
+          "match": "^\\s*(;)\\s*([^\\s;:]+\\.kq)(:)(\\d+)\\s*$",
+          "captures": {
+            "0": {
+              "name": "comment.line.semicolon.kqa"
+            },
+            "2": {
+              "name": "markup.underline.link.source.nxa"
+            },
+            "4": {
+              "name": "constant.numeric.line.kqa"
+            }
+          }
+        },
+        {
+          "name": "comment.line.semicolon.kqa",
+          "match": ";.*$"
+        }
+      ]
+    },
+    "directives": {
+      "patterns": [
+        {
+          "comment": "`.export [required] name`",
+          "match": "(?<![A-Za-z0-9_$#])(\\.export)\\s+(?:(required)\\s+)?((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))(?:(@)((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`)))?",
+          "captures": {
+            "1": {
+              "name": "keyword.control.directive.kqa"
+            },
+            "2": {
+              "name": "storage.modifier.kqa"
+            },
+            "3": {
+              "name": "entity.name.function.kqa"
+            },
+            "5": {
+              "name": "entity.name.function.kqa"
+            }
+          }
+        },
+        {
+          "comment": "`.extern T type [kind] [from ...]`: a type of another unit, its kind or an alias written in place (appendix C.2)",
+          "begin": "(?<![A-Za-z0-9_$#])(\\.extern)\\s+(?:(native)\\s+)?((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))\\s+(type)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.directive.kqa"
+            },
+            "2": {
+              "name": "storage.modifier.kqa"
+            },
+            "3": {
+              "name": "entity.name.type.kqa"
+            },
+            "4": {
+              "name": "storage.type.kqa"
+            }
+          },
+          "end": "(?=;)|$",
+          "patterns": [
+            {
+              "include": "#origin"
+            },
+            {
+              "include": "#types"
+            },
+            {
+              "match": "(?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`)",
+              "name": "entity.name.type.kqa"
+            },
+            {
+              "include": "#literals"
+            },
+            {
+              "include": "#punctuation"
+            }
+          ]
+        },
+        {
+          "comment": "`.extern [native] name fn | data | label [from ...]`",
+          "begin": "(?<![A-Za-z0-9_$#])(\\.extern)\\s+(?:(native)\\s+)?((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))(?:(@)((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`)))?(?:\\s+(fn|data|label)\\b)?",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.directive.kqa"
+            },
+            "2": {
+              "name": "storage.modifier.kqa"
+            },
+            "3": {
+              "name": "entity.name.function.kqa"
+            },
+            "5": {
+              "name": "entity.name.function.kqa"
+            },
+            "6": {
+              "name": "storage.type.kqa"
+            }
+          },
+          "end": "(?=;)|$",
+          "patterns": [
+            {
+              "include": "#origin"
+            },
+            {
+              "include": "#punctuation"
+            }
+          ]
+        },
+        {
+          "comment": "`.package <name> <version>`: the package of the compatibility section (guide 25.6)",
+          "match": "(?<![A-Za-z0-9_$#])(\\.package)\\s+([^\\s;=,]+)(?:\\s+([^\\s;=,]+))?",
+          "captures": {
+            "1": {
+              "name": "keyword.control.directive.kqa"
+            },
+            "2": {
+              "name": "entity.name.namespace.kqa"
+            },
+            "3": {
+              "name": "constant.numeric.version.kqa"
+            }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_$#])\\.(?:text|data|bss|type)(?![A-Za-z0-9_$#])",
+          "name": "keyword.control.section.kqa"
+        },
+        {
+          "match": "(?<![A-Za-z0-9_$#])(\\.block)\\s+((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))",
+          "captures": {
+            "1": {
+              "name": "keyword.control.directive.kqa"
+            },
+            "2": {
+              "name": "entity.name.section.block.kqa"
+            }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_$#])(\\.frame)\\s+(\\d+)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.directive.kqa"
+            },
+            "2": {
+              "name": "constant.numeric.integer.kqa"
+            }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_$#])\\.(?:local|end|block|frame)(?![A-Za-z0-9_$#])",
+          "name": "keyword.control.directive.kqa"
+        }
+      ]
+    },
+    "function": {
+      "patterns": [
+        {
+          "begin": "(?<![A-Za-z0-9_$#])(\\.fn)\\s+((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))(?:(@)((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`)))?",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.directive.kqa"
+            },
+            "2": {
+              "name": "entity.name.function.kqa"
+            },
+            "4": {
+              "name": "entity.name.function.kqa"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#parameter"
+            },
+            {
+              "comment": "`handles Type.signal, ...`: the signals the function receives (guide 19.6)",
+              "match": "(?<=[)\\s])(handles)\\s+((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`)(?:\\s*,\\s*(?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))*)",
+              "captures": {
+                "1": {
+                  "name": "keyword.other.handles.kqa"
+                },
+                "2": {
+                  "name": "entity.name.function.signal.kqa"
+                }
+              }
+            },
+            {
+              "include": "#types"
+            },
+            {
+              "include": "#punctuation"
+            }
+          ]
+        }
+      ]
+    },
+    "parameter": {
+      "patterns": [
+        {
+          "match": "((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))\\s*(:)",
+          "captures": {
+            "1": {
+              "name": "variable.parameter.kqa"
+            },
+            "2": {
+              "name": "punctuation.separator.kqa"
+            }
+          }
+        }
+      ]
+    },
+    "label": {
+      "patterns": [
+        {
+          "match": "^\\s*((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))(:)\\s*(?=;|$)",
+          "captures": {
+            "1": {
+              "name": "entity.name.label.kqa"
+            },
+            "2": {
+              "name": "punctuation.separator.kqa"
+            }
+          }
+        }
+      ]
+    },
+    "declaration": {
+      "patterns": [
+        {
+          "comment": "a local, a global, a type, a member on its own line: `[modifiers] name : type [at r<k>]`",
+          "begin": "^\\s*((?:(?:forward|public|private|protected|static|virtual|transient|signal)\\s+)*)(@?(?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))\\s*(:)(?!\\s*$)",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.modifier.kqa"
+            },
+            "2": {
+              "name": "variable.other.declaration.kqa"
+            },
+            "3": {
+              "name": "punctuation.separator.kqa"
+            }
+          },
+          "end": "(?=;)|$",
+          "patterns": [
+            {
+              "match": "\\b(at)\\s+(r(?:0|[1-9][0-9]{0,2}))\\b",
+              "captures": {
+                "1": {
+                  "name": "keyword.other.at.kqa"
+                },
+                "2": {
+                  "name": "variable.language.slot.kqa"
+                }
+              }
+            },
+            {
+              "match": "\\b(extends|implements)\\s+((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`)(?:\\s*,\\s*(?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))*)",
+              "captures": {
+                "1": {
+                  "name": "storage.modifier.kqa"
+                },
+                "2": {
+                  "name": "entity.other.inherited-class.kqa"
+                }
+              }
+            },
+            {
+              "match": "(@)((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))(?=\\s*:)",
+              "captures": {
+                "1": {
+                  "name": "keyword.operator.kqa"
+                },
+                "2": {
+                  "name": "entity.name.function.kqa"
+                }
+              }
+            },
+            {
+              "include": "#types"
+            },
+            {
+              "include": "#literals"
+            },
+            {
+              "include": "#punctuation"
+            }
+          ]
+        }
+      ]
+    },
+    "instruction": {
+      "patterns": [
+        {
+          "comment": "an instruction: its mnemonic first, then its operands",
+          "begin": "^\\s*([a-z_][a-z0-9_]*)(?![A-Za-z0-9_$#])(?!\\s*:)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.mnemonic.instruction.kqa"
+            }
+          },
+          "end": "(?=;)|$",
+          "patterns": [
+            {
+              "include": "#operands"
+            }
+          ]
+        }
+      ]
+    },
+    "operands": {
+      "patterns": [
+        {
+          "include": "#literals"
+        },
+        {
+          "match": "(\\()\\s*((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))\\s*(\\))",
+          "captures": {
+            "1": {
+              "name": "punctuation.parenthesis.kqa"
+            },
+            "2": {
+              "name": "storage.type.modifier.kqa"
+            },
+            "3": {
+              "name": "punctuation.parenthesis.kqa"
+            }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_$#.])r(?:0|[1-9][0-9]{0,2})(?![A-Za-z0-9_$#])",
+          "name": "variable.language.slot.kqa"
+        },
+        {
+          "include": "#types"
+        },
+        {
+          "match": "((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))(@)((?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`))",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.kqa"
+            },
+            "3": {
+              "name": "entity.name.function.kqa"
+            }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_$#.])(?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`]+`)",
+          "name": "variable.other.kqa"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "comment": "`fnobj(T, ...) -> R`, a function value held by a member (the NXA guide, 5.10): a word of the type only before its `(`.",
+          "match": "(?<![A-Za-z0-9_$#.])fnobj(?=\\s*\\()",
+          "name": "storage.type.kqa"
+        },
+        {
+          "match": "(?<![A-Za-z0-9_$#.])(?:int8|int16|int32|int64|uint8|uint16|uint32|uint64|float32|float64|float|bool|char|wchar|string|ptr|actor|future|struct|class|tuple|enum|variant|array|fn|iter|interface)(?![A-Za-z0-9_$#])",
+          "name": "storage.type.kqa"
+        },
+        {
+          "match": "(?<![A-Za-z0-9_$#.])(?:extends|implements|public|private|protected|virtual|static|transient|signal|exclusive|forward)(?![A-Za-z0-9_$#])",
+          "name": "storage.modifier.kqa"
+        }
+      ]
+    },
+    "literals": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.kqa",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.kqa",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.kqa",
+          "match": "'(?:[^'\\\\]|\\\\(?:u[0-9A-Fa-f]+|.))'"
+        },
+        {
+          "name": "constant.language.kqa",
+          "match": "(?<![A-Za-z0-9_$#.])(?:true|false|null)(?![A-Za-z0-9_$#])"
+        },
+        {
+          "name": "constant.numeric.kqa",
+          "match": "(?<![A-Za-z0-9_$#])[-+]?(?:0x[0-9A-Fa-f]+|0o[0-7]+|0b[01]+|[0-9]+\\.[0-9]+f?|[0-9]+[uf]?)(?![A-Za-z0-9_$#.])"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "keyword.operator.kqa",
+          "match": "->|[+\\-|@]"
+        },
+        {
+          "name": "punctuation.separator.kqa",
+          "match": "[,:]"
+        },
+        {
+          "name": "punctuation.bracket.kqa",
+          "match": "[\\[\\](){}<>]"
+        }
+      ]
+    },
+    "origin": {
+      "comment": "what an .extern line depends on: `from <library> [<package> <version>] [optional] [= 0x<fingerprint>] {, <member> = 0x<fingerprint>}` (guide 25.6)",
+      "patterns": [
+        {
+          "match": "\\b(from)\\s+([^\\s;=,]+)(?:\\s+(?!optional\\b)([^\\s;=,]+)\\s+([^\\s;=,]+))?",
+          "captures": {
+            "1": {
+              "name": "keyword.other.from.kqa"
+            },
+            "2": {
+              "name": "entity.name.namespace.kqa"
+            },
+            "3": {
+              "name": "entity.name.namespace.kqa"
+            },
+            "4": {
+              "name": "constant.numeric.version.kqa"
+            }
+          }
+        },
+        {
+          "match": "\\b(optional)\\b",
+          "name": "storage.modifier.kqa"
+        },
+        {
+          "match": "(,)\\s*([^\\s;=,]+)\\s*(?==)",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.kqa"
+            },
+            "2": {
+              "name": "variable.other.member.kqa"
+            }
+          }
+        },
+        {
+          "match": "(=)\\s*(0x[0-9A-Fa-f]+)",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.kqa"
+            },
+            "2": {
+              "name": "constant.numeric.fingerprint.kqa"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

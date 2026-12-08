@@ -1,0 +1,103 @@
+{
+  "Package manifest": {
+    "prefix": "kqpackage",
+    "description": "A package: [package] with name, version and targets",
+    "body": [
+      "[package]",
+      "name = \"${1:name}\"",
+      "version = \"${2:0.1.0}\"",
+      "targets = [\"${3|kqx,kqs,kqd|}\"]",
+      "",
+      "[dependencies]",
+      "$0"
+    ]
+  },
+  "Virtual workspace": {
+    "prefix": "kqworkspace",
+    "description": "A virtual workspace: [workspace] members, no [package]",
+    "body": [
+      "[workspace]",
+      "members = [\"${1:*}\"]",
+      "$0"
+    ]
+  },
+  "Dependency: git tag": {
+    "prefix": "depgit",
+    "description": "A git dependency at a tag (the package's version)",
+    "body": "${1:name} = { git = \"${2:https://}\", tag = \"${3:v1.0.0}\" }$0"
+  },
+  "Dependency: git tag in a monorepo": {
+    "prefix": "depmono",
+    "description": "A package in a sub-directory of a git repository, at its prefixed tag",
+    "body": "${1:name} = { git = \"${2:https://}\", subdir = \"${3:libs/$1}\", tag = \"${4:$3/v1.0.0}\" }$0"
+  },
+  "Dependency: git branch": {
+    "prefix": "depbranch",
+    "description": "A git dependency on a branch, fixed at its head when locked",
+    "body": "${1:name} = { git = \"${2:https://}\", branch = \"${3:main}\" }$0"
+  },
+  "Dependency: git commit": {
+    "prefix": "deprev",
+    "description": "A git dependency at a commit",
+    "body": "${1:name} = { git = \"${2:https://}\", rev = \"${3:sha}\" }$0"
+  },
+  "Dependency: local path": {
+    "prefix": "deppath",
+    "description": "A dependency on a local directory, used in place",
+    "body": "${1:name} = { path = \"${2:../$1}\" }$0"
+  },
+  "Dependency: package index": {
+    "prefix": "depversion",
+    "description": "A dependency from the package index: the highest compatible version",
+    "body": "${1:name} = \"${2:1.0}\"$0"
+  },
+  "Optional dependency and its feature": {
+    "prefix": "depoptional",
+    "description": "An optional dependency (enable it with dep:<name> in [features])",
+    "body": "${1:name} = { git = \"${2:https://}\", tag = \"${3:v1.0.0}\", optional = true }$0"
+  },
+  "Profile": {
+    "prefix": "kqprofile",
+    "description": "A build profile: optimization level 0 to 3 and debug data",
+    "body": [
+      "[profile.${1:release}]",
+      "optimization_level = ${2|3,2,1,0|}",
+      "debug_data = ${3|false,true|}",
+      "$0"
+    ]
+  },
+  "Dependency: linked dynamically": {
+    "prefix": "depdynamic",
+    "description": "A dependency loaded at run time: its .kqd, deployed beside the program (koloq spec 2.4)",
+    "body": "${1:name} = { path = \"${2:../$1}\", link = \"dynamic\" }$0"
+  },
+  "Compile options": {
+    "prefix": "kqcompile",
+    "description": "[compile]: kqc options of the package (koloq spec 2.13)",
+    "body": [
+      "[compile]",
+      "warn-doc = \"${1|basic,strict,off|}\"",
+      "$0"
+    ]
+  },
+  "Link options of a dynamic library": {
+    "prefix": "kqlink",
+    "description": "[link] of a kqd target: binding and load hooks (koloq spec 2.13)",
+    "body": [
+      "[link]",
+      "binding = \"${1|lazy,now|}\"",
+      "init = \"${2:on_load}\"",
+      "fini = \"${3:on_unload}\"",
+      "$0"
+    ]
+  },
+  "Mixed package: assembly sources": {
+    "prefix": "nxasmdir",
+    "description": "[build] asm-dir: the .kqa sources assembled and linked into the package (koloq spec 2.3)",
+    "body": [
+      "[build]",
+      "asm-dir = \"${1:asm}\"",
+      "$0"
+    ]
+  }
+}

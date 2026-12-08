@@ -1,0 +1,15 @@
+.vscode/**
+.vscode-test/**
+src/**
+out/**
+node_modules/**
+tsconfig.json
+*.vsix
+.gitignore
+.vscodeignore
+specification.md
+**/*.map
+test-fixtures/**
+scripts/**
+MANUAL_CHECKS.md
+.github/**

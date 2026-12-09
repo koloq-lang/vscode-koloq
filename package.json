@@ -236,7 +236,7 @@
           "Koloq Disassembly"
         ],
         "configuration": "./language-configuration-kqa.json",
-        "firstLine": "^(?:KQD|NXD) Dynamic Library Disassembly\\s*$",
+        "firstLine": "^KQD Dynamic Library Disassembly\\s*$",
         "icon": {
           "light": "./icons/kqdis-file.svg",
           "dark": "./icons/kqdis-file.svg"

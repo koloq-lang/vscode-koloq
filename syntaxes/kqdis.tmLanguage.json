@@ -5,7 +5,7 @@
   "comment": "What kqdis writes: a KQA source (source.kqa), after the header and the flags of a .kqd.",
   "patterns": [
     {
-      "match": "^(?:KQD|NXD) Dynamic Library Disassembly\\s*$",
+      "match": "^KQD Dynamic Library Disassembly\\s*$",
       "name": "markup.heading.kqa"
     },
     {

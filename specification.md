@@ -46,7 +46,7 @@ The extension bundles vector file icons aligned with Section 5 of the Koloq Bran
 | `.kqs` | `icons/kqs-file.svg` | Koloq static library | Violet ➔ Indigo (`#A78BFA` ➔ `#5B21B6`) | Packaged static archive vault |
 | `.kqd` | `icons/kqd-file.svg` | Koloq dynamic library | Pink ➔ Fuchsia (`#F472B6` ➔ `#BE185D`) | Dynamic inter-process chain links |
 | `.kqp` | `icons/kqp-file.svg` | Koloq built package | Gold ➔ Bronze (`#FCD34D` ➔ `#A16207`) | Sealed parcel with a checked seal (signed, checksummed) |
-| `.kqa` (from `kqdis`) | `icons/kqdis-file.svg` | A disassembly written by `kqdis`: a KQA source, its own language when it starts with the header of a dynamic library (`NXD Dynamic Library Disassembly`) | Periwinkle ➔ Indigo (`#818CF8` ➔ `#4338CA`) | `0x2A` over listing lines: bytecode made readable |
+| `.kqa` (from `kqdis`) | `icons/kqdis-file.svg` | A disassembly written by `kqdis`: a KQA source, its own language when it starts with the header of a dynamic library (`KQD Dynamic Library Disassembly`) | Periwinkle ➔ Indigo (`#818CF8` ➔ `#4338CA`) | `0x2A` over listing lines: bytecode made readable |
 
 The extension registers the icons in `package.json` through the `iconThemes` contribution (`icons/koloq-icon-theme.json`) as well as the language registration icon for `.kq`.
 
@@ -1764,7 +1764,7 @@ Before the 1.0: what `koloq` gained for the actor interfaces and the built packa
 - The assembly language is KQA, as the toolchain names it: the language `kqa` (`source.kqa`),
   its settings `kqa.*` and its command `kqa.showInstructionHelp`. Until 1.0, a setting not
   set under `kqa.*` is still read under its former name `nxa.*`. The header of a dynamic
-  library's listing is recognised as `kqdis` writes it, `KQD` or `NXD`.
+  library's listing is recognised as `kqdis` writes it, `KQD`.
 - The names of Koloq, as the toolchain took them: the identifier `koloq.koloq-vscode`
   ("Koloq"), the language `koloq` (`.kq`, `source.koloq`), `.kqa` for KQA and the
   listings of `kqdis`, the binaries `.kqx`, `.kqo`, `.kqs`, `.kqd`, `.kqp`, the profiles

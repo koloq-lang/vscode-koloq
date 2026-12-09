@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%" fill="none">
   <defs>
-    <linearGradient id="nxa_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="kqa_bg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#FB923C"/>
       <stop offset="100%" stop-color="#C2410C"/>
     </linearGradient>
-    <linearGradient id="nxa_fold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="kqa_fold" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.6"/>
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.2"/>
     </linearGradient>
-    <filter id="nxa_drop" x="-10%" y="-10%" width="120%" height="120%">
+    <filter id="kqa_drop" x="-10%" y="-10%" width="120%" height="120%">
       <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#C2410C" flood-opacity="0.3"/>
     </filter>
   </defs>
 
   <!-- Document Body -->
-  <g filter="url(#nxa_drop)">
-    <path d="M 12 8 C 12 5.79 13.79 4 16 4 L 40 4 L 52 16 L 52 56 C 52 58.21 50.21 60 48 60 L 16 60 C 13.79 60 12 58.21 12 56 Z" fill="url(#nxa_bg)"/>
+  <g filter="url(#kqa_drop)">
+    <path d="M 12 8 C 12 5.79 13.79 4 16 4 L 40 4 L 52 16 L 52 56 C 52 58.21 50.21 60 48 60 L 16 60 C 13.79 60 12 58.21 12 56 Z" fill="url(#kqa_bg)"/>
     <!-- Folded Corner -->
-    <path d="M 40 4 L 40 14 C 40 15.1 40.9 16 42 16 L 52 16 Z" fill="url(#nxa_fold)"/>
+    <path d="M 40 4 L 40 14 C 40 15.1 40.9 16 42 16 L 52 16 Z" fill="url(#kqa_fold)"/>
   </g>
 
   <!-- Assembly / CPU / Opcode Glyphs -->

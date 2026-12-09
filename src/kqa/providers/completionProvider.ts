@@ -4,19 +4,19 @@ import * as vscode from 'vscode';
 import { directives, primitives } from '../language/constants';
 import { instructionMap, instructions, takesLabel } from '../language/instructions';
 import { createInstructionMarkdown } from '../language/markdown';
-import { instructionAt, parseNxa, scopesAt, slotsAt } from '../utils/documentParser';
+import { instructionAt, parseKqa, scopesAt, slotsAt } from '../utils/documentParser';
 
 /**
- * Completion in NXA: the mnemonics at the start of a body's line; after a mnemonic, the
+ * Completion in KQA: the mnemonics at the start of a body's line; after a mnemonic, the
  * parameters and locals in scope, the temporaries `r<k>`, the labels of the function for a
  * jump or `try`, the functions and globals; after `.`, the directives; after `:` or `(`,
  * the types.
  */
-export class NxaCompletionProvider implements vscode.CompletionItemProvider {
+export class KqaCompletionProvider implements vscode.CompletionItemProvider {
   provideCompletionItems(document: vscode.TextDocument, position: vscode.Position): vscode.CompletionItem[] {
     const before = document.lineAt(position).text.substring(0, position.character);
     const items: vscode.CompletionItem[] = [];
-    const model = parseNxa(document);
+    const model = parseKqa(document);
 
     if (/^\s*\.[a-z]*$/.test(before)) {
       for (const [directive, what] of Object.entries(directives)) {

@@ -8,7 +8,7 @@ import { occurrences, symbolAt } from '../utils/symbols';
  * Renames a label, a parameter or a local in its function or block; a function, a global or
  * a type in the file. An exported or external name is not renamed (other files name it).
  */
-export class NxaRenameProvider implements vscode.RenameProvider {
+export class KqaRenameProvider implements vscode.RenameProvider {
   prepareRename(document: vscode.TextDocument, position: vscode.Position): vscode.Range {
     const found = symbolAt(document, position);
     if (!found) {
@@ -26,7 +26,7 @@ export class NxaRenameProvider implements vscode.RenameProvider {
       return undefined;
     }
     if (!isName(newName) || /^r\d+$/.test(newName)) {
-      throw new Error(`'${newName}' is not a name of NXA.`);
+      throw new Error(`'${newName}' is not a name of KQA.`);
     }
     const edit = new vscode.WorkspaceEdit();
     for (const range of occurrences(document, found.symbol)) {

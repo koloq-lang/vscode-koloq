@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Koloq contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
-/** An NXA instruction, by the assembler's mnemonic (`add`), and the VM operations it is written as. */
+/** A KQA instruction, by the assembler's mnemonic (`add`), and the VM operations it is written as. */
 export interface InstructionDefinition {
   /** the mnemonic, lower case, as the assembler reads it */
   name: string;
-  /** its forms in NXA (`add d, a, b`, `add d, a, k`), from the NXA guide's appendix A */
+  /** its forms in KQA (`add d, a, b`, `add d, a, k`), from the KQA guide's appendix A */
   syntaxes: string[];
   /** the numbers of operands it takes; empty when any (`try`) */
   operandCounts: number[];
@@ -25,8 +25,8 @@ export interface TypedOpcode {
   form: string;
   /** one letter per operand (`s s k`), see `operandLetters` */
   operands: string;
-  /** how it is written in NXA; empty when the assembler does not write it */
-  nxa: string[];
+  /** how it is written in KQA; empty when the assembler does not write it */
+  kqa: string[];
   effect: string;
   group: string;
 }

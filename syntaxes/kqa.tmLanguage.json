@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
-  "name": "NXA",
-  "scopeName": "source.nxa",
-  "comment": "NXA, the assembly of the frame-slot VM (the NXA guide, appendix C).",
+  "name": "KQA",
+  "scopeName": "source.kqa",
+  "comment": "KQA, the assembly of the frame-slot VM (the KQA guide, appendix C).",
   "patterns": [
     {
       "include": "#comments"
@@ -52,7 +52,7 @@
               "name": "comment.line.semicolon.kqa"
             },
             "2": {
-              "name": "markup.underline.link.source.nxa"
+              "name": "markup.underline.link.source.kqa"
             },
             "4": {
               "name": "constant.numeric.line.kqa"
@@ -406,7 +406,7 @@
     "types": {
       "patterns": [
         {
-          "comment": "`fnobj(T, ...) -> R`, a function value held by a member (the NXA guide, 5.10): a word of the type only before its `(`.",
+          "comment": "`fnobj(T, ...) -> R`, a function value held by a member (the KQA guide, 5.10): a word of the type only before its `(`.",
           "match": "(?<![A-Za-z0-9_$#.])fnobj(?=\\s*\\()",
           "name": "storage.type.kqa"
         },

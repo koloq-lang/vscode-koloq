@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Koloq contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
-/** The words of NXA (the NXA guide, 2.5 and appendix C.1): reserved words, types, directives. */
+/** The words of KQA (the KQA guide, 2.5 and appendix C.1): reserved words, types, directives. */
 export const primitives = [
   'int8', 'int16', 'int32', 'int64', 'uint8', 'uint16', 'uint32', 'uint64',
   'float32', 'float64', 'bool', 'char', 'wchar', 'string', 'ptr', 'actor', 'future',

@@ -5,12 +5,12 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { parseNxa } from '../../nxa/utils/documentParser';
+import { parseKqa } from '../../kqa/utils/documentParser';
 import { scopeOfWord } from './tokenize';
 import { positionOf, waitFor } from './fixture';
 
 /**
- * The forms of NXA a library, an interface and a signal are written in (the NXA guide 2.5,
+ * The forms of KQA a library, an interface and a signal are written in (the KQA guide 2.5,
  * 19.6, 25.6, appendix C): `.package`, `.extern T type [kind]` and what an `.extern` line
  * depends on, names between backquotes, `interface`, `implements`, `exclusive`, the member
  * modifiers `transient` and `signal`, and the `handles` clause of a `.fn`.
@@ -64,11 +64,11 @@ const SOURCE = [
   '',
 ].join('\n');
 
-suite('NXA forms', () => {
+suite('KQA forms', () => {
   let document: vscode.TextDocument;
 
   suiteSetup(async () => {
-    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kq-nxa-forms-')));
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kq-kqa-forms-')));
     const file = path.join(dir, 'forms.kqa');
     fs.writeFileSync(file, SOURCE);
     document = await vscode.workspace.openTextDocument(file);
@@ -107,7 +107,7 @@ suite('NXA forms', () => {
     ];
     const wrong: string[] = [];
     for (const [line, word, scope] of cases) {
-      const got = await scopeOfWord('source.nxa', line, word);
+      const got = await scopeOfWord('source.kqa', line, word);
       if (got !== scope) {
         wrong.push(`${line} -- ${word}: ${got}, expected ${scope}`);
       }
@@ -116,7 +116,7 @@ suite('NXA forms', () => {
   });
 
   test('a type of another unit is a type, not a symbol; .package is read', () => {
-    const model = parseNxa(document);
+    const model = parseKqa(document);
     assert.deepStrictEqual(model.externs.map(e => [e.name, e.kind]), [['lib_value', 'fn']]);
     const external = model.types.filter(t => t.external).map(t => [t.name, t.spec]);
     assert.deepStrictEqual(external, [
@@ -126,7 +126,7 @@ suite('NXA forms', () => {
   });
 
   test('.type: a type over several lines is one type, its members not types; backquoted names', () => {
-    const model = parseNxa(document);
+    const model = parseKqa(document);
     assert.deepStrictEqual(model.types.filter(t => !t.external).map(t => t.name),
       ['Shape', 'Left', 'PlayerApi', 'Portable', 'Lock', 'Square', 'Display', '`Holder<string>`']);
     assert.deepStrictEqual(model.functions.map(f => f.name),
@@ -134,17 +134,17 @@ suite('NXA forms', () => {
   });
 
   test('the handles clause: the signals a function receives, apart from its parameters', () => {
-    const show = parseNxa(document).functions.find(f => f.name === 'Display@show')!;
+    const show = parseKqa(document).functions.find(f => f.name === 'Display@show')!;
     assert.deepStrictEqual(show.handles, ['PlayerApi.trackChanged']);
     assert.deepStrictEqual(show.slots.map(s => [s.name, s.type]), [['self', 'Display'], ['track', 'string']]);
-    const put = parseNxa(document).functions.find(f => f.name === '`Holder<string>`@put')!;
+    const put = parseKqa(document).functions.find(f => f.name === '`Holder<string>`@put')!;
     assert.deepStrictEqual(put.slots.map(s => [s.name, s.type]), [['self', '`Holder<string>`'], ['v', 'string']]);
   });
 
   test('no diagnostic on these forms; hover on an external type shows its .extern line', async () => {
     // the extension activates on the language: its providers are there once a hover answers
     const hovers = await waitFor(() => vscode.commands.executeCommand<vscode.Hover[]>('vscode.executeHoverProvider', document.uri,
-      positionOf(document, 'extends koloq_actor', 9)), h => !!h && h.length > 0, 'the NXA hover', 30000);
+      positionOf(document, 'extends koloq_actor', 9)), h => !!h && h.length > 0, 'the KQA hover', 30000);
     const text = hovers.flatMap(h => h.contents.map(c => (typeof c === 'string' ? c : (c as vscode.MarkdownString).value))).join('\n');
     assert.match(text, /\.extern koloq_actor type actor class/);
     // the checks run on opening: an unknown mnemonic in the file would show by now

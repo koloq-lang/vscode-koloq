@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Koloq contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
 import * as vscode from 'vscode';
-import { commentStart, NamedRange, NAME, NxaModel, parseNxa, scopesAt, wordRangeAt } from './documentParser';
+import { commentStart, NamedRange, NAME, KqaModel, parseKqa, scopesAt, wordRangeAt } from './documentParser';
 
-/** What a name of an NXA source stands for, and the lines it is a name in. */
-export interface NxaSymbol {
+/** What a name of a KQA source stands for, and the lines it is a name in. */
+export interface KqaSymbol {
   kind: 'label' | 'slot' | 'function' | 'global' | 'type' | 'extern';
   declaration: NamedRange;
   /** the lines where the name means this declaration: its function or block, else the file */
@@ -17,7 +17,7 @@ export interface NxaSymbol {
  * parameter or a local of the innermost scope that declares it, a function, a global, a
  * type, an extern.
  */
-export function resolve(model: NxaModel, name: string, line: number, lastLine: number): NxaSymbol | undefined {
+export function resolve(model: KqaModel, name: string, line: number, lastLine: number): KqaSymbol | undefined {
   const scopes = scopesAt(model, line);
   const fn = scopes[0];
   const label = fn?.labels.find(l => l.name === name);
@@ -30,7 +30,7 @@ export function resolve(model: NxaModel, name: string, line: number, lastLine: n
       return { kind: 'slot', declaration: slot, from: scope.range.start.line, to: scope.range.end.line };
     }
   }
-  const whole = (kind: NxaSymbol['kind'], declaration: NamedRange | undefined) =>
+  const whole = (kind: KqaSymbol['kind'], declaration: NamedRange | undefined) =>
     declaration ? { kind, declaration, from: 0, to: lastLine } : undefined;
   return whole('function', model.functions.find(f => f.name === name))
     ?? whole('global', model.globals.find(g => g.name === name))
@@ -39,12 +39,12 @@ export function resolve(model: NxaModel, name: string, line: number, lastLine: n
 }
 
 /** The symbol of the name under `position` in `document`, and the name's range there. */
-export function symbolAt(document: vscode.TextDocument, position: vscode.Position): { symbol: NxaSymbol; range: vscode.Range } | undefined {
+export function symbolAt(document: vscode.TextDocument, position: vscode.Position): { symbol: KqaSymbol; range: vscode.Range } | undefined {
   const range = wordRangeAt(document, position);
   if (!range || range.start.character >= commentStart(document.lineAt(position.line).text)) {
     return undefined;
   }
-  const model = parseNxa(document);
+  const model = parseKqa(document);
   const word = document.getText(range);
   // `p.x`, `Class.method`: the part under the cursor's first segment, or the whole name
   const first = word.split('.')[0];
@@ -61,8 +61,8 @@ export function symbolAt(document: vscode.TextDocument, position: vscode.Positio
  * it (a name followed by `.x` included), outside comments and strings; a name a nearer
  * scope declares again is left out.
  */
-export function occurrences(document: vscode.TextDocument, symbol: NxaSymbol): vscode.Range[] {
-  const model = parseNxa(document);
+export function occurrences(document: vscode.TextDocument, symbol: KqaSymbol): vscode.Range[] {
+  const model = parseKqa(document);
   const name = symbol.declaration.name;
   const out: vscode.Range[] = [];
   const pattern = new RegExp(NAME, 'g');

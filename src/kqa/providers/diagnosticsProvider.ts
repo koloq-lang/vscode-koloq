@@ -2,25 +2,25 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 import * as vscode from 'vscode';
 import { instructionMap } from '../language/instructions';
-import { parseNxa } from '../utils/documentParser';
+import { parseKqa } from '../utils/documentParser';
 
 /**
- * The checks of NXA while it is written (the assembler's own come with a build): an unknown
+ * The checks of KQA while it is written (the assembler's own come with a build): an unknown
  * mnemonic, a wrong number of operands, a label defined twice in one function, a label or
  * an instruction outside a `.fn` (KQA-E112).
  */
-export class NxaDiagnosticsProvider {
-  private readonly collection = vscode.languages.createDiagnosticCollection('nxa');
+export class KqaDiagnosticsProvider {
+  private readonly collection = vscode.languages.createDiagnosticCollection('kqa');
 
   update(document: vscode.TextDocument): void {
-    if (document.languageId !== 'nxa') {
+    if (document.languageId !== 'kqa') {
       return;
     }
-    const model = parseNxa(document);
+    const model = parseKqa(document);
     const diagnostics: vscode.Diagnostic[] = [];
     const warn = (range: vscode.Range, message: string, code?: string) => {
       const d = new vscode.Diagnostic(range, message, vscode.DiagnosticSeverity.Warning);
-      d.source = 'nxa';
+      d.source = 'kqa';
       if (code) {
         d.code = code;
       }

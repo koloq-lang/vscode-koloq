@@ -3,12 +3,12 @@
 import * as vscode from 'vscode';
 import { instructionMap } from '../language/instructions';
 import { createInstructionMarkdown, formOperands } from '../language/markdown';
-import { instructionAt, parseNxa } from '../utils/documentParser';
+import { instructionAt, parseKqa } from '../utils/documentParser';
 
 /** The forms of the instruction being written, the operand at the cursor highlighted. */
-export class NxaSignatureHelpProvider implements vscode.SignatureHelpProvider {
+export class KqaSignatureHelpProvider implements vscode.SignatureHelpProvider {
   provideSignatureHelp(document: vscode.TextDocument, position: vscode.Position): vscode.SignatureHelp | undefined {
-    const instruction = instructionAt(parseNxa(document), position.line);
+    const instruction = instructionAt(parseKqa(document), position.line);
     const definition = instruction && instructionMap.get(instruction.mnemonic);
     if (!instruction || !definition || position.character <= instruction.mnemonicRange.end.character) {
       return undefined;

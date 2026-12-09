@@ -1,17 +1,18 @@
 // Copyright (c) 2026 Koloq contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
 import * as vscode from 'vscode';
-import { parseNxa } from '../utils/documentParser';
+import { kqaSettings } from '../settings';
+import { parseKqa } from '../utils/documentParser';
 
-export class NxaLabelDecorationProvider implements vscode.Disposable {
+export class KqaLabelDecorationProvider implements vscode.Disposable {
   private decoration = this.createDecoration();
 
   refresh(editor: vscode.TextEditor | undefined = vscode.window.activeTextEditor): void {
-    if (!editor || (editor.document.languageId !== 'nxa' && editor.document.languageId !== 'kqdis')) {
+    if (!editor || (editor.document.languageId !== 'kqa' && editor.document.languageId !== 'kqdis')) {
       return;
     }
 
-    const ranges = parseNxa(editor.document).functions.flatMap(fn => fn.labels.map(label => label.range));
+    const ranges = parseKqa(editor.document).functions.flatMap(fn => fn.labels.map(label => label.range));
     editor.setDecorations(this.decoration, ranges);
   }
 
@@ -32,7 +33,7 @@ export class NxaLabelDecorationProvider implements vscode.Disposable {
   }
 
   private createDecoration(): vscode.TextEditorDecorationType {
-    const config = vscode.workspace.getConfiguration('nxa');
+    const config = kqaSettings();
     return vscode.window.createTextEditorDecorationType({
       color: config.get<string>('labels.color', '#ae8f14'),
       fontWeight: config.get<string>('labels.fontWeight', '400'),

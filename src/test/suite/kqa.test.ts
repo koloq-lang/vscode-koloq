@@ -5,11 +5,11 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { instructionMap, typedOpcodeMap } from '../../nxa/language/instructions';
+import { instructionMap, typedOpcodeMap } from '../../kqa/language/instructions';
 import { positionOf, waitFor } from './fixture';
 
 const SOURCE = [
-  '; fast: the NXA of the frame-slot VM',
+  '; fast: the KQA of the frame-slot VM',
   '.export main',
   '.extern native io_println fn',
   '.bss',
@@ -54,23 +54,23 @@ function labels(list: vscode.CompletionList): string[] {
   return list.items.map(i => (typeof i.label === 'string' ? i.label : i.label.label));
 }
 
-/** NXA of the frame-slot VM: its instruction table, slots, labels, functions and blocks. */
-suite('NXA files', () => {
+/** KQA of the frame-slot VM: its instruction table, slots, labels, functions and blocks. */
+suite('KQA files', () => {
   let document: vscode.TextDocument;
 
   suiteSetup(async () => {
-    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kq-nxa-')));
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kq-kqa-')));
     const file = path.join(dir, 'fast.kqa');
     fs.writeFileSync(file, SOURCE);
     document = await vscode.workspace.openTextDocument(file);
     await vscode.window.showTextDocument(document);
     // The extension activates on the language: its providers are there once a hover answers.
     await waitFor(() => vscode.commands.executeCommand<vscode.Hover[]>('vscode.executeHoverProvider', document.uri, positionOf(document, 'add total, n, n', 1)),
-      h => !!h && h.length > 0, 'the NXA providers', 30000);
+      h => !!h && h.length > 0, 'the KQA providers', 30000);
   });
 
-  test('a .kqa file is NXA', () => {
-    assert.strictEqual(document.languageId, 'nxa');
+  test('a .kqa file is KQA', () => {
+    assert.strictEqual(document.languageId, 'kqa');
   });
 
   test('the table: the assembler mnemonics, each with the operations it is written as', () => {
@@ -79,7 +79,7 @@ suite('NXA files', () => {
     assert.ok(instructionMap.get('gt')?.note, 'gt is turned around by the assembler');
     assert.strictEqual(typedOpcodeMap.get('CALLK')?.opcode, 0xA0);
     for (const gone of ['push2', 'fn_start', 'block_start', 'jit', 'loadg']) {
-      assert.ok(!instructionMap.has(gone), `${gone} is not NXA`);
+      assert.ok(!instructionMap.has(gone), `${gone} is not KQA`);
     }
   });
 
@@ -132,7 +132,7 @@ suite('NXA files', () => {
   });
 
   test('formatting lays the source out as kqdis does', async () => {
-    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kq-nxa-fmt-')));
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kq-kqa-fmt-')));
     const file = path.join(dir, 'messy.kqa');
     fs.writeFileSync(file, ['.export main', '.text', '.fn main()', '.local', 'x:int32', '.text', 'MOV  x ,  4   ; four',
       'loop:', '.block b', '.local', 'y : int64', '.text', 'mov y,"a, b"', '.end', 'ret', '.end', ''].join('\n'));

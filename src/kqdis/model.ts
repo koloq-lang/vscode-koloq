@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Koloq contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
 /**
- * What a `.kqa` file — the disassembly `kqdis` writes — holds beyond the NXA
+ * What a `.kqa` file — the disassembly `kqdis` writes — holds beyond the KQA
  * source it is: the `; <file>:<line>` marks `kqdis -s` puts before the instructions of each
  * source line (the line itself follows, commented). Its functions, blocks, labels, globals
- * and types are NXA's (`src/nxa/utils/documentParser.ts`).
+ * and types are KQA's (`src/kqa/utils/documentParser.ts`).
  */
 export interface KqdisSourceMark {
   /** The source file, as the debug data names it (relative to its package's sources). */

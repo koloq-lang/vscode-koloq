@@ -14,7 +14,7 @@ import * as vscode from 'vscode';
 const root = path.resolve(__dirname, '../../..');
 const grammarFiles: Record<string, string> = {
   'source.koloq': 'koloq.tmLanguage.json',
-  'source.nxa': 'nxa.tmLanguage.json',
+  'source.kqa': 'kqa.tmLanguage.json',
   'source.kqdis': 'kqdis.tmLanguage.json',
 };
 

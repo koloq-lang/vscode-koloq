@@ -7,19 +7,19 @@ import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { resolveToolchain, toolPath } from '../../build/resolver';
-import { parseNxa } from '../../nxa/utils/documentParser';
+import { parseKqa } from '../../kqa/utils/documentParser';
 import { scopeOfWord, tokenize } from './tokenize';
 
 /**
  * The example files of the 1.0 language (test-fixtures/forms): a program that uses each form
- * of the language, an NXA source that uses each form of NXA, and what kqdis writes for the
+ * of the language, a KQA source that uses each form of KQA, and what kqdis writes for the
  * program's object. The toolchain takes the first two; the grammars show each new word of the
  * three as the language reads it.
  */
 suite('The forms of the 1.0 language', () => {
   const forms = path.resolve(__dirname, '../../../test-fixtures/forms');
   const read = (name: string) => fs.readFileSync(path.join(forms, name), 'utf8');
-  const snippets = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../snippets/nxa.code-snippets'), 'utf8'));
+  const snippets = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../snippets/kqa.code-snippets'), 'utf8'));
   const expanded = (name: string) => ([] as string[]).concat(snippets[name].body).join('\n')
     .replace(/\$\{\d+\|([^,|]*)[^}]*\|\}/g, '$1').replace(/\$\{\d+:([^}]*)\}/g, '$1').replace(/\$\{\d+\}/g, '');
   let work: string;
@@ -32,7 +32,7 @@ suite('The forms of the 1.0 language', () => {
     fs.rmSync(work, { recursive: true, force: true });
   });
 
-  test('forms.kq compiles and runs; forms.kqa and the NXA snippets assemble', function () {
+  test('forms.kq compiles and runs; forms.kqa and the KQA snippets assemble', function () {
     this.timeout(120000);
     const toolchain = resolveToolchain();
     const run = (tool: string, args: string[]) =>
@@ -42,7 +42,7 @@ suite('The forms of the 1.0 language', () => {
     assert.strictEqual(run('kqvm', [path.join(work, 'forms.kqx')]).trim(), '9 8.5 10 1 3 1 true');
     run('kqa', [path.join(forms, 'forms.kqa'), '-d', work]);
     assert.ok(fs.existsSync(path.join(work, 'forms.kqo')));
-    // the snippets of NXA's new forms, at their defaults, in one source
+    // the snippets of KQA's new forms, at their defaults, in one source
     const source = [expanded('Package'), '.export main', expanded('Extern From'), expanded('Extern Type'), '.type',
       '    ' + expanded('Interface Type'), '    ' + expanded('Class Implements'),
       '    PlayerApi : actor interface { signal @trackChanged : fn(string) }',
@@ -103,8 +103,8 @@ suite('The forms of the 1.0 language', () => {
     }
     assert.deepStrictEqual(wrong, []);
     const document = await vscode.workspace.openTextDocument(path.join(forms, 'forms.kqa'));
-    assert.strictEqual(document.languageId, 'nxa');
-    const show = parseNxa(document).functions.find(f => f.name.startsWith('Display@show'))!;
+    assert.strictEqual(document.languageId, 'kqa');
+    const show = parseKqa(document).functions.find(f => f.name.startsWith('Display@show'))!;
     assert.deepStrictEqual(show.handles, ['PlayerApi.trackChanged']);
     assert.deepStrictEqual(show.slots.map(s => s.name), ['self', 'track']);
   });

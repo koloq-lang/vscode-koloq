@@ -4,7 +4,7 @@
 
 The goal of this extension is to provide first-class Visual Studio Code support for Koloq, a complete high-level language whose source files use the `.kq` extension.
 
-Koloq source files are compiled by `kqc` to NXA assembly, then assembled to `.kqo` objects and linked to `.kqx` executables, `.kqs` static libraries, or `.kqd` dynamic libraries. The language supports systems programming primitives (pointers, manual memory, value/reference types), object-oriented programming (classes, inheritance, virtual/override, operator overloading), generics, extensions, structured exceptions, an actor concurrency model, FFI/native bindings, and rich doc-comments (`/# ... #/`).
+Koloq source files are compiled by `kqc` to KQA assembly, then assembled to `.kqo` objects and linked to `.kqx` executables, `.kqs` static libraries, or `.kqd` dynamic libraries. The language supports systems programming primitives (pointers, manual memory, value/reference types), object-oriented programming (classes, inheritance, virtual/override, operator overloading), generics, extensions, structured exceptions, an actor concurrency model, FFI/native bindings, and rich doc-comments (`/# ... #/`).
 
 The extension must support:
 
@@ -18,7 +18,7 @@ The extension must support:
 - Optional advanced language services such as formatting, compile-on-save, and run/debug support.
 - Debugging adapter (DAP) integration with the native Koloq VM (`koloq-dap`).
 - Doc-test runner integration (`koloq test --doc`, in the Test Explorer: 9.2 ter).
-- Interactive NXO/executable binary viewer.
+- Interactive KQO/executable binary viewer.
 
 Only the **native** toolchain is supported: the extension drives its tools (`koloq`,
 `koloq-lsp`, `koloq-dap`, ...) and nothing else.
@@ -40,13 +40,13 @@ The extension bundles vector file icons aligned with Section 5 of the Koloq Bran
 | File | Icon | Meaning | Brand Gradient | Glyph & Symbolism |
 |------|------|---------|----------------|-------------------|
 | `.kq` | `icons/kq-file.svg` | Koloq source | Cyan ➔ Cobalt (`#00F0FF` ➔ `#0052FF`) | Mini Koloq ribbon motif, `.KQ` tag badge |
-| `.kqa` | `icons/nxa-file.svg` | Koloq Assembly source | Amber ➔ Copper (`#FB923C` ➔ `#C2410C`) | Engraved microchip with `ASM` I/O pins |
+| `.kqa` | `icons/kqa-file.svg` | Koloq Assembly source | Amber ➔ Copper (`#FB923C` ➔ `#C2410C`) | Engraved microchip with `ASM` I/O pins |
 | `.kqo` | `icons/kqo-file.svg` | Koloq object file | Cobalt ➔ Blue (`#38BDF8` ➔ `#0369A1`) | Isometric 3D bytecode module cube |
 | `.kqx` | `icons/kqx-file.svg` | Koloq executable | Emerald ➔ Green (`#34D399` ➔ `#047857`) | Lightning bolt & execution arrow |
 | `.kqs` | `icons/kqs-file.svg` | Koloq static library | Violet ➔ Indigo (`#A78BFA` ➔ `#5B21B6`) | Packaged static archive vault |
 | `.kqd` | `icons/kqd-file.svg` | Koloq dynamic library | Pink ➔ Fuchsia (`#F472B6` ➔ `#BE185D`) | Dynamic inter-process chain links |
 | `.kqp` | `icons/kqp-file.svg` | Koloq built package | Gold ➔ Bronze (`#FCD34D` ➔ `#A16207`) | Sealed parcel with a checked seal (signed, checksummed) |
-| `.kqa` (from `kqdis`) | `icons/kqdis-file.svg` | A disassembly written by `kqdis`: an NXA source, its own language when it starts with the header of a dynamic library (`NXD Dynamic Library Disassembly`) | Periwinkle ➔ Indigo (`#818CF8` ➔ `#4338CA`) | `0x2A` over listing lines: bytecode made readable |
+| `.kqa` (from `kqdis`) | `icons/kqdis-file.svg` | A disassembly written by `kqdis`: a KQA source, its own language when it starts with the header of a dynamic library (`NXD Dynamic Library Disassembly`) | Periwinkle ➔ Indigo (`#818CF8` ➔ `#4338CA`) | `0x2A` over listing lines: bytecode made readable |
 
 The extension registers the icons in `package.json` through the `iconThemes` contribution (`icons/koloq-icon-theme.json`) as well as the language registration icon for `.kq`.
 
@@ -58,7 +58,7 @@ Recommended extension values:
 - **Display name:** `Koloq`
 - **Publisher:** `koloq` (identifier `koloq.koloq-vscode`)
 - **Language id:** `koloq` (TextMate scope `source.koloq`)
-- **File extensions:** `.kq`; `.kqa` (NXA); `.kqx`, `.kqo`, `.kqs`, `.kqd`, `.kqp`, `.kqprof`; `koloq.toml`, `koloq.lock`
+- **File extensions:** `.kq`; `.kqa` (KQA); `.kqx`, `.kqo`, `.kqs`, `.kqd`, `.kqp`, `.kqprof`; `koloq.toml`, `koloq.lock`
 - **File type description:** `Koloq`
 
 ### 2.4 Package categories
@@ -103,7 +103,7 @@ The complete version adds build orchestration, documentation, and debugging:
 - **Documentation**: generate HTML documentation with `koloq doc`, open a webview preview panel, and browse generated docs.
 - **Debugger (DAP)**: Debug Adapter Protocol integration for the native Koloq VM (`koloq-dap`) with breakpoints, step-by-step execution, and stack/variables inspection.
 - **Doc-test runner**: VS Code `TestController` API integration for `koloq test --doc`.
-- **Interactive NXO/Executable binary viewer**: Custom editor for `.kqo` and `.kqx` artifacts.
+- **Interactive KQO/Executable binary viewer**: Custom editor for `.kqo` and `.kqx` artifacts.
 
 ---
 
@@ -476,7 +476,7 @@ The extension contributes the following commands for package development:
 - `Koloq: Switch Build Profile` (`koloq.package.selectProfile`):
   Presents a QuickPick to switch active build profile (`debug` vs `release`).
 - `Koloq: Initialize Package` (`koloq.package.init`):
-  Scaffolds a `koloq.toml` and `main.kq` (or `lib.kq`) in the active directory with language (`nx` / `nxa`) and library flags.
+  Scaffolds a `koloq.toml` and `main.kq` (or `lib.kq`) in the active directory with language (`nx` / `kqa`) and library flags.
 - `Koloq: New Package` (`koloq.package.new`):
   Scaffolds a new package in a specified directory via `koloq new <dir>` with language and application/library target prompts.
 - `Koloq: Add Dependency...` (`koloq.package.add`; also `+` in the Packages view and in the
@@ -660,17 +660,17 @@ not know (`src/manifest/extschema.ts`, `extschemaEditor.ts`):
   reads their form (a `reference` a table: `check`, `key`, `kind`, `of`, `signature`;
   `[applies] published-as`: `table`, `class`, `kind`).
 
-### 9.2 quater NXA files (0.9.0; the frame-slot VM's)
+### 9.2 quater KQA files (0.9.0; the frame-slot VM's)
 
-`.kqa`, the Koloq assembly, is a language of this extension (`src/nxa/`, merged from
-`vscode/nxa-vscode`). Only the assembly of the frame-slot VM is supported (the NXA guide,
+`.kqa`, the Koloq assembly, is a language of this extension (`src/kqa/`, merged from
+`vscode/kqa-vscode`). Only the assembly of the frame-slot VM is supported (the KQA guide,
 `doc/asm/guide/`; appendix C its grammar): every instruction is in a `.fn name(p : T, …)
 [-> T]`, with its `.local` (`name : type [at r<k>]`), `.frame N`, `.text`, body and `.end`;
 a `.block name` nests a scope with its own locals; an operand is a slot — a parameter or a
 local by its name, a temporary `r<k>` —, an immediate, a type modifier `(T)`, `[g]`,
 `[p.x]`, `(T) [p + d]`, a function, a label of the function.
 
-- **Highlighting** (`syntaxes/nxa.tmLanguage.json`): the directives, `.package <name>
+- **Highlighting** (`syntaxes/kqa.tmLanguage.json`): the directives, `.package <name>
   <version>` among them; a function's name and parameters, and its `handles Type.signal, …`
   clause (guide 19.6); labels; declarations (`name : type`, `at r<k>`), a member on its own
   line with its modifiers; in `.type`, `interface`, `actor interface`, `implements`,
@@ -681,14 +681,14 @@ local by its name, a temporary `r<k>` —, an immediate, a type modifier `(T)`, 
   the mnemonic, first word of a body line; slots `r<k>`; modifiers; names with `#n`
   (`total#28`) and inner dots, and any name between backquotes (`` `Box<int32>` ``, guide
   2.5); the `; <word>: <OPCODE>` comment `kqdis` writes after an instruction.
-- **The instruction table** (`src/nxa/instructions.generated.ts`, written by
-  `scripts/gen_nxa_instructions.js`): each mnemonic of the assembler (`add`), its forms
+- **The instruction table** (`src/kqa/instructions.generated.ts`, written by
+  `scripts/gen_kqa_instructions.js`): each mnemonic of the assembler (`add`), its forms
   (`add d, a, b`, `add d, a, k`) and the typed operations it is written as (`ADDI`,
-  `ADDIK`, `ADDL`…), from the NXA guide's appendix A, checked against
+  `ADDIK`, `ADDL`…), from the KQA guide's appendix A, checked against
   `doc/format/opcodes.md` (generated from the source of `kqtc.format.opcode`) and appendix
   B: a difference stops the generator. `gt`, `ge` and the slot forms of `jgt`, `jge`,
   which the assembler turns around, are added. 111 instructions, 199 operations: the twelve
-  wide forms (`NEWARRX` … `AUNSUBX`, 0x10 to 0x1B) have no NXA spelling of their own (the
+  wide forms (`NEWARRX` … `AUNSUBX`, 0x10 to 0x1B) have no KQA spelling of their own (the
   assemblers choose them, `kqdis` writes them as the short ones) but are named in a hover.
 - **Completion**: the mnemonics at the start of a body line (a snippet of their first
   form); after a mnemonic, the parameters and locals in scope (a block's only inside it),
@@ -703,15 +703,15 @@ local by its name, a temporary `r<k>` —, an immediate, a type modifier `(T)`, 
 - **Outline**: types, globals, functions with their parameters, locals, blocks and labels.
   **Go to, references, rename**: a label and a slot name within their function or block, a
   function, a global or a type in the file; an extern is not renamed.
-- **Formatting** (`nxa.format.*`): laid out as `kqdis` does — directives and sections at the
+- **Formatting** (`kqa.format.*`): laid out as `kqdis` does — directives and sections at the
   margin, `.fn` one step in, its locals and body two steps, labels one step back from the
   body, a block's body one step further; `mnemonic op, op`, mnemonics in lower case
-  (`nxa.format.normalizeInstructionCase`, default on); a comment keeps its column when the
+  (`kqa.format.normalizeInstructionCase`, default on); a comment keeps its column when the
   code fits before it.
-- **Checks as you type** (`nxa.liveDiagnostics`, default on): an unknown instruction
+- **Checks as you type** (`kqa.liveDiagnostics`, default on): an unknown instruction
   (`KQA-E200`), a wrong number of operands, a label defined twice in a function, a label or
   an instruction outside a `.fn` (`KQA-E112`).
-- Colours for labels and for `r<k>` (`nxa.labels.*`, `nxa.slots.*`); *NXA: Show
+- Colours for labels and for `r<k>` (`kqa.labels.*`, `kqa.slots.*`); *KQA: Show
   Instruction Help*, the table by family.
 
 Building is koloq's: a mixed package's `asm/`, or a `language = "kqa"` package; the
@@ -726,11 +726,11 @@ disassembling can be heavy and opening such a file is often a misclick. *Disasse
 `kqdis -s <file>` in a cancellable notification and writes the result to the extension's
 storage (never beside the binary; the binary's path beside it, `<.kqa>.from`), then opens it.
 
-What `kqdis` writes is an NXA source that assembles to the same bytes, each instruction
+What `kqdis` writes is a KQA source that assembles to the same bytes, each instruction
 followed by `; <word>: <OPCODE>` (its index in the TEXT section and its typed operation);
 `kqdis -s` puts `; <file>:<line>` and the source line, commented, before the instructions of
 each source line; a `.kqd` starts with its header and its flags. `.kqa` is a language of
-this extension (`src/kqdis/`): its grammar is NXA's after the `.kqd` header, and NXA's hover,
+this extension (`src/kqdis/`): its grammar is KQA's after the `.kqd` header, and KQA's hover,
 outline, folding, go to and references are its own. Besides:
 
 - go to definition from a source mark to that line of the `.kq` file (in the sources of
@@ -744,7 +744,7 @@ disassembly of its package's artifact: an open `.kqa` that has that line, else o
 from the built `.kqx` (else `.kqs`, `.kqd`). A line without code, or a build without debug
 data, says so. The forms of the 1.0 language in a listing (`.package`, the `from … = 0x…`
 of each `.extern`, the `handles` clause, `exclusive class`, `implements`, `transient`,
-`signal`, the types of other units, names between backquotes) are NXA's
+`signal`, the types of other units, names between backquotes) are KQA's
 (`test-fixtures/forms/forms.listing.kqa`, written by `kqdis` from an object). Not done: comparing two disassemblies, re-disassembling on rebuild.
 
 ### 9.2 sexies Built packages, `.kqp` (0.12.0)
@@ -1577,7 +1577,7 @@ Recommended approach:
 
 - Add a generation script that reads `appendix-b-keywords.md`, `appendix-a-grammar.md`, and the lexer's keyword table `toolchain/kqtc/frontend/token/kinds.kq`.
 - Generate TypeScript constants for keywords, types, operators, annotations, and snippets.
-- Commit the generated constants, so that the extension needs no toolchain sources at run time. `scripts/gen_nxa_instructions.js` does so for the NXA instruction table (`src/nxa/instructions.generated.ts`), `scripts/gen_natives.js` for the natives' names (`src/profile/natives.generated.ts`).
+- Commit the generated constants, so that the extension needs no toolchain sources at run time. `scripts/gen_kqa_instructions.js` does so for the KQA instruction table (`src/kqa/instructions.generated.ts`), `scripts/gen_natives.js` for the natives' names (`src/profile/natives.generated.ts`).
 
 Example generated files:
 
@@ -1669,7 +1669,7 @@ VS Code (`/usr/share/code/code`, or `KOLOQ_TEST_VSCODE`) with a temporary profil
   files of the same name, each breakpoint stops in its own file (15.2).
 
 The other suites of `src/test/suite/` cover the Koloq Project view, dependency
-management, `koloq.toml` support, the Test Explorer, NXA and `.kqa`, built packages, the
+management, `koloq.toml` support, the Test Explorer, KQA and `.kqa`, built packages, the
 profiler and the runtime files. Not covered: the tasks.
 
 ### 19.3 Manual tests
@@ -1761,8 +1761,12 @@ Before the 1.0: what `koloq` gained for the actor interfaces and the built packa
   languages and commands. What the old one kept for itself does not pass to the new one:
   its settings under its own names, the keybindings and tasks naming its commands, its
   state (the recent choices of its pickers, the trust given to a workspace's tools).
+- The assembly language is KQA, as the toolchain names it: the language `kqa` (`source.kqa`),
+  its settings `kqa.*` and its command `kqa.showInstructionHelp`. Until 1.0, a setting not
+  set under `kqa.*` is still read under its former name `nxa.*`. The header of a dynamic
+  library's listing is recognised as `kqdis` writes it, `KQD` or `NXD`.
 - The names of Koloq, as the toolchain took them: the identifier `koloq.koloq-vscode`
-  ("Koloq"), the language `koloq` (`.kq`, `source.koloq`), `.kqa` for NXA and the
+  ("Koloq"), the language `koloq` (`.kq`, `source.koloq`), `.kqa` for KQA and the
   listings of `kqdis`, the binaries `.kqx`, `.kqo`, `.kqs`, `.kqd`, `.kqp`, the profiles
   `.kqprof`, `koloq.toml` and `koloq.lock`, the settings and commands `koloq.*`, the
   debugger type `koloq` (`koloq-dap`), the variables `KOLOQ_*`, the codes `KQC-`,
@@ -1846,7 +1850,7 @@ The language of LC10's beta, and the machine's configuration.
   `operator string ()`, `operator []=`, the unary and bitwise operators of a class;
   `abstract` before a class and a method, a name elsewhere; `freeze` and `frozen`; in a doc
   comment, its tags and `@effect read-only | destructive | may-repeat`.
-- NXA: `fnobj(T, ...) -> R`, a function value held by a member (the NXA guide, 5.10), with
+- KQA: `fnobj(T, ...) -> R`, a function value held by a member (the KQA guide, 5.10), with
   its hover.
 - `~/.koloq/config.toml`: checks, completion and hover (§9.2 ter), an index's `ssh` and `http`
   among them.
@@ -1858,13 +1862,13 @@ The language of LC10's beta, and the machine's configuration.
 - Not yet tried by hand under Windows.
 
 ### v0.16.0
-The 1.0 language, NXA and the actor runtime's files.
+The 1.0 language, KQA and the actor runtime's files.
 - `.kq`: interfaces and actor interfaces, `implements`, explicit implementations
   (`fn CartApi.total`, `super.CartApi.total()`), operators in an interface, `exclusive`,
   `transient`, the constraints `is not exclusive` and `is actor interface`, the signals
   (`signal`, `emit`, `subscribe`, `unsubscribe`, `handles`), `within` and `replyto`; the
   contextual words stay names elsewhere.
-- NXA and `.kqa`: names between backquotes, `.package`, `.extern T type [kind]` and the
+- KQA and `.kqa`: names between backquotes, `.package`, `.extern T type [kind]` and the
   `from …` of an `.extern` line, `interface`, `implements`, `exclusive`, `transient`, `signal`,
   the `handles` clause; an external type is a type, not a symbol. The instruction table has
   the twelve wide forms (199 operations).
@@ -1916,8 +1920,8 @@ Running and installing built packages (§9.2 septies).
 - Running, installing, listing, upgrading, uninstalling, debugging and verifying an
   application go through `kqapp` (the toolchain's new tool, 2026-11-05); *Rebuild it*
   through `koloq verify-build`.
-- `.kqp` has its icon (`icons/kqp-file.svg`, §2.2); `.kqa` has one language, `nxa`, with
-  `icons/nxa-file.svg` (the unused `koloq-asm` and the old `nxa.svg` removed).
+- `.kqp` has its icon (`icons/kqp-file.svg`, §2.2); `.kqa` has one language, `kqa`, with
+  `icons/kqa-file.svg` (the unused `koloq-asm` and the old `kqa.svg` removed).
 
 ### v0.13.0
 `await` and `async` in the language (§5, §13.9).
@@ -1985,9 +1989,9 @@ Koloq-Samples (§21): its 76 sources open without an error, keep their tokens wh
 
 ### v0.9.0
 Driving `kqc` / `kqa` / `kql` from the manifest (koloq spec 2.13),
-mixed `nx` + `nxa` packages, the Koloq assembly and its disassembly in this extension.
-- `.kqa` files: the support of nxa-vscode merged, on the assembler's own instruction
-  table (9.2 quater); `vscode/nxa-vscode` is retired.
+mixed `nx` + `kqa` packages, the Koloq assembly and its disassembly in this extension.
+- `.kqa` files: the support of kqa-vscode merged, on the assembler's own instruction
+  table (9.2 quater); `vscode/kqa-vscode` is retired.
 - `.kqa` files: highlighting, outline and folding, go to a call target, a label, a data
   row or a source line, hover on an instruction (9.2 quinquies).
 - `.kqo` / `.kqx` / `.kqs` / `.kqd` open on a light page with *Disassemble* (`kqdis -s`,
@@ -2103,7 +2107,7 @@ debugger opens a package's sources and runs to the first breakpoint. New in 0.6.
 
 ### v0.3.10
 - Aligned environment resolution strictly with the two-step activation sequence of the development environment (`source .venv/bin/activate && source .venv/pkm/koloq.source`).
-- Added automatic discovery and parsing of `koloq.source` (`findKoloqSource` / `parseKoloqSource`) to extract `BUILDDIR`, `DEVENV`, `HOMEDIR`, `KOLOQ_STD_LIB`, `KOLOQ_STD_DOC`, `ROOTDIR`, `PYTHONPATH`, and CLI bin directories (`kqc`, `kqvm`, `nxa`, `kql`, `kqdis`, `koloq`).
+- Added automatic discovery and parsing of `koloq.source` (`findKoloqSource` / `parseKoloqSource`) to extract `BUILDDIR`, `DEVENV`, `HOMEDIR`, `KOLOQ_STD_LIB`, `KOLOQ_STD_DOC`, `ROOTDIR`, `PYTHONPATH`, and CLI bin directories (`kqc`, `kqvm`, `kqa`, `kql`, `kqdis`, `koloq`).
 - Updated `koloq.runCurrentFile` terminal execution to source `.venv/bin/activate` and `.venv/pkm/koloq.source` before invoking `kqvm`, providing full interactive environment setup and Koloq prompt branding.
 - Enhanced binary discovery across `PATH` and added explicit `-std` argument propagation in standalone compilation (`resolveKqcInvocation`), resolving `root` and module resolution errors when running files outside the `Koloq` checkout.
 - Unified LSP (`client.ts`) and DAP (`debugAdapterFactory.ts`) environment synthesis via `resolveKoloqEnvironment`.

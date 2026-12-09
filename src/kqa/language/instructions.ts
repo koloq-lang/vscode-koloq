@@ -5,8 +5,8 @@ import { generatedInstructions, typedOpcodes } from '../instructions.generated';
 export type { InstructionDefinition, TypedOpcode } from '../instructionTypes';
 
 /**
- * The NXA instructions, by the assembler's mnemonic, and the VM's operations, by typed
- * name (`instructions.generated.ts`, `scripts/gen_nxa_instructions.sh`).
+ * The KQA instructions, by the assembler's mnemonic, and the VM's operations, by typed
+ * name (`instructions.generated.ts`, `scripts/gen_kqa_instructions.sh`).
  */
 export const instructions = generatedInstructions;
 export const instructionMap = new Map(instructions.map(instruction => [instruction.name, instruction]));
@@ -30,7 +30,7 @@ export const operandLetters: Record<string, string> = {
   sBx: 'a signed 16-bit immediate',
 };
 
-/** What an operand name of an NXA form stands for (the guide's appendix A). */
+/** What an operand name of a KQA form stands for (the guide's appendix A). */
 export const operandNames: Record<string, string> = {
   d: 'the destination slot',
   a: 'a source slot',

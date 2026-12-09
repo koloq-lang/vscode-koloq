@@ -2,10 +2,10 @@
   "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
   "name": "KQDIS",
   "scopeName": "source.kqdis",
-  "comment": "What kqdis writes: an NXA source (source.nxa), after the header and the flags of a .kqd.",
+  "comment": "What kqdis writes: a KQA source (source.kqa), after the header and the flags of a .kqd.",
   "patterns": [
     {
-      "match": "^NXD Dynamic Library Disassembly\\s*$",
+      "match": "^(?:KQD|NXD) Dynamic Library Disassembly\\s*$",
       "name": "markup.heading.kqa"
     },
     {
@@ -42,7 +42,7 @@
       "name": "constant.language.flag.kqa"
     },
     {
-      "include": "source.nxa"
+      "include": "source.kqa"
     }
   ]
 }

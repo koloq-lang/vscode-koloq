@@ -92,7 +92,7 @@
     ]
   },
   "Mixed package: assembly sources": {
-    "prefix": "nxasmdir",
+    "prefix": "kqasmdir",
     "description": "[build] asm-dir: the .kqa sources assembled and linked into the package (koloq spec 2.3)",
     "body": [
       "[build]",

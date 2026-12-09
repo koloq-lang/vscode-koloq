@@ -22,7 +22,7 @@ import { registerImportFix } from './packages/importFix';
 import { releasePackage } from './packages/release';
 import { KqpContentProvider, newSigningKey, packPackage, publishKqp, showBillOfMaterials, showKqp, verifyKqp } from './packages/kqp';
 import { registerInstalled } from './packages/installed';
-import { registerNxa } from './nxa/register';
+import { registerKqa } from './kqa/register';
 import { registerKqdis } from './kqdis/kqdis';
 import { registerProfiling } from './profile/commands';
 import { registerToolchainCheck } from './build/toolchainCheck';
@@ -99,7 +99,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<KoloqA
   void updateHasManifest();
   const packages = registerPackagesView(context, getBuildOutputChannel());
   registerImportFix(context, getBuildOutputChannel());
-  registerNxa(context);
+  registerKqa(context);
   registerKqdis(context);
   registerProfiling(context, statusBarController);
   const tests = registerTestExplorer(context, statusBarController);

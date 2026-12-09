@@ -52,13 +52,13 @@ fn main() {
 - [ ] *Build* on Monitor (or `koloq build` in a terminal): the error goes away by itself
       within a second or two, without touching the file.
 
-## 2. NXA and its disassembly listings (kqdis)
+## 2. KQA and its disassembly listings (kqdis)
 
 ### 2.1 A `.kqa` file
 
 Create `example.kqa`:
 
-```nxa
+```kqa
 .export main
 .extern native io_println fn
 .text
@@ -104,7 +104,7 @@ Create `example.kqa`:
       at 12, `mov x, 4` in lower case.
 - [ ] **Snippets**: `.fn`, `.block`, `loop`, `callk`, `try`, `program` insert; the
       program produced by `program` assembles (`kqa -o example.kqo example.kqa`).
-- [ ] **NXA: Show Instruction Help** (palette): instructions grouped by family, each
+- [ ] **KQA: Show Instruction Help** (palette): instructions grouped by family, each
       card with its forms and its operations.
 
 ### 2.2 Disassembly `.kqa`
@@ -112,7 +112,7 @@ Create `example.kqa`:
 Build the program (`koloq build`), then in the explorer, click the `.kqx` in
 `target/debug/` → lightweight page → **Disassemble**.
 
-- [ ] The listing opens in the KQDIS language, highlighted like NXA; each instruction ends
+- [ ] The listing opens in the KQDIS language, highlighted like KQA; each instruction ends
       with `; 15: CALLK` (the number and the operation in a distinct color).
 - [ ] **Hover on `CALLK`** in that comment: "**CALLK** — opcode `0xA0`, iABx — Calls"
       and its effect; hover on `callk`: its forms.
@@ -278,7 +278,7 @@ partial class Shape {                  export partial class Shape {
 
 ---
 
-## 6. The 1.0 language: interfaces, signals, NXA (version 0.16.0)
+## 6. The 1.0 language: interfaces, signals, KQA (version 0.16.0)
 
 Open the example files of the extension's sources, `test-fixtures/forms/` (`forms.kq`,
 `forms.kqa`, `forms.listing.kqa`), or copy `forms.kq` into a package's `src/`.
@@ -347,7 +347,7 @@ In a `.kq` file of a package:
       `freeze` as keywords.
 - [ ] **Doc comments**: in `/# … #/`, `@param`, `@returns`, `@effect` as tags, and
       `read-only may-repeat` after `@effect` set apart.
-- [ ] **NXA**: in `.type`, `Rule : struct { check : fnobj(int32) -> bool }` → `fnobj` as a
+- [ ] **KQA**: in `.type`, `Rule : struct { check : fnobj(int32) -> bool }` → `fnobj` as a
       type; hover on it → *a function value of the language*.
 
 Open `~/.koloq/config.toml` (create it if needed; it is read by every `koloq` and `kqapp`:
@@ -454,6 +454,8 @@ documented method:
       → the *Extensions* view lists *Koloq* (`koloq.koloq-vscode`) beside the old one;
       `code --uninstall-extension nxlang.nx-vscode`, reload → a `.kq` file is coloured once,
       *Koloq: Check Toolchain* answers *… what koloq-vscode 0.20.0 needs …*.
+- [ ] In the user settings, `"nxa.format.indentSize": 2` (and no `kqa.format.indentSize`) →
+      *Format Document* on a `.kqa` indents by 2; add `"kqa.format.indentSize": 8` → by 8.
 - [ ] *Koloq: Write OpenRPC Document* without `schemas` in `[package]` → an error with
       *Add schemas = true*; the button writes the key and `target/debug/openrpc.json` opens, a
       method `<module>.<Interface>#<method>`.

@@ -9,12 +9,12 @@
       ".text",
       "    .fn main()",
       "    .text",
-      "        mov (string) r1, \"${3:Hello, NXA}\"",
+      "        mov (string) r1, \"${3:Hello, KQA}\"",
       "        calln r0, io_println, 1",
       "        ret",
       "    .end"
     ],
-    "description": "An NXA program: main prints a line"
+    "description": "A KQA program: main prints a line"
   },
   "Function": {
     "prefix": ".fn",
@@ -92,7 +92,7 @@
   "Extern From": {
     "prefix": ".extern from",
     "body": ".extern ${1:symbol} ${2|fn,data,type|} from ${3:library} ${4:package} ${5:1.0.0} = 0x${6:0000000000000000}",
-    "description": "A symbol, the library, package and version it comes from, and its fingerprint (the compatibility section; nxa computes it with the library on -L)"
+    "description": "A symbol, the library, package and version it comes from, and its fingerprint (the compatibility section; kqa computes it with the library on -L)"
   },
   "Package": {
     "prefix": ".package",

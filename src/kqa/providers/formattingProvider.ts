@@ -1,20 +1,21 @@
 // Copyright (c) 2026 Koloq contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
 import * as vscode from 'vscode';
+import { kqaSettings } from '../settings';
 import { instructionMap } from '../language/instructions';
 import { commentStart, NAME, splitOperands } from '../utils/documentParser';
 
 /**
- * Formatting of NXA, as `kqdis` lays a source out: the header and the section directives at
+ * Formatting of KQA, as `kqdis` lays a source out: the header and the section directives at
  * the margin; a section's entries and `.fn` one step in; a function's `.local`, `.frame`,
  * `.text` and `.end` at its `.fn`, its locals and body one step further, its labels one
  * step back from the body; a `.block` at the body's indent, its own body one step in. An
  * instruction is `mnemonic op, op`; a comment after it keeps its column when the code fits
  * before it (kqdis's `; n: OPCODE`).
  */
-export class NxaFormattingProvider implements vscode.DocumentFormattingEditProvider {
+export class KqaFormattingProvider implements vscode.DocumentFormattingEditProvider {
   provideDocumentFormattingEdits(document: vscode.TextDocument, options: vscode.FormattingOptions): vscode.TextEdit[] {
-    const config = vscode.workspace.getConfiguration('nxa.format', document.uri);
+    const config = kqaSettings('format', document.uri);
     const step = ' '.repeat(config.get<number>('indentSize', options.tabSize || 4));
     const normalizeCase = config.get<boolean>('normalizeInstructionCase', true);
     const alignOperands = config.get<boolean>('alignOperands', false);
@@ -105,7 +106,7 @@ export class NxaFormattingProvider implements vscode.DocumentFormattingEditProvi
   }
 }
 
-/** `mnemonic op, op`, the mnemonic in lower case when it is one of NXA. */
+/** `mnemonic op, op`, the mnemonic in lower case when it is one of KQA. */
 function formatInstruction(code: string, normalizeCase: boolean): string {
   const m = code.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*(.*)$/);
   if (!m) {

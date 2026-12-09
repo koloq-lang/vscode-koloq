@@ -145,7 +145,7 @@ documentation of the standard library and of your dependencies.
   instruction and its typed operations, outline, go to and rename a label or a slot name,
   formatting as `kqdis` lays it out, checks as you type.
 - **`.kqo`, `.kqx`, `.kqs`, `.kqd`**: open a compiled file to see its disassembly
-  (`kqdis`); a `.kqa` listing is NXA, with the operation of each instruction explained and
+  (`kqdis`); a `.kqa` listing is KQA, with the operation of each instruction explained and
   its source lines one click away.
 
 ## Actor runtime files
@@ -183,7 +183,7 @@ are listed in the *Koloq Project* view; **Compare Profiles** and **Export Profil
 | `koloq.debug.stopOnEntry` | stop at the start of `main` |
 | `koloq.format.keepConsecutiveBlankLines` | blank lines *Format Document* keeps |
 | `koloq.profile.*` | Profile Program: the release build or not, sampled or instrumented, the period, the heap, a timeline |
-| `nxa.*` | the assembly editor: checks, colours, formatting |
+| `kqa.*` | the assembly editor: checks, colours, formatting |
 
 ## Troubleshooting
 
@@ -191,7 +191,7 @@ are listed in the *Koloq Project* view; **Compare Profiles** and **Export Profil
   now `koloq.koloq-vscode`, which VS Code does not take for an update. Uninstall the old one
   (`code --uninstall-extension nxlang.nx-vscode`): both would register the same languages
   and commands. Settings, keybindings and tasks written for the old one use the names of
-  Koloq now (`koloq.*`).
+  Koloq now (`koloq.*`, `kqa.*`; `nxa.*` is still read until 1.0).
 - **The toolchain is not found, or too old** (a warning at start-up): set `koloq.cliPath`, or start VS Code from a shell
   where `koloq.source` was sourced. **Koloq: Check Toolchain** says what it finds.
 - **`spawn koloq-lsp ENOENT`**: `koloq.cliPath` is not the directory holding `koloq-lsp`. It is the

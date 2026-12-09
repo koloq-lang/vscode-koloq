@@ -419,7 +419,7 @@ export function registerBuildCommands(
       const langSelection = await vscode.window.showQuickPick(
         [
           { label: 'nx', description: 'High-level Koloq source (.kq) [Default]' },
-          { label: 'nxa', description: 'Hand-crafted Koloq Assembly (.kqa)' }
+          { label: 'kqa', description: 'Hand-crafted Koloq Assembly (.kqa)' }
         ],
         { placeHolder: 'Select package source language' }
       );
@@ -461,7 +461,7 @@ export function registerBuildCommands(
       const langSelection = await vscode.window.showQuickPick(
         [
           { label: 'nx', description: 'High-level Koloq source (.kq) [Default]' },
-          { label: 'nxa', description: 'Hand-crafted Koloq Assembly (.kqa)' }
+          { label: 'kqa', description: 'Hand-crafted Koloq Assembly (.kqa)' }
         ],
         { placeHolder: 'Select package language' }
       );

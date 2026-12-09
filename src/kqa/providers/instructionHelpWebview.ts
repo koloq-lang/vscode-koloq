@@ -10,13 +10,13 @@ export function showInstructionHelp(context: vscode.ExtensionContext): void {
   const selectedInstruction = selected ? instructionMap.get(selected) : undefined;
 
   const panel = vscode.window.createWebviewPanel(
-    'nxaInstructionHelp',
-    selectedInstruction ? `NXA Help: ${selectedInstruction.name}` : 'NXA Instruction Help',
+    'kqaInstructionHelp',
+    selectedInstruction ? `KQA Help: ${selectedInstruction.name}` : 'KQA Instruction Help',
     vscode.ViewColumn.Beside,
     { enableScripts: false, retainContextWhenHidden: true }
   );
 
-  panel.iconPath = vscode.Uri.joinPath(context.extensionUri, 'icons', 'nxa-file.svg');
+  panel.iconPath = vscode.Uri.joinPath(context.extensionUri, 'icons', 'kqa-file.svg');
   panel.webview.html = renderHtml(selectedInstruction?.name);
 }
 
@@ -30,7 +30,7 @@ function renderHtml(selectedName?: string): string {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NXA Instruction Help</title>
+  <title>KQA Instruction Help</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -115,8 +115,8 @@ function renderHtml(selectedName?: string): string {
 </head>
 <body>
   <header>
-    <h1>NXA Instruction Help</h1>
-    <div class="subtitle">The instructions of NXA by family: how each is written, and the operations of the VM the assembler chooses from the types of the slots (the NXA guide, appendix A).</div>
+    <h1>KQA Instruction Help</h1>
+    <div class="subtitle">The instructions of KQA by family: how each is written, and the operations of the VM the assembler chooses from the types of the slots (the KQA guide, appendix A).</div>
   </header>
   <main>
     ${groups(ordered).map(([group, members]) => `

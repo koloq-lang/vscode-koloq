@@ -1,4 +1,4 @@
-; The forms of NXA the editor shows: the package of the compatibility section, types of another
+; The forms of KQA the editor shows: the package of the compatibility section, types of another
 ; unit and what an .extern line depends on, interfaces, an exclusive class and its transient
 ; member, an actor interface and its signal, a method named after its interface, a method that
 ; receives a signal, and names between backquotes. kqa assembles it.

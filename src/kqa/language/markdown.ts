@@ -3,7 +3,7 @@
 import * as vscode from 'vscode';
 import { InstructionDefinition, operandLetters, operandNames, TypedOpcode, typedOpcodeMap } from './instructions';
 
-/** The operand names of an NXA form (`add d, a, k` → d, a, k). */
+/** The operand names of a KQA form (`add d, a, k` → d, a, k). */
 export function formOperands(syntax: string): string[] {
   return syntax.split(/\s+/).slice(1).join(' ').split(',').map(s => s.trim().replace(/^\[\s*$/, '')).filter(Boolean);
 }
@@ -17,7 +17,7 @@ export function createInstructionMarkdown(instruction: InstructionDefinition): v
   const markdown = new vscode.MarkdownString(undefined, true);
   markdown.isTrusted = false;
   markdown.appendMarkdown(`**${instruction.name}** — ${instruction.group}\n\n`);
-  markdown.appendCodeblock(instruction.syntaxes.join('\n'), 'nxa');
+  markdown.appendCodeblock(instruction.syntaxes.join('\n'), 'kqa');
   if (instruction.note) {
     markdown.appendMarkdown(`\n${instruction.note[0].toUpperCase()}${instruction.note.substring(1)}.\n`);
   }
@@ -48,9 +48,9 @@ export function createOpcodeMarkdown(op: TypedOpcode): vscode.MarkdownString {
   if (letters.length > 0) {
     markdown.appendMarkdown(`Operands: ${letters.map(l => `\`${l}\` ${operandLetters[l] ?? ''}`).join(', ')}\n\n`);
   }
-  if (op.nxa.length > 0) {
-    markdown.appendMarkdown('Written in NXA as:\n');
-    markdown.appendCodeblock(op.nxa.join('\n'), 'nxa');
+  if (op.kqa.length > 0) {
+    markdown.appendMarkdown('Written in KQA as:\n');
+    markdown.appendCodeblock(op.kqa.join('\n'), 'kqa');
   } else {
     markdown.appendMarkdown('The assembler does not write it: the compiler or the linker does.\n');
   }

@@ -3,7 +3,7 @@
 import * as assert from 'assert';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { instructionMap } from '../../nxa/language/instructions';
+import { instructionMap } from '../../kqa/language/instructions';
 import { fixtureRoot, mainUri, waitFor } from './fixture';
 
 const binary = path.join(fixtureRoot, 'target', 'debug', 'hello.kqx');
@@ -12,7 +12,7 @@ function hoverText(hovers: vscode.Hover[]): string {
   return hovers.flatMap(h => h.contents.map(c => (typeof c === 'string' ? c : (c as vscode.MarkdownString).value))).join('\n');
 }
 
-/** `.kqa`, the disassembly: an NXA source — outline, folding, go to, hover — and source ↔ instructions. */
+/** `.kqa`, the disassembly: a KQA source — outline, folding, go to, hover — and source ↔ instructions. */
 suite('Disassembly listings', () => {
   let document: vscode.TextDocument;
 
@@ -27,7 +27,7 @@ suite('Disassembly listings', () => {
     assert.match(document.getText(), /; main\.kq:\d+/);
   });
 
-  test('the outline has the functions of the listing, as NXA', async () => {
+  test('the outline has the functions of the listing, as KQA', async () => {
     const symbols = await vscode.commands.executeCommand<vscode.DocumentSymbol[]>('vscode.executeDocumentSymbolProvider', document.uri);
     const names = symbols.map(s => s.name);
     assert.ok(names.includes('main') && names.some(n => /^greet_s/.test(n)), JSON.stringify(names.slice(0, 40)));

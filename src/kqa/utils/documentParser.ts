@@ -3,7 +3,7 @@
 import * as vscode from 'vscode';
 
 /**
- * The structure of an NXA source (the NXA guide, appendix C): the header (`.export`,
+ * The structure of a KQA source (the KQA guide, appendix C): the header (`.export`,
  * `.extern`), the sections `.type`, `.data`, `.bss`, and in `.text` the functions —
  * `.fn name(p : T, …) [-> T]`, `.local` (one `name : type [at r<k>]` per line), `.frame N`,
  * `.text`, the body (labels, instructions, nested `.block name` with their own `.local`
@@ -25,7 +25,7 @@ export interface NamedRange {
 }
 
 /** A parameter or a local of a function or a block. */
-export interface NxaSlotName extends NamedRange {
+export interface KqaSlotName extends NamedRange {
   type: string;
   kind: 'parameter' | 'local';
   /** `at r<k>`: the slot it is placed at */
@@ -33,25 +33,25 @@ export interface NxaSlotName extends NamedRange {
 }
 
 /** A function or a block, and what it declares. */
-export interface NxaScope extends NamedRange {
+export interface KqaScope extends NamedRange {
   kind: 'function' | 'block';
   /** a function's text after its name: `(a : int32) -> int32` (its `handles` clause too) */
   signature: string;
   /** a function's `handles` clause: the signals it receives, `Type.signal` */
   handles?: string[];
-  slots: NxaSlotName[];
+  slots: KqaSlotName[];
   /** a function's `.frame N` */
   frame?: number;
   /** the labels of a function (a block's are its function's) */
   labels: NamedRange[];
-  blocks: NxaScope[];
+  blocks: KqaScope[];
   /** the lines of its body: after its `.text` to its `.end` */
   bodyStart: number;
   bodyEnd: number;
 }
 
 /** An instruction of a body. */
-export interface NxaInstruction {
+export interface KqaInstruction {
   line: number;
   mnemonic: string;
   mnemonicRange: vscode.Range;
@@ -61,14 +61,14 @@ export interface NxaInstruction {
 }
 
 /** A line outside a function where the grammar has no place for an instruction or a label. */
-export interface NxaMisplaced {
+export interface KqaMisplaced {
   line: number;
   range: vscode.Range;
   what: 'label' | 'instruction';
 }
 
-export interface NxaModel {
-  functions: NxaScope[];
+export interface KqaModel {
+  functions: KqaScope[];
   globals: (NamedRange & { type: string; section: 'data' | 'bss' })[];
   /** the types of `.type`, and those of another unit (`.extern T type [kind]`, `external`: `spec` is the line after `type`) */
   types: (NamedRange & { spec: string; external?: boolean })[];
@@ -77,13 +77,13 @@ export interface NxaModel {
   /** `.package <name> <version>` */
   package?: { name: string; version: string; line: number };
   exports: NamedRange[];
-  instructions: NxaInstruction[];
-  misplaced: NxaMisplaced[];
+  instructions: KqaInstruction[];
+  misplaced: KqaMisplaced[];
 }
 
 /**
- * A name of NXA: letters, digits, `_`, `$`, `#` (`total#28`) and inner dots (`Type.method`), or
- * any text between backquotes (`` `Box<int32>` ``, the NXA guide 2.5).
+ * A name of KQA: letters, digits, `_`, `$`, `#` (`total#28`) and inner dots (`Type.method`), or
+ * any text between backquotes (`` `Box<int32>` ``, the KQA guide 2.5).
  */
 export const NAME = '(?:[A-Za-z_$][A-Za-z0-9_$#]*(?:\\.[A-Za-z0-9_$#]+)*|`[^`\\n]+`)';
 const nameAt = new RegExp(`^${NAME}`);
@@ -156,10 +156,10 @@ function named(line: number, text: string, name: string, from = 0): NamedRange {
   return { name, selectionRange: range, range };
 }
 
-const parsed = new WeakMap<vscode.TextDocument, { version: number; model: NxaModel }>();
+const parsed = new WeakMap<vscode.TextDocument, { version: number; model: KqaModel }>();
 
 /** The structure of `document`, kept for its version (a listing of kqdis can be long). */
-export function parseNxa(document: vscode.TextDocument): NxaModel {
+export function parseKqa(document: vscode.TextDocument): KqaModel {
   const cached = parsed.get(document);
   if (cached && cached.version === document.version) {
     return cached.model;
@@ -169,12 +169,12 @@ export function parseNxa(document: vscode.TextDocument): NxaModel {
   return model;
 }
 
-function parseText(document: vscode.TextDocument): NxaModel {
-  const model: NxaModel = { functions: [], globals: [], types: [], externs: [], exports: [], instructions: [], misplaced: [] };
+function parseText(document: vscode.TextDocument): KqaModel {
+  const model: KqaModel = { functions: [], globals: [], types: [], externs: [], exports: [], instructions: [], misplaced: [] };
   type Phase = 'header' | 'local' | 'text';
   let section: 'none' | 'type' | 'data' | 'bss' | 'text' = 'none';
   // the scopes open at the line: a function, then its blocks
-  const stack: { scope: NxaScope; phase: Phase }[] = [];
+  const stack: { scope: KqaScope; phase: Phase }[] = [];
   // in `.type`, the braces of a type left open: its members on the next lines
   let typeDepth = 0;
 
@@ -193,7 +193,7 @@ function parseText(document: vscode.TextDocument): NxaModel {
       const m = trimmed.match(new RegExp(`^\\.fn\\s+(${NAME}(?:@${NAME})?)\\s*(.*)$`));
       if (m) {
         const name = named(line, text, m[1], indent + 3);
-        const fn: NxaScope = {
+        const fn: KqaScope = {
           ...name, kind: 'function', signature: m[2], slots: [], labels: [], blocks: [], bodyStart: line + 1, bodyEnd: line,
         };
         // `handles Type.signal, …` after the parameters and the result
@@ -218,7 +218,7 @@ function parseText(document: vscode.TextDocument): NxaModel {
     if (word === '.block' && top) {
       const m = trimmed.match(new RegExp(`^\\.block\\s+(${NAME})`));
       const name = m ? named(line, text, m[1], indent + 6) : named(line, text, '.block', indent);
-      const block: NxaScope = {
+      const block: KqaScope = {
         ...name, kind: 'block', signature: '', slots: [], labels: stack[0].scope.labels, blocks: [], bodyStart: line + 1, bodyEnd: line,
       };
       top.scope.blocks.push(block);
@@ -300,7 +300,7 @@ function parseText(document: vscode.TextDocument): NxaModel {
       if (m) {
         const mnemonicRange = new vscode.Range(line, indent, line, indent + m[1].length);
         const restAt = indent + trimmed.indexOf(m[2], m[1].length);
-        const instruction: NxaInstruction = {
+        const instruction: KqaInstruction = {
           line, mnemonic: m[1], mnemonicRange, operands: m[2] ? splitOperands(m[2], restAt, line) : [],
         };
         const comment = full.substring(commentStart(full));
@@ -361,8 +361,8 @@ function braceBalance(text: string): number {
 }
 
 /** The innermost function or block whose lines hold `line`, and those around it, outermost first. */
-export function scopesAt(model: NxaModel, line: number): NxaScope[] {
-  const out: NxaScope[] = [];
+export function scopesAt(model: KqaModel, line: number): KqaScope[] {
+  const out: KqaScope[] = [];
   let candidates = model.functions;
   for (;;) {
     const inner = candidates.find(s => s.range.start.line <= line && line <= s.range.end.line);
@@ -375,21 +375,21 @@ export function scopesAt(model: NxaModel, line: number): NxaScope[] {
 }
 
 /** The parameters and locals visible at `line`: those of its function and of the blocks around it, the innermost last. */
-export function slotsAt(model: NxaModel, line: number): NxaSlotName[] {
+export function slotsAt(model: KqaModel, line: number): KqaSlotName[] {
   return scopesAt(model, line).flatMap(s => s.slots);
 }
 
 /** The instruction of `line`, if it has one. */
-export function instructionAt(model: NxaModel, line: number): NxaInstruction | undefined {
+export function instructionAt(model: KqaModel, line: number): KqaInstruction | undefined {
   return model.instructions.find(i => i.line === line);
 }
 
-/** The NXA name under `position`. */
+/** The KQA name under `position`. */
 export function wordRangeAt(document: vscode.TextDocument, position: vscode.Position): vscode.Range | undefined {
   return document.getWordRangeAtPosition(position, new RegExp(NAME));
 }
 
-/** Whether `name` is a name of NXA, not a keyword. */
+/** Whether `name` is a name of KQA, not a keyword. */
 export function isName(name: string): boolean {
   const m = name.match(nameAt);
   return !!m && m[0] === name;

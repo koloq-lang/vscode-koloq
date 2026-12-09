@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import { occurrences, symbolAt } from '../utils/symbols';
 
 /** The names of a declaration, in its function or block for a label or a slot name, else in the file. */
-export class NxaReferenceProvider implements vscode.ReferenceProvider {
+export class KqaReferenceProvider implements vscode.ReferenceProvider {
   provideReferences(document: vscode.TextDocument, position: vscode.Position, context: vscode.ReferenceContext): vscode.Location[] {
     const found = symbolAt(document, position);
     if (!found) {

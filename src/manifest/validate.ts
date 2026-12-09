@@ -551,7 +551,7 @@ class Checker {
     }
   }
 
-  /** `[link]` (koloq spec 2.13): an `nxa` package's; each key with the target it concerns. */
+  /** `[link]` (koloq spec 2.13): an `kqa` package's; each key with the target it concerns. */
   private linkRules(pkg: TomlTable): void {
     const link = this.document.root.entries.get('link');
     if (link?.value.kind !== 'table') {

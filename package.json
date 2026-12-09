@@ -215,18 +215,18 @@
         "configuration": "./language-configuration-toml.json"
       },
       {
-        "id": "nxa",
+        "id": "kqa",
         "aliases": [
-          "NXA",
+          "KQA",
           "Koloq Assembly"
         ],
         "extensions": [
           ".kqa"
         ],
-        "configuration": "./language-configuration-nxa.json",
+        "configuration": "./language-configuration-kqa.json",
         "icon": {
-          "light": "./icons/nxa-file.svg",
-          "dark": "./icons/nxa-file.svg"
+          "light": "./icons/kqa-file.svg",
+          "dark": "./icons/kqa-file.svg"
         }
       },
       {
@@ -235,8 +235,8 @@
           "KQDIS",
           "Koloq Disassembly"
         ],
-        "configuration": "./language-configuration-nxa.json",
-        "firstLine": "^NXD Dynamic Library Disassembly\\s*$",
+        "configuration": "./language-configuration-kqa.json",
+        "firstLine": "^(?:KQD|NXD) Dynamic Library Disassembly\\s*$",
         "icon": {
           "light": "./icons/kqdis-file.svg",
           "dark": "./icons/kqdis-file.svg"
@@ -295,9 +295,9 @@
         "path": "./syntaxes/toml.tmLanguage.json"
       },
       {
-        "language": "nxa",
-        "scopeName": "source.nxa",
-        "path": "./syntaxes/nxa.tmLanguage.json"
+        "language": "kqa",
+        "scopeName": "source.kqa",
+        "path": "./syntaxes/kqa.tmLanguage.json"
       },
       {
         "language": "kqdis",
@@ -315,8 +315,8 @@
         "path": "./snippets/koloq-toml.code-snippets"
       },
       {
-        "language": "nxa",
-        "path": "./snippets/nxa.code-snippets"
+        "language": "kqa",
+        "path": "./snippets/kqa.code-snippets"
       }
     ],
     "commands": [
@@ -560,8 +560,8 @@
         "category": "Koloq"
       },
       {
-        "command": "nxa.showInstructionHelp",
-        "title": "NXA: Show Instruction Help",
+        "command": "kqa.showInstructionHelp",
+        "title": "KQA: Show Instruction Help",
         "category": "Koloq",
         "icon": "$(book)"
       },
@@ -1324,72 +1324,72 @@
           "default": false,
           "description": "Run `koloq lock` when a saved koloq.toml no longer matches koloq.lock. By default the drift is only shown (a code lens \"Lock now\")."
         },
-        "nxa.liveDiagnostics": {
+        "kqa.liveDiagnostics": {
           "type": "boolean",
           "default": true,
           "description": "Enable lightweight static diagnostics while editing."
         },
-        "nxa.labels.color": {
+        "kqa.labels.color": {
           "type": "string",
           "default": "#ae8f14",
           "description": "Editor decoration color used for the labels of a function."
         },
-        "nxa.labels.fontWeight": {
+        "kqa.labels.fontWeight": {
           "type": "string",
           "default": "400",
           "description": "Editor decoration font weight used for the labels of a function."
         },
-        "nxa.labels.backgroundColor": {
+        "kqa.labels.backgroundColor": {
           "type": "string",
           "default": "transparent",
           "description": "Editor decoration background color used for the labels of a function."
         },
-        "nxa.labels.border": {
+        "kqa.labels.border": {
           "type": "string",
           "default": "none",
           "description": "Editor decoration border used for the labels of a function."
         },
-        "nxa.labels.afterText": {
+        "kqa.labels.afterText": {
           "type": "string",
           "default": "",
           "description": "Optional text rendered after the labels of a function."
         },
-        "nxa.slots.color": {
+        "kqa.slots.color": {
           "type": "string",
           "default": "#71310f",
           "description": "Editor decoration color used for the slots named by their index (r0 … r255)."
         },
-        "nxa.slots.fontWeight": {
+        "kqa.slots.fontWeight": {
           "type": "string",
           "default": "400",
           "description": "Editor decoration font weight used for the slots named by their index (r0 … r255)."
         },
-        "nxa.slots.backgroundColor": {
+        "kqa.slots.backgroundColor": {
           "type": "string",
           "default": "transparent",
           "description": "Editor decoration background color used for the slots named by their index (r0 … r255)."
         },
-        "nxa.slots.border": {
+        "kqa.slots.border": {
           "type": "string",
           "default": "none",
           "description": "Editor decoration border used for the slots named by their index (r0 … r255)."
         },
-        "nxa.format.indentSize": {
+        "kqa.format.indentSize": {
           "type": "integer",
           "default": 4,
           "description": "Number of spaces used to indent instructions."
         },
-        "nxa.format.alignOperands": {
+        "kqa.format.alignOperands": {
           "type": "boolean",
           "default": false,
           "description": "Align operands across consecutive instruction lines."
         },
-        "nxa.format.normalizeInstructionCase": {
+        "kqa.format.normalizeInstructionCase": {
           "type": "boolean",
           "default": true,
           "description": "Write the mnemonics in lower case when formatting, as the assembler reads them and kqdis writes them."
         },
-        "nxa.format.keepConsecutiveBlankLines": {
+        "kqa.format.keepConsecutiveBlankLines": {
           "type": "integer",
           "default": 1,
           "description": "Maximum number of consecutive blank lines to preserve."
@@ -1529,7 +1529,7 @@
     "onLanguage:koloq-runtime",
     "onLanguage:koloq-policy",
     "onLanguage:koloq-schema",
-    "onLanguage:nxa",
+    "onLanguage:kqa",
     "onCustomEditor:koloq.profileViewer",
     "onCommand:koloq.profile.run",
     "onCommand:koloq.profile.compare"

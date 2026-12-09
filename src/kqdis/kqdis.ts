@@ -10,9 +10,9 @@ import { loadMetadata, PackageInfo } from '../packages/metadata';
 import { KqdisModel, parseKqdis } from './model';
 
 /**
- * `.kqa`, the disassembly `kqdis` writes: an NXA source, so its outline,
+ * `.kqa`, the disassembly `kqdis` writes: a KQA source, so its outline,
  * folding, hover (a mnemonic, the typed operation of `; n: ADDI`), go to and references are
- * NXA's (`src/nxa/register.ts`); here, the way between it and the sources — from a
+ * KQA's (`src/kqa/register.ts`); here, the way between it and the sources — from a
  * `; main.kq:7` mark to that line, from a `.kq` line to its instructions.
  * A compiled file (`.kqo`, `.kqx`, `.kqs`, `.kqd`) opens on a light page; `kqdis -s` runs
  * only when asked ("Disassemble"), cancellable.

@@ -3,8 +3,8 @@
     "_kq_file": {
       "iconPath": "./kq-file.svg"
     },
-    "_nxa_file": {
-      "iconPath": "./nxa-file.svg"
+    "_kqa_file": {
+      "iconPath": "./kqa-file.svg"
     },
     "_kqo_file": {
       "iconPath": "./kqo-file.svg"
@@ -30,7 +30,7 @@
   },
   "fileExtensions": {
     "kq": "_kq_file",
-    "kqa": "_nxa_file",
+    "kqa": "_kqa_file",
     "kqo": "_kqo_file",
     "kqx": "_kqx_file",
     "kqs": "_kqs_file",
@@ -40,7 +40,7 @@
   },
   "languageIds": {
     "koloq": "_kq_file",
-    "nxa": "_nxa_file",
+    "kqa": "_kqa_file",
     "koloq-kqo": "_kqo_file",
     "koloq-kqx": "_kqx_file",
     "koloq-kqs": "_kqs_file",

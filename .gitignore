@@ -6,3 +6,4 @@ dist/
 test-fixtures/hello/tmp-store-*/
 test-fixtures/hello/tmp-format.kq
 test-fixtures/hello/tmp-debug-*/
+LICENSE.txt

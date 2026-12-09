@@ -1504,7 +1504,7 @@
     }
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile && npm run bundle -- --minify",
+    "vscode:prepublish": "node scripts/license-txt.js && npm run compile && npm run bundle -- --minify",
     "compile": "tsc -p ./",
     "bundle": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --target=node20 --sourcemap",
     "watch": "tsc -watch -p ./",

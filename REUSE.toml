@@ -15,7 +15,8 @@ path = [
     "**/*.code-snippets",
     "**/.vscodeignore",
     "**/.gitignore",
-    "LICENSE",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
     "test-fixtures/**",
     ".github/**",
 ]

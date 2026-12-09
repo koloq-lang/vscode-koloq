@@ -54,9 +54,9 @@ The extension registers the icons in `package.json` through the `iconThemes` con
 
 Recommended extension values:
 
-- **Extension name:** `vscode-koloq`
+- **Extension name:** `koloq-vscode`
 - **Display name:** `Koloq`
-- **Publisher:** `koloq` (identifier `koloq.vscode-koloq`)
+- **Publisher:** `koloq` (identifier `koloq.koloq-vscode`)
 - **Language id:** `koloq` (TextMate scope `source.koloq`)
 - **File extensions:** `.kq`; `.kqa` (NXA); `.kqx`, `.kqo`, `.kqs`, `.kqd`, `.kqp`, `.kqprof`; `koloq.toml`, `koloq.lock`
 - **File type description:** `Koloq`
@@ -1754,7 +1754,14 @@ is accepted when, on a copy of `Koloq-Samples` built with `koloq build`:
 
 ### v0.20.0
 Before the 1.0: what `koloq` gained for the actor interfaces and the built packages.
-- The names of Koloq, as the toolchain took them: the identifier `koloq.vscode-koloq`
+- A new extension for VS Code: `koloq.koloq-vscode`, its `.vsix` `koloq-vscode-0.20.0.vsix`;
+  up to 0.19.1 it was `nxlang.nx-vscode`. VS Code does not update one into the other: the
+  new one is installed, then the old one uninstalled
+  (`code --uninstall-extension nxlang.nx-vscode`), since both would register the same
+  languages and commands. What the old one kept for itself does not pass to the new one:
+  its settings under its own names, the keybindings and tasks naming its commands, its
+  state (the recent choices of its pickers, the trust given to a workspace's tools).
+- The names of Koloq, as the toolchain took them: the identifier `koloq.koloq-vscode`
   ("Koloq"), the language `koloq` (`.kq`, `source.koloq`), `.kqa` for NXA and the
   listings of `kqdis`, the binaries `.kqx`, `.kqo`, `.kqs`, `.kqd`, `.kqp`, the profiles
   `.kqprof`, `koloq.toml` and `koloq.lock`, the settings and commands `koloq.*`, the

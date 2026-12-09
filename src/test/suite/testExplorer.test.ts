@@ -17,7 +17,7 @@ suite('Test Explorer', () => {
   let api: KoloqApi;
 
   suiteSetup(async () => {
-    api = await vscode.extensions.getExtension<KoloqApi>('koloq.vscode-koloq')!.activate();
+    api = await vscode.extensions.getExtension<KoloqApi>('koloq.koloq-vscode')!.activate();
     root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kq-tests-')));
     fs.mkdirSync(path.join(root, 'src'));
     fs.mkdirSync(path.join(root, 'tests'));

@@ -187,6 +187,11 @@ are listed in the *Koloq Project* view; **Compare Profiles** and **Export Profil
 
 ## Troubleshooting
 
+- **Installed over `nx-vscode`**: up to 0.19.1 the extension was `nxlang.nx-vscode`; it is
+  now `koloq.koloq-vscode`, which VS Code does not take for an update. Uninstall the old one
+  (`code --uninstall-extension nxlang.nx-vscode`): both would register the same languages
+  and commands. Settings, keybindings and tasks written for the old one use the names of
+  Koloq now (`koloq.*`).
 - **The toolchain is not found, or too old** (a warning at start-up): set `koloq.cliPath`, or start VS Code from a shell
   where `koloq.source` was sourced. **Koloq: Check Toolchain** says what it finds.
 - **`spawn koloq-lsp ENOENT`**: `koloq.cliPath` is not the directory holding `koloq-lsp`. It is the

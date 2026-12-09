@@ -98,7 +98,7 @@ suite('Debugging the signals of actors', () => {
   test('emit, the receiver, the current message, a waiting signal, a step out of a reply call', async function () {
     this.timeout(180000);
     // run alone, nothing else has activated the extension and its debug adapter yet
-    await vscode.extensions.getExtension('koloq.vscode-koloq')!.activate();
+    await vscode.extensions.getExtension('koloq.koloq-vscode')!.activate();
     const root = fs.realpathSync(fs.mkdtempSync(path.join(fixtureRoot, 'tmp-signals-')));
     fs.mkdirSync(path.join(root, 'src'));
     fs.writeFileSync(path.join(root, 'koloq.toml'), '[package]\nname = "signals_vscode"\nversion = "0.1.0"\ntargets = ["kqx"]\n');

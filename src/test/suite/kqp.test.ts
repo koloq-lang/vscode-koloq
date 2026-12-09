@@ -123,7 +123,7 @@ suite('Built packages (.kqp)', () => {
       + '[dependencies]\nboxed = { kqp = "../target/pack/boxed-0.3.0.kqp" }\n');
     fs.writeFileSync(path.join(app, 'src', 'main.kq'), 'program main\n\nimport boxed\n\nfn main() -> int32 {\n    return boxed.one()\n}\n');
     assert.strictEqual((await runKoloq(['lock'], app)).code, 0);
-    const provider = (await vscode.extensions.getExtension<KoloqApi>('koloq.vscode-koloq')!.activate()).packages;
+    const provider = (await vscode.extensions.getExtension<KoloqApi>('koloq.koloq-vscode')!.activate()).packages;
     await provider.refresh(app);
     const [pkg] = provider.getChildren();
     const [dep] = provider.getChildren(pkg);

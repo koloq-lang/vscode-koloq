@@ -153,7 +153,7 @@ suite('Dependencies from the index and git', () => {
     for (const dir of ['store', 'git']) {
       fs.rmSync(path.join(root, 'home', dir), { recursive: true, force: true });
     }
-    const provider = (await vscode.extensions.getExtension<KoloqApi>('koloq.vscode-koloq')!.activate()).packages;
+    const provider = (await vscode.extensions.getExtension<KoloqApi>('koloq.koloq-vscode')!.activate()).packages;
     await provider.refresh(app);
     const label = (n: any) => provider.getTreeItem(n).label as string;
     await waitFor(async () => { await provider.checked; return provider.getChildren().map(label); },

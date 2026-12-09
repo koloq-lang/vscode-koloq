@@ -146,7 +146,7 @@ export async function checkToolchain(context: vscode.ExtensionContext, channel: 
   // The runtime alone has kqapp and no koloq (spec kqapp 1.2): its version is the same.
   const koloq = runtimeOnly(toolchain.binDir) ? toolPath(toolchain, 'kqapp') : toolPath(toolchain, 'koloq');
   const status = await inspectToolchain(koloq, toolchain.env, range);
-  const extension = `vscode-koloq ${context.extension.packageJSON.version}`;
+  const extension = `koloq-vscode ${context.extension.packageJSON.version}`;
   switch (status.kind) {
     case 'ok':
       channel.appendLine(`[toolchain] ${status.version} (${koloq}), ${extension} needs ${range}: ok`);

@@ -410,7 +410,7 @@ In a `.kq` file of a package:
 ## 11. The names (version 0.19.1)
 
 - [ ] **Palette**: `>Koloq: ` lists the commands; *Koloq: Check Toolchain* answers
-      *Koloq toolchain …: what vscode-koloq … needs*.
+      *Koloq toolchain …: what koloq-vscode … needs*.
 - [ ] **Views**: *Koloq Project* and *Koloq Applications* in the explorer;
       *Koloq Build*, *Koloq Debug*, *Koloq Profile* and
       *Koloq Language Server* in the list of the *Output* panel.
@@ -450,6 +450,10 @@ fn main() {
 In a library package (`targets = ["kqs"]`) whose `src/` exports an `actor interface` with a
 documented method:
 
+- [ ] With `nx-vscode` 0.19.1 installed, `code --install-extension koloq-vscode-0.20.0.vsix`
+      → the *Extensions* view lists *Koloq* (`koloq.koloq-vscode`) beside the old one;
+      `code --uninstall-extension nxlang.nx-vscode`, reload → a `.kq` file is coloured once,
+      *Koloq: Check Toolchain* answers *… what koloq-vscode 0.20.0 needs …*.
 - [ ] *Koloq: Write OpenRPC Document* without `schemas` in `[package]` → an error with
       *Add schemas = true*; the button writes the key and `target/debug/openrpc.json` opens, a
       method `<module>.<Interface>#<method>`.

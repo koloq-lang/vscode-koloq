@@ -25,7 +25,7 @@ suite('Koloq Project view', () => {
   const description = (n: PackagesNode) => provider.getTreeItem(n).description as string;
 
   suiteSetup(async () => {
-    const api = await vscode.extensions.getExtension<KoloqApi>('koloq.vscode-koloq')!.activate();
+    const api = await vscode.extensions.getExtension<KoloqApi>('koloq.koloq-vscode')!.activate();
     provider = api.packages;
     root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kq-packages-')));
     write('util/koloq.toml', '[package]\nname = "util"\nversion = "0.3.0"\ntargets = ["kqs"]\n');
@@ -54,7 +54,7 @@ suite('Koloq Project view', () => {
     this.timeout(60000);
     const [pkgNode] = provider.getChildren().filter(n => n.kind === 'package');
     assert.strictEqual(provider.getTreeItem(pkgNode).contextValue, 'koloqPackageProgram', 'app builds a program');
-    const menus = (vscode.extensions.getExtension('koloq.vscode-koloq')!.packageJSON.contributes.menus['view/item/context'] as { command: string; when: string }[]);
+    const menus = (vscode.extensions.getExtension('koloq.koloq-vscode')!.packageJSON.contributes.menus['view/item/context'] as { command: string; when: string }[]);
     const on = (value: string) => menus.filter(m => m.when.startsWith('view == koloqPackages') && new RegExp(m.when.match(/viewItem (?:==|=~) \/?([^/ &]+)/)![1]).test(value)).map(m => m.command);
     assert.deepStrictEqual(on('koloqPackageProgram').filter(c => /packages\.(build|run|debug|clean)|profile\.run/.test(c)),
       ['koloq.packages.build', 'koloq.packages.run', 'koloq.packages.debug', 'koloq.profile.run', 'koloq.packages.clean']);

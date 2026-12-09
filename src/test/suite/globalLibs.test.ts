@@ -30,7 +30,7 @@ suite('Global libraries', () => {
   const program = (name: string) => `program ${name}\n\nimport io\nimport geometry\n\nfn main() {\n    io.println("{geometry.area(3, 4)}")\n}\n`;
 
   suiteSetup(async () => {
-    const api = await vscode.extensions.getExtension<KoloqApi>('koloq.vscode-koloq')!.activate();
+    const api = await vscode.extensions.getExtension<KoloqApi>('koloq.koloq-vscode')!.activate();
     provider = api.packages;
     root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kq-globals-')));
     write('geometry/koloq.toml', '[package]\nname = "geometry"\nversion = "0.1.0"\ntargets = ["kqs"]\n');

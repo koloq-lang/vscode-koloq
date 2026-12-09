@@ -41,7 +41,7 @@ export interface KoloqApi {
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<KoloqApi> {
-  console.log(`Activating Koloq Support extension v${context.extension.packageJSON.version} (vscode-koloq)...`);
+  console.log(`Activating Koloq Support extension v${context.extension.packageJSON.version} (koloq-vscode)...`);
 
   // The package a command acts on, when the focus is not on a text editor.
   trackLastEditor(context);

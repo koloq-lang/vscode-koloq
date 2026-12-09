@@ -32,7 +32,7 @@ suite('Tools', () => {
   const HEAD = '[package]\nname = "app"\nversion = "0.1.0"\n\n[tool-dependencies]\ngen = { path = "../gen" }\n';
 
   suiteSetup(async () => {
-    const api = await vscode.extensions.getExtension<KoloqApi>('koloq.vscode-koloq')!.activate();
+    const api = await vscode.extensions.getExtension<KoloqApi>('koloq.koloq-vscode')!.activate();
     provider = api.packages;
     root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kq-tools-')));
     write('json/koloq.toml', '[package]\nname = "json"\nversion = "1.1.0"\ntargets = ["kqs"]\n');

@@ -1,5 +1,5 @@
 {
-  "name": "vscode-koloq",
+  "name": "koloq-vscode",
   "displayName": "Koloq",
   "description": "Visual Studio Code support for Koloq: syntax highlighting, LSP language server, build integration, and debugging.",
   "version": "0.20.0",

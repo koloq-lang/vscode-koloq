@@ -191,7 +191,7 @@ suite('Profiling', () => {
   });
 
   test('the costs in the margin: a profile opened decorates its lines, Hide Profile Costs clears them', async () => {
-    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nxmargin-')));
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kqmargin-')));
     fs.mkdirSync(path.join(dir, 'src'));
     const src = path.join(dir, 'src', 'app.kq');
     fs.writeFileSync(src, 'program app\n\nfn main() {\n    var x : int32 = 1\n    x = x + 1\n}\n');
@@ -209,6 +209,7 @@ suite('Profiling', () => {
     await vscode.commands.executeCommand('koloq.profile.hideCosts');
     assert.deepStrictEqual(await vscode.commands.executeCommand('koloq.profile.marginLines'), {});
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    fs.rmSync(dir, { recursive: true, force: true });
   });
 
   test('two profiles compared: by function, the largest change first; Compare Profiles puts each line\'s change in the margin', async () => {
@@ -220,7 +221,7 @@ suite('Profiling', () => {
     assert.deepStrictEqual([b.selfA, b.selfB, b.inclB - b.inclA], [15, 45, 30]);
     assert.ok(!c.rows.some(r => displayName(r.name) === 'a'), 'an unchanged function is left out');
     assert.strictEqual(c.totalB - c.totalA, 30);
-    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nxcompare-')));
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kqcompare-')));
     fs.mkdirSync(path.join(dir, 'src'));
     const src = path.join(dir, 'src', 'app.kq');
     fs.writeFileSync(src, 'program app\n\nfn main() {\n    var x : int32 = 1\n    x = x + 1\n}\n');
@@ -241,6 +242,7 @@ suite('Profiling', () => {
     assert.ok(shown.includes('Δ +0.5 ms'), 'line 4 is new: ' + shown);
     await vscode.commands.executeCommand('koloq.profile.hideCosts');
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    fs.rmSync(dir, { recursive: true, force: true });
   });
 
   test('koloq profile: release by default, the settings passed on, the program\'s arguments after --', async () => {
@@ -324,7 +326,7 @@ suite('Profiling', () => {
     assert.ok(instrumented.filter(f => !f.refusal).length === 3);
     const pprof = instrumented.find(f => f.format === 'pprof' && !f.lines)!;
     assert.deepStrictEqual(profExportArgs(pprof, 'a.kqprof', 'a.pb.gz'), ['export', '--format', 'pprof', '-o', 'a.pb.gz', 'a.kqprof']);
-    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nxexport-')));
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kqexport-')));
     const file = path.join(dir, 'p.kqprof');
     fs.writeFileSync(file, JSON.stringify(sample()));
     const out = path.join(dir, 'p.folded');
@@ -335,7 +337,7 @@ suite('Profiling', () => {
   });
 
   test('the project\'s profiles: the programs\' and the tests\', the last written first', () => {
-    const target = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nxtarget-')));
+    const target = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kqtarget-')));
     const write = (rel: string, when: number) => {
       const file = path.join(target, rel);
       fs.mkdirSync(path.dirname(file), { recursive: true });

@@ -13,3 +13,5 @@ test-fixtures/**
 scripts/**
 MANUAL_CHECKS.md
 .github/**
+LICENSE-MIT
+LICENSE-APACHE

@@ -4,8 +4,8 @@ Visual Studio Code support for **Koloq**: the language, its package manager
 `koloq`, its tests, its debugger, its assembly and its compiled files — all driven by
 the native Koloq toolchain.
 
-> **Alpha.** This extension follows the toolchain `1.0.0-beta`. It needs a Koloq
-> toolchain `>=1.0.0-beta.6` (*Koloq: Check Toolchain* says which one it found).
+> **Alpha.** This extension follows the toolchain `1.0.0-rc`. It needs a Koloq
+> toolchain `>=1.0.0-rc.1` (*Koloq: Check Toolchain* says which one it found).
 
 ## Getting started
 

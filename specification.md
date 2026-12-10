@@ -979,7 +979,7 @@ warning that opens it and in the output of the server:
 A setting left empty is not a problem.
 
 **The toolchain the extension needs.**
-`package.json` declares it, `"koloq": { "toolchain": ">=1.0.0-beta.6" }`. At activation,
+`package.json` declares it, `"koloq": { "toolchain": ">=1.0.0-rc.1" }`. At activation,
 and when `koloq.cliPath` changes, the extension runs `koloq --version` (its second word, the
 full SemVer) and compares as koloq does: pre-releases by SemVer precedence, build metadata
 (`+b2.dev`) ignored (`src/build/toolchainCheck.ts`). A toolchain too old gets an error that
@@ -1785,6 +1785,8 @@ Before the 1.0: what `koloq` gained for the actor interfaces and the built packa
 - The extension's own repository, `vscode-koloq`, with its history: its version in
   `package.json` alone, its tests reading the toolchain's test data through
   `KOLOQ_TREE` (§20), its publication by the workflow `vscode-publish`.
+- The toolchain it needs: `>=1.0.0-rc.1`, the first one whose tools bear the names of Koloq;
+  an older one has the former names, which the extension no longer calls.
 - Debugging a `.kqx` built from files of no package opens their sources: the launch
   passes the root `""` of `sourceRoots` (§15.4).
 - Completion after a dot (`x.`, `io.`) lists the members again: a dot ends a word (§5.6).

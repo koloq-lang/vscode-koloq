@@ -62,7 +62,7 @@ suite('Build output as diagnostics', () => {
     assert.deepStrictEqual(found.map(d => [d.file, d.line, d.column]), [['/w/app/src/main.kq', 5, 8]]);
   });
 
-  test('the events of koloq --message-format json', () => {
+  test('the events of koloq --json', () => {
     const events = [
       '{"reason":"compiling","package":"app","version":"0.1.0"}',
       '{"reason":"diagnostic","file":"/w/app/src/main.kq","line":8,"column":5,"severity":"error","code":"KQC-E240","message":"Invalid assignment"}',

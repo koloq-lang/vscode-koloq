@@ -13,6 +13,7 @@ import {
   sshDesignationProblem,
 } from '../../packages/installed';
 import { describeKqp, packedArchive } from '../../packages/kqp';
+import { toolchainNames } from '../../build/cliNames';
 
 /** Running and installing built packages (spec koloq 2.15, 2.16, 6.12.2, 6.28 to 6.30, 9.12). */
 suite('Running and installing built packages', () => {
@@ -110,7 +111,7 @@ suite('Running and installing built packages', () => {
     fs.writeFileSync(path.join(dir, 'koloq.toml'), '[package]\nname = "app"\nversion = "0.2.0"\ntargets = ["kqx"]\n\n[native]\nm = {}\n\n'
       + '[env.TOKEN]\ndescription = "The token"\nrequired = true\nsecret = true\n\n[env.LEVEL]\ndescription = "How much"\ndefault = "info"\n');
     fs.writeFileSync(path.join(dir, 'src', 'main.kq'), 'program main\n\nimport io\n\nfn main() {\n    io.println("app ran")\n}\n');
-    const packed = await runKoloq(['pack', '--message-format', 'json'], dir);
+    const packed = await runKoloq(['pack', ...(await toolchainNames()).jsonEvents], dir);
     const archive = packedArchive(packed.stderr);
     assert.ok(archive, packed.stderr);
     const text = describeKqp(archive!.path);

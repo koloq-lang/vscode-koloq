@@ -5,6 +5,7 @@ import * as path from 'path';
 import * as cp from 'child_process';
 import * as vscode from 'vscode';
 import { resolveToolchain, settingProblems, settled, toolPath } from './resolver';
+import { forgetToolchainNames } from './cliNames';
 
 /**
  * The toolchain the extension needs: the range
@@ -131,6 +132,8 @@ export function requiredToolchain(context: vscode.ExtensionContext): string {
 /** Check the toolchain, and say what is wrong; the status for the callers and the tests. */
 export async function checkToolchain(context: vscode.ExtensionContext, channel: vscode.OutputChannel, quietWhenOk = true): Promise<ToolchainStatus> {
   const range = requiredToolchain(context);
+  // A toolchain installed again in place: the names it knows are asked again.
+  forgetToolchainNames();
   const problems = settingProblems();
   if (problems.length > 0) {
     for (const problem of problems) {

@@ -4,6 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { definedEnv, resolveToolchain, runKqapp, toolPath } from '../build/resolver';
+import { toolchainNames } from '../build/cliNames';
 import { splitArgs } from '../build/runArgs';
 import { readKqp } from './kqp';
 
@@ -276,7 +277,7 @@ export interface Installed {
   abi_ok: boolean;
 }
 
-/** Whether `upgrade` may take a higher version: from an index, a GitHub release or a delivery folder. */
+/** Whether `update` may take a higher version: from an index, a GitHub release or a delivery folder. */
 export function floats(e: Installed): boolean {
   return !!e.index || e.origin.startsWith('github:') || (e.origin.startsWith('ssh://') && e.origin.endsWith('/'));
 }
@@ -444,12 +445,12 @@ export function registerInstalled(context: vscode.ExtensionContext, channel: vsc
       }
     }),
     vscode.commands.registerCommand('koloq.installed.upgrade', async (node?: Node) => {
-      const e = await pickInstalled(node, 'Upgrade');
+      const e = await pickInstalled(node, 'Update');
       if (e) {
-        await run(['upgrade', e.name], `Upgrading ${e.name}...`);
+        await run([(await toolchainNames()).kqappUpdate, e.name], `Updating ${e.name}...`);
       }
     }),
-    vscode.commands.registerCommand('koloq.installed.upgradeAll', () => run(['upgrade'], 'Upgrading the installed packages...')),
+    vscode.commands.registerCommand('koloq.installed.upgradeAll', async () => run([(await toolchainNames()).kqappUpdate], 'Updating the installed packages...')),
     vscode.commands.registerCommand('koloq.installed.reconfigure', async (node?: Node) => {
       const e = await pickInstalled(node, 'Reconfigure');
       if (!e) {

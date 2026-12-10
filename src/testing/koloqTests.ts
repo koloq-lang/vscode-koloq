@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 import * as cp from 'child_process';
 import { resolveToolchain, toolPath } from '../build/resolver';
+import { CURRENT_NAMES, toolchainNames } from '../build/cliNames';
 
 /**
  * `koloq test --message-format json` (spec koloq 6.10, *Test events*), its events read as
@@ -38,9 +39,9 @@ export interface TestRunRequest {
   profiler?: string[];
 }
 
-/** The arguments of `koloq test` for `request`. */
-export function testArgs(request: TestRunRequest): string[] {
-  const args = ['test', '--message-format', 'json'];
+/** The arguments of `koloq test` for `request`; `json`: the option of the events, as the toolchain knows it. */
+export function testArgs(request: TestRunRequest, json = CURRENT_NAMES.jsonEvents): string[] {
+  const args = ['test', ...json];
   if (request.member) {
     args.push('-p', request.member);
   }
@@ -65,11 +66,12 @@ export function testArgs(request: TestRunRequest): string[] {
  * Runs the tests of `request`, `onEvent` called with each event as koloq writes it;
  * resolves with koloq's status. `cancel` kills the run.
  */
-export function runKoloqTests(request: TestRunRequest, onEvent: (e: TestEvent) => void,
+export async function runKoloqTests(request: TestRunRequest, onEvent: (e: TestEvent) => void,
   cancel?: { onCancellationRequested(listener: () => void): unknown }): Promise<number> {
   const toolchain = resolveToolchain();
+  const json = (await toolchainNames()).jsonEvents;
   return new Promise(resolve => {
-    const proc = cp.spawn(toolPath(toolchain, 'koloq'), testArgs(request), { cwd: request.cwd, env: toolchain.env });
+    const proc = cp.spawn(toolPath(toolchain, 'koloq'), testArgs(request, json), { cwd: request.cwd, env: toolchain.env });
     let pending = '';
     const lines = (chunk: string, last: boolean) => {
       pending += chunk;

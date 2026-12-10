@@ -9,6 +9,7 @@ import { runKoloq } from '../../build/resolver';
 import type { KoloqApi } from '../../extension';
 import { allowGlobalLibsEdit, ImportFixProvider } from '../../packages/importFix';
 import type { PackagesNode, PackagesProvider } from '../../packages/packagesView';
+import { toolchainNames } from '../../build/cliNames';
 
 /**
  * Global libraries (spec koloq 2.8): a library `geometry.kqs` in a temporary
@@ -86,7 +87,7 @@ suite('Global libraries', () => {
   });
 
   test('an import refused gets "Allow global libraries", after which it builds', async () => {
-    const result = await runKoloq(['build', '--message-format', 'json'], path.join(root, 'strict'));
+    const result = await runKoloq(['build', ...(await toolchainNames()).jsonEvents], path.join(root, 'strict'));
     assert.notStrictEqual(result.code, 0);
     // The events are on stderr (spec koloq 6.10).
     const event = result.stderr.split('\n').filter(l => l.startsWith('{')).map(l => JSON.parse(l))

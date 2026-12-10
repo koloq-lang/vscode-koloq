@@ -28,12 +28,13 @@ export interface OutputDiagnostic {
 // kqc: `/path/src/main.kq:6:9: error[KQC-E240]: Invalid assignment` (its own lines, or
 // inside koloq's `kqc failed` report); the source line and the caret that follow are skipped.
 const KQC_LINE = /^\s*(.*?):(\d+):(\d+):\s+(error|warning|info|note)(?:\[([A-Za-z0-9-]+)\])?:\s+(.*)$/;
-// koloq: `error: /path/koloq.toml:6:24: dependency 'log': ...` (spec koloq 1.5).
-const KOLOQ_LINE = /^error:\s+(.*?):(\d+):(\d+):\s+(.*)$/;
+// koloq: `koloq: error: /path/koloq.toml:6:24: dependency 'log': ...` (spec koloq 1.5); a
+// toolchain of the earlier form writes `error: …` alone.
+const KOLOQ_LINE = /^(?:koloq: )?error:\s+(.*?):(\d+):(\d+):\s+(.*)$/;
 // koloq on a built package (spec koloq 9.4, 9.5, 9.7): `error: zlog 1.4.0: <why>` or
 // `error: zlog: checksum mismatch …`, `dependency declared as 'zlog' but its .kqp is …`,
 // `tool 'gen': its .kqp holds no program …` -- placed at the dependency's entry (B13).
-const KQP_ERROR = /^error:\s+(?:dependency declared as '([^']+)'|tool '([^']+)'|([A-Za-z_][A-Za-z0-9_-]*)(?: [0-9][^:\s]*)?):?\s+(.*(?:checksum mismatch|built for (?:koloq|koloq)-|signed by|not signed|koloq\.lock trusts|not a valid \.kqp|its \.kqp|\.kqp is the package|\.kqp not found).*)$/;
+const KQP_ERROR = /^(?:koloq: )?error:\s+(?:dependency declared as '([^']+)'|tool '([^']+)'|([A-Za-z_][A-Za-z0-9_-]*)(?: [0-9][^:\s]*)?):?\s+(.*(?:checksum mismatch|built for (?:koloq|koloq)-|signed by|not signed|koloq\.lock trusts|not a valid \.kqp|its \.kqp|\.kqp is the package|\.kqp not found).*)$/;
 
 /** The entry of `name` in the manifest of `dir` (a dependency, a tool): its line and column, 0-based. */
 export function dependencyEntry(dir: string, name: string): { file: string; line: number; column: number } | undefined {
@@ -80,7 +81,7 @@ export function parseCompilerOutput(rawOutput: string, baseDir: string, primaryF
     return path.resolve(baseDir, f);
   };
   for (const line of rawOutput.split(/\r?\n/)) {
-    // An event of `koloq --message-format json` (spec koloq 6.10): only diagnostics
+    // An event of `koloq --json` (spec koloq 6.10): only diagnostics
     // that name a file go to the Problems panel.
     if (line.startsWith('{')) {
       try {
@@ -100,7 +101,7 @@ export function parseCompilerOutput(rawOutput: string, baseDir: string, primaryF
       const name = kqp[1] ?? kqp[2] ?? kqp[3];
       const entry = dependencyEntry(baseDir, name);
       if (entry) {
-        out.push({ ...entry, severity: 'error', message: line.replace(/^error:\s+/, '') });
+        out.push({ ...entry, severity: 'error', message: line.replace(/^(?:koloq: )?error:\s+/, '') });
         continue;
       }
     }

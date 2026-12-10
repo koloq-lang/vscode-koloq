@@ -87,7 +87,7 @@ export async function disassemble(storage: vscode.Uri, binary: string): Promise<
   return vscode.window.withProgress(
     { location: vscode.ProgressLocation.Notification, title: `Disassembling ${path.basename(binary)}...`, cancellable: true },
     (_progress, token) => new Promise<string | undefined>(resolve => {
-      const proc = cp.spawn(toolPath(toolchain, 'kqdis'), ['-s', binary, '-o', out], { env: toolchain.env });
+      const proc = cp.spawn(toolPath(toolchain, 'kqdis'), ['--source', binary, '-o', out], { env: toolchain.env });
       let stderr = '';
       proc.stderr?.on('data', d => { stderr += d.toString(); });
       token.onCancellationRequested(() => proc.kill());

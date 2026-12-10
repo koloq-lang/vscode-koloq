@@ -33,7 +33,7 @@ suite('Built packages (.kqp)', () => {
 
   suiteTeardown(() => fs.rmSync(root, { recursive: true, force: true }));
 
-  test('the archive event of pack --message-format json', () => {
+  test('the archive event of pack --json', () => {
     const stderr = '{"reason":"compiling","package":"boxed","version":"0.3.0"}\n'
       + '{"reason":"artifact","package":"boxed","version":"0.3.0","kind":"kqp","path":"/t/boxed-0.3.0.kqp","member":false,"sha256":"ab"}\n';
     assert.deepStrictEqual(packedArchive(stderr), { path: '/t/boxed-0.3.0.kqp', sha256: 'ab' });

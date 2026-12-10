@@ -16,6 +16,7 @@ import { getRunArgsText, getSelectedMember, setRunArgsText, setSelectedMember, s
 import { loadMetadata } from '../packages/metadata';
 import { addDependency } from '../packages/addWizard';
 import { StatusBarController } from '../ui/statusBar';
+import { toolchainNames } from './cliNames';
 
 let buildOutputChannel: vscode.OutputChannel | undefined;
 let docOutputChannel: vscode.OutputChannel | undefined;
@@ -98,8 +99,9 @@ export function registerBuildCommands(
     if (answer !== 'Remove') {
       return;
     }
-    const result = await runKoloq(['clean', ...picked.args, '--yes'], cwd);
-    channel.appendLine(`> koloq clean ${picked.args.join(' ')} --yes`);
+    const dataOption = (await toolchainNames()).cleanData;
+    const result = await runKoloq(['clean', ...picked.args, dataOption], cwd);
+    channel.appendLine(`> koloq clean ${picked.args.join(' ')} ${dataOption}`);
     channel.append(result.stdout + result.stderr);
     if (result.code !== 0) {
       vscode.window.showErrorMessage(`koloq clean failed: ${result.stderr.trim()}`);

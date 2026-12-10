@@ -371,7 +371,7 @@ code (`KQC-E240`), message — with `parseCompilerOutput` (`src/build/diagnostic
 the build before a debug session, and with the problem matchers of 10.4 for the tasks. The
 former `file.kq(line:column): message` is still read.
 
-The build before a debug session asks koloq for events (`--message-format json`, spec
+The build before a debug session asks koloq for events (`--json`, spec
 koloq 6.10) and puts its `diagnostic` events that name a file in the Problems panel —
 warnings included, which the text only shows with `-v`; with a koloq older than the
 option it runs again without it and reads the text. The tasks keep the human format in
@@ -457,7 +457,7 @@ The extension contributes the following commands for package development:
   profile, the documentation, `.koloq/`, or in a workspace one member (`-p`, the members
   from `koloq metadata`) — shows what would go with its sizes (`koloq clean --dry-run`)
   in a modal confirmation, which says so when it includes run-time data (`data/`), then
-  runs `koloq clean … --yes`. Nothing is removed unless confirmed (spec koloq 6.20).
+  runs `koloq clean … --data`. Nothing is removed unless confirmed (spec koloq 6.20).
 - `Koloq: Update Lockfile` (`koloq.package.lock`):
   Resolves dependencies and writes/updates `koloq.lock`.
 - `Koloq: Environment Doctor` (`koloq.package.envDoctor`):
@@ -574,7 +574,7 @@ lens over the first dependency table says so — `koloq.lock is out of date (+ex
 
 ### 9.2 ter The Test Explorer (0.8.0)
 
-VS Code's *Testing* view, fed by `koloq test --message-format json` (spec koloq 6.10,
+VS Code's *Testing* view, fed by `koloq test --json` (spec koloq 6.10,
 *Test events*; `src/testing/`). Per package (each member of a workspace), its **test
 programs** — the `.kq` files of its tests directory (`tests_dir` of `koloq metadata`),
 found without building, each opening its file — and, under *Doc tests*, its **doc tests**:
@@ -723,12 +723,12 @@ A compiled file (`.kqo`, `.kqx`, `.kqs`, `.kqd`) opens on a light page (custom e
 `koloq.binaryViewer`): its name, kind, size and path, and a **Disassemble** button —
 disassembling can be heavy and opening such a file is often a misclick. *Disassemble*
 (the button, the explorer context menu, the palette: `koloq.kqa.disassemble`) runs
-`kqdis -s <file>` in a cancellable notification and writes the result to the extension's
+`kqdis --source <file>` in a cancellable notification and writes the result to the extension's
 storage (never beside the binary; the binary's path beside it, `<.kqa>.from`), then opens it.
 
 What `kqdis` writes is a KQA source that assembles to the same bytes, each instruction
 followed by `; <word>: <OPCODE>` (its index in the TEXT section and its typed operation);
-`kqdis -s` puts `; <file>:<line>` and the source line, commented, before the instructions of
+`kqdis --source` puts `; <file>:<line>` and the source line, commented, before the instructions of
 each source line; a `.kqd` starts with its header and its flags. `.kqa` is a language of
 this extension (`src/kqdis/`): its grammar is KQA's after the `.kqd` header, and KQA's hover,
 outline, folding, go to and references are its own. Besides:
@@ -753,7 +753,7 @@ The `.kqp` of `koloq` (its specification, chapter 9): a package as it was built,
 hand to others. The extension drives `koloq` and never reads a token or a private key
 itself.
 
-- **`Koloq: Pack Package…`**: `koloq pack --message-format json`, the member picked, the
+- **`Koloq: Pack Package…`**: `koloq pack --json`, the member picked, the
   profile asked (`release` first), and as options `--with-sources` and `--sign <key>` (a
   key picked). The archive is announced with its SHA-256: *Show* opens it, *Copy SHA-256*
   copies `sha256:<hex>`, what a manifest's `checksum` or a publisher's page gives.
@@ -800,7 +800,7 @@ workspace a command works on, whose packages are its **members**; a **built pack
 `.kqp` archive (koloq chapter 9), whatever it holds; an **application** is a built package
 that has a program, what `kqapp` runs and installs (kqapp 1.1). The extension's names
 follow: the *Koloq Project* view (9.2 bis), *Pack Package (.kqp)…*, *Show / Verify /
-Publish Built Package…* (any `.kqp`), *Run / Install / Upgrade / Reconfigure / Uninstall
+Publish Built Package…* (any `.kqp`), *Run / Install / Update / Reconfigure / Uninstall
 Application…* and the *Koloq Applications* view. Their identifiers (`koloqPackages`,
 `koloqInstalled`, `koloq.kqp.*`, `koloq.installed.*`) are unchanged, so that a layout or a
 key binding stays.
@@ -830,8 +830,8 @@ an installation.
   --json`, shown with or without a project: each installed package with its programs, `→
   <version> available` when its origin has a newer one, `toolchain changed` when the
   runtime's ABI identity is another, `pinned` for a URL or a file. *Run* (an inline button:
-  the launcher in a terminal, its arguments asked), *Upgrade* (inline when there is
-  something to take; *Upgrade All* in the title), *Reconfigure…* (`install --force` with
+  the launcher in a terminal, its arguments asked), *Update* (inline when there is
+  something to take; *Update All* in the title), *Reconfigure…* (`install --force` with
   other variables), *Uninstall…* (its data stay), *Reveal Installation*. Where it installs is
   `KOLOQ_INSTALL_ROOT`, as `kqapp` reads it; the extension has no setting of its own.
 - **The view of a `.kqp`** (9.2 sexies) begins with what running it needs: its programs, the
@@ -988,6 +988,16 @@ names the version found and the range needed; none found, a warning that points 
 channel (`[toolchain] …`), and *Koloq: Check Toolchain* (`koloq.toolchain.check`) checks
 again and says the result even when it is good.
 
+**The names it passes.** Some commands and options of the toolchain were renamed:
+`kqapp update`, `koloq clean --data`, `koloq-prof run -o <file>`, and `--json` for the
+events of `koloq build`, `run`, `test` and `pack` (with `run --print`, the plan as well).
+The extension reads, once per toolchain, the help of `kqapp`, `koloq clean`,
+`koloq-prof run` and `koloq build`, and chooses each name by itself
+(`src/build/cliNames.ts`): where the help shows only the earlier name, it passes
+`kqapp upgrade`, `clean --yes`, `--out` or `--message-format json`; otherwise the current
+one. A toolchain that knows some new names and not yet the others is spoken to as well.
+koloq's errors are read with or without the tool's name before them (`koloq: error: …`, `error: …`).
+
 ### 9.4 Task Providers
 
 #### 9.4.1 `koloq` Task Provider (`type: "koloq"`)
@@ -1079,7 +1089,7 @@ highlighted by a TOML grammar (`syntaxes/toml.tmLanguage.json`). For `koloq.toml
 - **`[resolution] allow_global_libs`** (0.11.0): no longer reserved; its hover says what a
   global library is, where koloq looks for one, and that only the root package and the
   members may use them. An import koloq refuses as a global library (`'geometry' is a
-  global library (…)`, at the `import`, through `--message-format json`) gets two quick
+  global library (…)`, at the `import`, through `--json`) gets two quick
   fixes in the source: *Allow global libraries in <package>* (sets the key to `true` in
   that package's `koloq.toml`, saved or not) and *Add a dependency for `geometry`…*.
   `koloq.lock`'s `[[global]]` tables are highlighted like its `[[package]]` ones.
@@ -1561,7 +1571,7 @@ vscode-koloq/
     packages/addWizard.ts              the Add Dependency wizard
     packages/importFix.ts              quick fix of an unresolved import
     packages/release.ts                Release Package
-    testing/koloqTests.ts              koloq test --message-format json, its events
+    testing/koloqTests.ts              koloq test --json, its events
     testing/testExplorer.ts            the Test Explorer (9.2 ter)
     manifest/remoteCompletion.ts       index and git answers for koloq.toml completion (9.8)
     packages/metadata.ts, packagesView.ts  the Koloq Project view (9.2 bis)
@@ -1907,8 +1917,8 @@ Classes in pieces, `partial class` (the language's spec 8.12).
 Running and installing built packages (§9.2 septies).
 - *Run Application…* (a file, the index, a URL, a GitHub release) in a terminal, the
   required variables asked, a secret masked and never written.
-- *Install Application…*, and the "Koloq Applications" view: *Run*, *Upgrade*,
-  *Upgrade All*, *Reconfigure…*, *Uninstall…*, *Reveal Installation*.
+- *Install Application…*, and the "Koloq Applications" view: *Run*, *Update*,
+  *Update All*, *Reconfigure…*, *Uninstall…*, *Reveal Installation*.
 - The view of a `.kqp` shows its programs, variables and C libraries.
 - `"kqp"` in a launch configuration debugs a built package.
 - `[env.<NAME>]`, `[indexes]` and a dependency's `index` in `koloq.toml`; a built
@@ -1916,7 +1926,7 @@ Running and installing built packages (§9.2 septies).
 - A machine with the Koloq runtime only (`kqvm`, `kqapp`) is recognised.
 - The names (§9.2 septies, *The words*): the *Koloq Project* view (was *Koloq Packages*),
   the *Koloq Applications* view (was *Koloq Installed Programs*), *Run / Install /
-  Upgrade / Reconfigure / Uninstall Application…*, *Pack Package (.kqp)…*.
+  Update / Reconfigure / Uninstall Application…*, *Pack Package (.kqp)…*.
 - Running, installing, listing, upgrading, uninstalling, debugging and verifying an
   application go through `kqapp` (the toolchain's new tool, 2026-11-05); *Rebuild it*
   through `koloq verify-build`.
@@ -1994,7 +2004,7 @@ mixed `nx` + `kqa` packages, the Koloq assembly and its disassembly in this exte
   table (9.2 quater); `vscode/kqa-vscode` is retired.
 - `.kqa` files: highlighting, outline and folding, go to a call target, a label, a data
   row or a source line, hover on an instruction (9.2 quinquies).
-- `.kqo` / `.kqx` / `.kqs` / `.kqd` open on a light page with *Disassemble* (`kqdis -s`,
+- `.kqo` / `.kqx` / `.kqs` / `.kqd` open on a light page with *Disassemble* (`kqdis --source`,
   cancellable); *Show Instructions for This Line* from a `.kq` file.
 - `koloq.toml`: `[compile]` (`warn-doc`), `[link]` (`entry`, `binding`, `init`, `fini`; a
   `language = "kqa"` package only), `[build] asm-dir`, a dependency's `link`, a profile's
@@ -2002,11 +2012,11 @@ mixed `nx` + `kqa` packages, the Koloq assembly and its disassembly in this exte
 
 ### v0.8.0
 Tests and docs. Checked on a copy of Koloq-Samples: vault's five
-test programs found, run and reported through `koloq test --message-format json`. With
+test programs found, run and reported through `koloq test --json`. With
 0.7.1 and 0.7.2 (the Add Dependency fixes), new in 0.8.0:
 - The Test Explorer: the test programs of each package, and the examples of its
   documentation comments as doc tests (`koloq test` runs them, koloq spec 6.13); results
-  from `koloq test --message-format json` as they come (9.2 ter).
+  from `koloq test --json` as they come (9.2 ter).
 - `[dev-dependencies]` is now `[test-dependencies]` (koloq, 2026-10-26: "dev" read as
   "available to `src/` while developing", which these never are): schema, completion,
   hover, the wizard's *Test dependency* (`koloq add --test`), `test` in the Packages view;
@@ -2058,7 +2068,7 @@ The machine interface of koloq and `koloq.toml` as a first-class
 file. With 0.5.3 and 0.5.4 (below): `koloq.toml` / `koloq.lock` languages, grammar, checks
 with positions, completion, hover and snippets; build errors in the Problems panel; the
 debugger opens a package's sources and runs to the first breakpoint. New in 0.6.0:
-- The build before a debug session reads koloq's `--message-format json` events: its
+- The build before a debug session reads koloq's `--json` events: its
   diagnostics, warnings included, reach the Problems panel (8.2).
 
 ### v0.5.4

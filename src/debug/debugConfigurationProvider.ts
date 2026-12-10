@@ -7,6 +7,7 @@ import { findManifest, findProjectRoot, runKqapp, runKoloq } from '../build/reso
 import { getRunArgsText, getSelectedMember, splitArgs } from '../build/runArgs';
 import { getDebugOutputChannel } from './debugAdapterFactory';
 import { updateDiagnosticsFromCompilerOutput } from '../build/diagnostics';
+import { toolchainNames } from '../build/cliNames';
 
 /** What `koloq run --print --json` writes (spec koloq 6.12, rule 5). */
 interface RunPrint {
@@ -148,8 +149,10 @@ export class KoloqDebugConfigurationProvider implements vscode.DebugConfiguratio
       return undefined;
     }
 
-    // Diagnostics as events (spec koloq 6.10) for the Problems panel.
-    const args = ['run', '-C', startDir, '--print', '--json', '--message-format', 'json'];
+    // Diagnostics as events (spec koloq 6.10) for the Problems panel: with `--print`, `--json`
+    // gives them as well as the plan; a toolchain of the earlier names asks them apart.
+    const events = (await toolchainNames()).jsonEvents;
+    const args = ['run', '-C', startDir, '--print', '--json', ...events.filter(a => a !== '--json')];
     const profile: string = config.profile || 'debug';
     if (profile === 'release') {
       args.push('--release');

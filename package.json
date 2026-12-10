@@ -608,13 +608,13 @@
       },
       {
         "command": "koloq.installed.upgrade",
-        "title": "Upgrade Application",
+        "title": "Update Application",
         "category": "Koloq",
         "icon": "$(arrow-circle-up)"
       },
       {
         "command": "koloq.installed.upgradeAll",
-        "title": "Upgrade All Applications",
+        "title": "Update All Applications",
         "category": "Koloq",
         "icon": "$(arrow-circle-up)"
       },
@@ -1200,7 +1200,7 @@
         ],
         "pattern": [
           {
-            "regexp": "^error:\\s+(.*?):(\\d+):(\\d+):\\s+(.*)$",
+            "regexp": "^(?:koloq: )?error:\\s+(.*?):(\\d+):(\\d+):\\s+(.*)$",
             "file": 1,
             "line": 2,
             "column": 3,

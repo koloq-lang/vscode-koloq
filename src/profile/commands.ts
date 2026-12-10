@@ -6,6 +6,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { findManifest, findProjectRoot, resolveToolchain, toolPath } from '../build/resolver';
 import { missingProfilerTools } from '../build/toolchainCheck';
+import { CURRENT_NAMES, toolchainNames } from '../build/cliNames';
 import { loadMetadata } from '../packages/metadata';
 import { getRunArgsText, getSelectedMember, splitArgs } from '../build/runArgs';
 import { StatusBarController } from '../ui/statusBar';
@@ -74,9 +75,12 @@ export function profilerOptions(): string[] {
   return args;
 }
 
-/** The arguments `koloq-prof run` takes for `plan`, its profile written to `out` (a `.kqx` profiled as it is). */
-export function profArgs(plan: RunPlan, out: string): string[] {
-  const args = ['run', '--quiet', '--out', out, ...profilerOptions()];
+/**
+ * The arguments `koloq-prof run` takes for `plan`, its profile written to `out` (a `.kqx`
+ * profiled as it is); `output`: the option that names it, as the toolchain knows it.
+ */
+export function profArgs(plan: RunPlan, out: string, output = CURRENT_NAMES.profOutput): string[] {
+  const args = ['run', '--quiet', output, out, ...profilerOptions()];
   for (const a of plan.vm_args) {
     args.push('--vm-arg', a);
   }
@@ -118,7 +122,7 @@ export function buildOptions(profile: string, member: string | undefined): strin
  * `<target>/<profile>/<package>.kqprof`).
  */
 export function koloqProfileArgs(profile: string, member: string | undefined, programArgs: string[], out?: string): string[] {
-  return ['profile', ...buildOptions(profile, member), '--quiet', ...(out ? ['--out', out] : []), ...profilerOptions(), '--', ...programArgs];
+  return ['profile', ...buildOptions(profile, member), '--quiet', ...(out ? ['-o', out] : []), ...profilerOptions(), '--', ...programArgs];
 }
 
 /** What `koloq profile` profiles: the package (a member, or the package of the root), its target directory. */
@@ -208,7 +212,7 @@ function profilerReady(): boolean {
 /** Profiles the `.kqx` of `plan` with `koloq-prof run`, then opens the profile; returns its path, or undefined when none was written. */
 export async function profilePlan(plan: RunPlan): Promise<string | undefined> {
   const out = plan.program.replace(/\.kqx$/i, '') + '.kqprof';
-  return profileWith('koloq-prof', profArgs(plan, out), plan.cwd, plan.env, out, `Profiling ${path.basename(plan.program)}`);
+  return profileWith('koloq-prof', profArgs(plan, out, (await toolchainNames()).profOutput), plan.cwd, plan.env, out, `Profiling ${path.basename(plan.program)}`);
 }
 
 /** Profiles the package's program with `koloq profile`, then opens the profile. */

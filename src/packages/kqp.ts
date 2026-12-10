@@ -6,6 +6,7 @@ import * as zlib from 'zlib';
 import * as vscode from 'vscode';
 import { runKqapp, runKoloq } from '../build/resolver';
 import { chooseMember } from './release';
+import { toolchainNames } from '../build/cliNames';
 
 /**
  * Built packages, `.kqp` (spec koloq chapter 9): pack one, publish
@@ -170,7 +171,7 @@ async function kqpFile(given: vscode.Uri | undefined, title: string): Promise<st
   return picked?.[0]?.fsPath;
 }
 
-/** The `artifact` event of kind `kqp` of `pack --message-format json` (spec 6.25). */
+/** The `artifact` event of kind `kqp` of `pack --json` (spec 6.25). */
 export function packedArchive(stderr: string): { path: string; sha256: string } | undefined {
   for (const line of stderr.split('\n')) {
     try {
@@ -206,7 +207,7 @@ export async function packPackage(channel: vscode.OutputChannel): Promise<void> 
   if (!options) {
     return;
   }
-  const args = ['pack', '--profile', profile.value, '--message-format', 'json', ...(chosen.several ? ['-p', target.name] : [])];
+  const args = ['pack', '--profile', profile.value, ...(await toolchainNames()).jsonEvents, ...(chosen.several ? ['-p', target.name] : [])];
   if (options.some(o => o.value === '--with-sources')) {
     args.push('--with-sources');
   }

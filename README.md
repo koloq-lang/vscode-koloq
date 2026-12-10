@@ -88,7 +88,7 @@ project.
   GitHub release): the variables it requires are asked — a secret in a masked input,
   never written anywhere — then it runs in a terminal.
 - **Koloq: Install Application…** makes its programs your commands; the **Koloq
-  Applications** view (in the Explorer) lists what is installed, with *Run*, *Upgrade*,
+  Applications** view (in the Explorer) lists what is installed, with *Run*, *Update*,
   *Reconfigure…*, *Uninstall…* and *Reveal Installation*.
 - `"kqp"` in a launch configuration debugs an application.
 

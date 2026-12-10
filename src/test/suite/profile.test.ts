@@ -118,7 +118,7 @@ suite('Profiling', () => {
     const config = vscode.workspace.getConfiguration('koloq.profile');
     const plan = { program: 'p.kqx', args: [], vm_args: [], cwd: '.', env: {} };
     try {
-      assert.deepStrictEqual(profArgs(plan, 'o.kqprof'), ['run', '--quiet', '--out', 'o.kqprof', 'p.kqx']);
+      assert.deepStrictEqual(profArgs(plan, 'o.kqprof'), ['run', '--quiet', '-o', 'o.kqprof', 'p.kqx']);
       await config.update('samplePeriodMicroseconds', 100, vscode.ConfigurationTarget.Global);
       assert.ok(profArgs(plan, 'o.kqprof').join(' ').includes('--period 100'));
       await config.update('timelineMicroseconds', 50, vscode.ConfigurationTarget.Global);

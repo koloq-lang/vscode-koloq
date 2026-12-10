@@ -11,6 +11,7 @@ import { packageRuntimeFiles } from '../../packages/packagesView';
 import { checkDescriptor, checkRuntimeToml, parseRuntimeFile, parseSize, parseSpanNs } from '../../runtime/format';
 import { actorClassesIn, descriptorText, distinctActorClasses } from '../../runtime/runtime';
 import { koloqTree, waitFor } from './fixture';
+import { toolchainNames } from '../../build/cliNames';
 
 const messages = (problems: { severity: string; message: string }[]) => problems.map(p => `${p.severity}: ${p.message}`);
 
@@ -233,7 +234,7 @@ suite('Runtime files', () => {
     const kept = fs.readFileSync(toml, 'utf8');
     fs.writeFileSync(toml, '[runtime]\n# the pools\ntimeout = 3\n');
     try {
-      const built = await runKoloq(['build', '--message-format', 'json'], root);
+      const built = await runKoloq(['build', ...(await toolchainNames()).jsonEvents], root);
       const placed = parseCompilerOutput(built.stdout + built.stderr, root).filter(d => d.file === toml);
       assert.deepStrictEqual(placed.map(d => [d.line, d.message]), [[2, "app: unknown key 'timeout' in [runtime]"]], built.stderr);
     } finally {

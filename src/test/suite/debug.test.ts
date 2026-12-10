@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { resolveToolchain, toolPath } from '../../build/resolver';
-import { fixtureRoot, mainUri, positionOf, waitFor } from './fixture';
+import { fixtureRoot, kqxOption, mainUri, positionOf, waitFor } from './fixture';
 
 /**
  * The debugger: F5 on a .kq file builds its package through `koloq run --print --json`
@@ -98,7 +98,7 @@ suite('Debugging with koloq-dap', () => {
     const source = path.join(root, 'hello.kq');
     fs.writeFileSync(source, 'program hello\n\nimport io\n\nfn main() {\n    var message : string = "lone"\n    io.println(message)\n}\n');
     const toolchain = resolveToolchain();
-    cp.execFileSync(toolPath(toolchain, 'kqc'), ['hello.kq', '-kqx', 'hello'],
+    cp.execFileSync(toolPath(toolchain, 'kqc'), ['hello.kq', kqxOption(toolPath(toolchain, 'kqc'), toolchain.env), 'hello'],
       { cwd: root, env: toolchain.env, stdio: 'pipe', timeout: 60000 });
     const program = path.join(root, 'output', 'hello.kqx');
     const breakpoint = new vscode.SourceBreakpoint(new vscode.Location(vscode.Uri.file(source), new vscode.Position(6, 0)));

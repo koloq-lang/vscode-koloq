@@ -8,6 +8,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { resolveToolchain, toolPath } from '../../build/resolver';
 import { parseKqa } from '../../kqa/utils/documentParser';
+import { kqxOption } from './fixture';
 import { scopeOfWord, tokenize } from './tokenize';
 
 /**
@@ -38,7 +39,7 @@ suite('The forms of the 1.0 language', () => {
     const run = (tool: string, args: string[]) =>
       cp.execFileSync(toolPath(toolchain, tool), args, { cwd: work, env: toolchain.env, stdio: 'pipe', timeout: 60000 }).toString();
     fs.copyFileSync(path.join(forms, 'forms.kq'), path.join(work, 'forms.kq'));
-    run('kqc', ['-kqx', 'forms', '-d', work, '-c', path.join(work, 'cache'), 'forms.kq']);
+    run('kqc', [kqxOption(toolPath(toolchain, 'kqc'), toolchain.env), 'forms', '-d', work, '-c', path.join(work, 'cache'), 'forms.kq']);
     assert.strictEqual(run('kqvm', [path.join(work, 'forms.kqx')]).trim(), '9 8.5 10 1 3 1 true');
     run('kqa', [path.join(forms, 'forms.kqa'), '-d', work]);
     assert.ok(fs.existsSync(path.join(work, 'forms.kqo')));

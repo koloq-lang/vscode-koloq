@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Koloq contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
+import * as cp from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
@@ -20,6 +21,15 @@ export function koloqTree(relative: string): string {
     throw new Error(`${file} does not exist: KOLOQ_TREE (${tree}) is not a Koloq checkout of this layout`);
   }
   return file;
+}
+
+/**
+ * kqc's option for an executable target, as the kqc given knows it: `--kqx`, or `-kqx` for a
+ * toolchain from before its long options took two dashes (1.0.0-rc.1).
+ */
+export function kqxOption(kqc: string, env: NodeJS.ProcessEnv): string {
+  const result = cp.spawnSync(kqc, ['--help'], { env, encoding: 'utf8', timeout: 20000 });
+  return /--kqx\b/.test(`${result.stdout ?? ''}${result.stderr ?? ''}`) ? '--kqx' : '-kqx';
 }
 
 /** The test package (test-fixtures/hello), opened as the workspace by runTest.ts. */

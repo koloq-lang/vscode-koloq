@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { resolveToolchain, toolPath } from '../../build/resolver';
-import { koloqTree } from './fixture';
+import { koloqTree, kqxOption } from './fixture';
 import { scopeOfWord } from './tokenize';
 
 /** The grammar and the snippets against the language: the specification, the compiler. */
@@ -316,7 +316,7 @@ suite('Koloq syntax', () => {
         // the reply is 2 and the area 0: the program exits with 0
         '    return result - 2 + shape.area()', '}', ''].join('\n');
       fs.writeFileSync(path.join(dir, 'snippets.kq'), source);
-      cp.execFileSync(toolPath(toolchain, 'kqc'), ['-kqx', 'snippets', '-d', dir, 'snippets.kq'], { cwd: dir, env: toolchain.env, stdio: 'pipe' });
+      cp.execFileSync(toolPath(toolchain, 'kqc'), [kqxOption(toolPath(toolchain, 'kqc'), toolchain.env), 'snippets', '-d', dir, 'snippets.kq'], { cwd: dir, env: toolchain.env, stdio: 'pipe' });
       cp.execFileSync(toolPath(toolchain, 'kqvm'), [path.join(dir, 'snippets.kqx')], { env: toolchain.env, stdio: 'pipe', timeout: 30000 });
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -336,7 +336,7 @@ suite('Koloq syntax', () => {
         // the circle's radius is 2: the program exits with 0
         '    return cast<int32>(area(Shape.Circle { r: 2.0 })) - 2', '}', ''].join('\n');
       fs.writeFileSync(path.join(dir, 'snippets.kq'), source);
-      cp.execFileSync(toolPath(toolchain, 'kqc'), ['-kqx', 'snippets', '-d', dir, 'snippets.kq'], { cwd: dir, env: toolchain.env, stdio: 'pipe' });
+      cp.execFileSync(toolPath(toolchain, 'kqc'), [kqxOption(toolPath(toolchain, 'kqc'), toolchain.env), 'snippets', '-d', dir, 'snippets.kq'], { cwd: dir, env: toolchain.env, stdio: 'pipe' });
       cp.execFileSync(toolPath(toolchain, 'kqvm'), [path.join(dir, 'snippets.kqx')], { env: toolchain.env, stdio: 'pipe', timeout: 30000 });
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -363,7 +363,7 @@ suite('Koloq syntax', () => {
         expanded('Await First Response'),
         'return result + value + results[1] + first - 8', '}', ''].join('\n');
       fs.writeFileSync(path.join(dir, 'snippets.kq'), source);
-      cp.execFileSync(toolPath(toolchain, 'kqc'), ['-kqx', 'snippets', '-d', dir, 'snippets.kq'], { cwd: dir, env: toolchain.env, stdio: 'pipe' });
+      cp.execFileSync(toolPath(toolchain, 'kqc'), [kqxOption(toolPath(toolchain, 'kqc'), toolchain.env), 'snippets', '-d', dir, 'snippets.kq'], { cwd: dir, env: toolchain.env, stdio: 'pipe' });
       // Each await gives the 2 of the counter: the program exits with 0.
       cp.execFileSync(toolPath(toolchain, 'kqvm'), [path.join(dir, 'snippets.kqx')], { env: toolchain.env, stdio: 'pipe' });
     } finally {

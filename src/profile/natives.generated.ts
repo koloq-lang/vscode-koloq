@@ -260,6 +260,8 @@ export const NATIVE_NAMES: ReadonlyMap<number, string> = new Map<number, string>
   [0x0E26, "net_socket_recv_socket"],
   [0x0E27, "net_socket_family"],
   [0x0E28, "net_socket_io_state"],
+  [0x0E29, "net_socket_peek"],
+  [0x0E2A, "net_socket_peer_addr"],
   [0x0F01, "crypto_sha256"],
   [0x0F02, "crypto_sha512"],
   [0x0F03, "crypto_hmac"],

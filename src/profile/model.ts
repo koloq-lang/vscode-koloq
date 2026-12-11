@@ -12,7 +12,10 @@ import { NATIVE_NAMES } from './natives.generated';
 export interface ProfileFunction {
   name: string;
   kind: 'koloq' | 'native' | 'wait' | 'gc';
-  /** a native's id, and a wait's (the native that waited) */
+  /**
+   * a native's id, and its wait's (the native that waited); none for the VM's wait for a reply
+   * outside a native, `[wait reply]`
+   */
   native_id?: number;
 }
 
@@ -158,6 +161,8 @@ export interface Views {
   children: number[][];
   rows: FunctionRow[];
   totalNs: number;
+  /** the time waited, in `totalNs`: the waits of the natives (sampled) and the VM's waits for a reply */
+  waitNs: number;
   totalInstructions: number;
   totalCalls: number;
 }
@@ -167,7 +172,8 @@ const F = 0, PARENT = 1, SELF = 2, INSTR = 3, CALLS = 4, ALLOCS = 5, BYTES = 6;
 /**
  * The views of `koloq-prof report`: a function's inclusive time counts only its outermost nodes on
  * a stack (a recursive function once), its self+nat adds the natives and collections below it
- * up to the next Koloq frame.
+ * up to the next Koloq frame. A wait -- a native's (`[wait sys_sleep]`) or the VM's for a reply
+ * (`[wait reply]`) -- is in its callers' inclusive time and in `waitNs`, in no self+nat.
  */
 export function computeViews(p: Profile): Views {
   const n = p.nodes.length;
@@ -188,7 +194,7 @@ export function computeViews(p: Profile): Views {
     owner[i] = p.functions[p.nodes[i][F]].kind === 'koloq' ? i : owner[p.nodes[i][PARENT]];
   }
   const active = new Array<number>(p.functions.length).fill(0);
-  let totalNs = 0, totalInstructions = 0, totalCalls = 0;
+  let totalNs = 0, waitNs = 0, totalInstructions = 0, totalCalls = 0;
   // depth first, without recursion: a stack of [node, entered]
   const stack: [number, boolean][] = children[0].map(c => [c, false] as [number, boolean]);
   while (stack.length > 0) {
@@ -212,8 +218,10 @@ export function computeViews(p: Profile): Views {
     row.calls += nd[CALLS];
     row.allocations += nd[ALLOCS];
     row.bytes += nd[BYTES];
-    if (owner[node] >= 0 && p.functions[p.nodes[node][F]].kind !== 'wait') {
-      // a native's wait (sampled) is not its caller's work: out of self+nat, as koloq-prof
+    if (p.functions[f].kind === 'wait') {
+      // a wait is not its caller's work: out of self+nat, as koloq-prof
+      waitNs += nd[SELF];
+    } else if (owner[node] >= 0) {
       rows[p.nodes[owner[node]][F]].selfPlusNs += nd[SELF];
     }
     totalNs += nd[SELF];
@@ -223,7 +231,7 @@ export function computeViews(p: Profile): Views {
       stack.push([c, false]);
     }
   }
-  return { incl, children, rows, totalNs, totalInstructions, totalCalls };
+  return { incl, children, rows, totalNs, waitNs, totalInstructions, totalCalls };
 }
 
 export interface Related {

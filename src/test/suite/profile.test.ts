@@ -101,6 +101,34 @@ suite('Profiling', () => {
       'src/profile/natives.generated.ts is not the catalog: run scripts/gen_natives.js');
   });
 
+  test('the VM\'s wait for a reply, [wait reply]: named, under its caller, out of self+nat, counted as waited', async () => {
+    // awaits.kq of the toolchain's koloq-prof checks, profiled: main awaits a worker's long work
+    const profiles = path.resolve(__dirname, '../../../test-fixtures/profile');
+    for (const file of ['awaits-sampled.kqprof', 'awaits-timeline.kqprof']) {
+      const p = parseProfile(fs.readFileSync(path.join(profiles, file), 'utf8'));
+      const wait = p.functions.findIndex(f => f.name === '[wait reply]');
+      assert.ok(wait >= 0, `${file}: [wait reply] kept under its name`);
+      assert.strictEqual(p.functions[wait].kind, 'wait');
+      assert.strictEqual(p.functions[wait].native_id, undefined, 'the VM\'s wait has no native');
+      const v = computeViews(p);
+      const row = (name: string) => v.rows.find(r => r.name === name)!;
+      const waited = row('[wait reply]').selfNs;
+      assert.ok(waited > 100_000_000, `${file}: the wait is the worker's work, ${waited} ns`);
+      assert.strictEqual(v.waitNs, waited, `${file}: the time waited is the wait's`);
+      assert.ok(row('main').inclNs >= waited, `${file}: in main's inclusive time`);
+      assert.ok(row('main').selfPlusNs < 50_000_000, `${file}: out of main's self+nat (${row('main').selfPlusNs} ns)`);
+      assert.ok(row('Worker@work').selfNs > 100_000_000, `${file}: the work is the worker's`);
+      const main = flameTree(p, v).children.find(c => c.name === 'main')!;
+      assert.deepStrictEqual(main.children.filter(c => c.kind === 'wait').map(c => c.name), ['[wait reply]'], `${file}: a frame above main`);
+      await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(path.join(profiles, file)), 'koloq.profileViewer');
+      const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input as { viewType?: string } | undefined;
+      assert.strictEqual(input?.viewType?.endsWith('koloq.profileViewer'), true, `${file}: opened in the viewer`);
+    }
+    const timeline = parseProfile(fs.readFileSync(path.join(profiles, 'awaits-timeline.kqprof'), 'utf8'));
+    assert.ok((timeline.timeline ?? []).some(s => timeline.functions[s[1]].name === '[wait reply]'), 'a span of the timeline');
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+  });
+
   test('a .kqprof opens in the profile viewer, a broken one too (its error shown)', async () => {
     const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kqprof-')));
     const good = path.join(dir, 'good.kqprof');

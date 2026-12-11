@@ -879,6 +879,11 @@ chapter 5 for what the extension does), from `src/profile/`:
   from the toolchain's catalog (`src/profile/natives.generated.ts`, written by
   `scripts/gen_natives.js` from `toolchain/kqtc/format/natives/natives.kq`; a test compares
   it with the catalog of `KOLOQ_TREE`); an id the catalog does not know keeps its number.
+  The VM's wait for a reply outside a native (a `kind` `"wait"` without `native_id`) keeps
+  its name, `[wait reply]`. Every wait, a native's or the VM's, is counted as `koloq-prof
+  report` counts it (koloq-prof 1.5): in its callers' inclusive time, in no self+nat, not in
+  the order by self time or self+nat, and in the time waited the head gives (*of which
+  waited*); it is drawn hatched in the flame graph and the timeline.
 - **Compare Profiles**, **Export Profile…** (`koloq-prof export`: speedscope, folded, pprof, pprof
   by line, Chrome trace; the formats a profile cannot take said before running), and the
   project's profiles under *Profiles* in the *Koloq Project* view (open, export, compare,
@@ -1761,6 +1766,12 @@ is accepted when, on a copy of `Koloq-Samples` built with `koloq build`:
 ---
 
 ## 23. Changelog
+
+### Unreleased
+- The profile viewer reads the VM's wait for a reply, `[wait reply]` (a wait without
+  `native_id`): named, under the function that waited, out of its self+nat and of the order
+  by self time, counted in the time waited the head now gives, hatched in the flame graph and
+  the timeline (§9.2 octies).
 
 ### v0.20.0
 Before the 1.0: what `koloq` gained for the actor interfaces and the built packages.

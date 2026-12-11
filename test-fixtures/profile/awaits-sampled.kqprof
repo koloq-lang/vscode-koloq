@@ -1,0 +1,18 @@
+{"format":"kqprof","version":1,"program":"awaits.kqx","vm":"1.0.0-rc.2+b36.dev (build 36, dev)","platform":"linux-x86_64","mode":"sampled","time_unit":"ns","wall_ns":507917909,"native_cpu":false,"sample_period_ns":500000,"alloc_sample_bytes":262144,
+"functions":[
+{"name":"main","kind":"koloq"},
+{"name":"[wait reply]","kind":"wait"},
+{"name":"Worker@work_s8e5b7068a7","kind":"koloq"}],
+"nodes":[
+[-1,-1,0,0,0,0,0],
+[0,0,30582,0,1,0,0],
+[1,1,504321670,0,1,0,0],
+[2,0,504215935,0,1008,0,0]],
+"threads":[{"id":0,"charged_ns":504352252,"cpu_ns":2123270,"runs":1,"calls":2},{"id":1,"charged_ns":504215935,"cpu_ns":504266769,"runs":2,"calls":1008}],
+"natives":[],
+"opcodes":[],
+"files":[{"path":"awaits.kq","package":""}],
+"lines":[[0,14,193584007,193584007,193584007,387,0],
+[0,12,103045959,103045959,103045959,206,0],
+[0,13,207585969,207585969,207585969,415,0],
+[0,22,30582,30582,504352252,1,0]]}

@@ -63,7 +63,7 @@ function pageData(doc: ProfileDocument, baseline?: Baseline) {
     file: path.basename(doc.uri.fsPath),
     program: p.program, vm: p.vm, platform: p.platform, mode: p.mode, wallNs: p.wall_ns,
     sampled: p.mode === 'sampled', periodUs: Math.round((p.sample_period_ns ?? 0) / 1000),
-    totalNs: v.totalNs, instructions: v.totalInstructions, calls: v.totalCalls,
+    totalNs: v.totalNs, waitNs: v.waitNs, instructions: v.totalInstructions, calls: v.totalCalls,
     contexts: p.nodes.length - 1, functionCount: p.functions.length,
     threads: p.threads, rows, rowsCut: v.rows.length > MAX_ROWS,
     flame: flameTree(p, v),
@@ -197,6 +197,7 @@ input{background:var(--vscode-input-background);color:var(--vscode-input-foregro
 #flame{position:relative;width:100%;overflow:hidden} .f{position:absolute;height:17px;line-height:17px;font-size:11px;overflow:hidden;white-space:nowrap;
  box-sizing:border-box;border:1px solid var(--vscode-editor-background);padding-left:3px;cursor:pointer;color:#111}
 .k-koloq{background:#e8a33d}.k-native{background:#6aa3d8}.k-gc{background:#9c6ad8}.k-root{background:#bbb}
+.k-wait{background:repeating-linear-gradient(135deg,#d0d0d0 0 4px,#e4e4e4 4px 8px)}
 #lanes{position:relative;width:100%} .lane{position:relative;border-top:1px solid var(--vscode-panel-border)} .lname{font-size:11px;opacity:.7}
 .s{position:absolute;height:12px;box-sizing:border-box;border:1px solid var(--vscode-editor-background);font-size:9px;overflow:hidden;white-space:nowrap;color:#111}
 .up{color:var(--vscode-charts-red)} .down{color:var(--vscode-charts-green)} svg.curve{display:block;margin:.8em 0} .c0{stroke:var(--vscode-charts-blue)} .c1{stroke:var(--vscode-charts-orange)} .c2{stroke:var(--vscode-charts-green)} .c3{stroke:var(--vscode-charts-purple)} .c4{stroke:var(--vscode-charts-red)} svg text{fill:var(--vscode-foreground);font-size:11px}
@@ -216,7 +217,8 @@ function render(){
   el('app').innerHTML =
     '<h2>' + esc(D.file) + '</h2><div class="head">' + esc(D.program) + ' &middot; ' + esc(D.vm) + ' &middot; ' + esc(D.platform) +
     (D.sampled ? ' &middot; sampled every ' + D.periodUs + ' &micro;s' : '') +
-    ' &middot; wall ' + ms(D.wallNs) + ' ms, counted ' + ms(D.totalNs) + ' ms (every thread) &middot; ' +
+    ' &middot; wall ' + ms(D.wallNs) + ' ms, counted ' + ms(D.totalNs) + ' ms (every thread' +
+    (D.waitNs > 0 ? ', of which waited ' + ms(D.waitNs) + ' ms, ' + pct(D.waitNs, D.totalNs) : '') + ') &middot; ' +
     (D.sampled ? D.calls.toLocaleString('en') + ' samples (times are estimates), '
                : D.instructions.toLocaleString('en') + ' instructions, ' + D.calls.toLocaleString('en') + ' calls, ') +
     D.contexts.toLocaleString('en') + ' call contexts</div>' +
@@ -229,9 +231,12 @@ function renderFunctions(){
   // a sampled profile counts samples, no instruction or allocation
   const cols = D.sampled ? [['inclNs','incl ms'],['selfNs','self ms'],['selfPlusNs','self+nat ms'],['calls','samples']]
     : [['inclNs','incl ms'],['selfNs','self ms'],['selfPlusNs','self+nat ms'],['instructions','instructions'],['calls','calls'],['allocations','allocs']];
-  const rows = D.rows.filter(r => filter === '' || r.name.toLowerCase().includes(filter)).sort((a,b) => b[sortKey] - a[sortKey]);
+  // by self time, a wait is not work: its rows are left out, as in koloq-prof's table by self time
+  const bySelf = sortKey === 'selfNs' || sortKey === 'selfPlusNs';
+  const rows = D.rows.filter(r => (filter === '' || r.name.toLowerCase().includes(filter)) && !(bySelf && r.kind === 'wait')).sort((a,b) => b[sortKey] - a[sortKey]);
   let h = '<div class="muted">Threads: ' + D.threads.map(t => '#' + t.id + ' ' + ms(t.charged_ns) + ' ms (cpu ' + ms(t.cpu_ns) + ', ' + t.runs + ' runs)').join(' &middot; ') + '</div>';
-  h += '<input id="filter" placeholder="Filter functions" value="' + esc(filter) + '">' + (D.rowsCut ? ' <span class="muted">(the first ' + D.rows.length + ' by inclusive time)</span>' : '');
+  h += '<input id="filter" placeholder="Filter functions" value="' + esc(filter) + '">' + (D.rowsCut ? ' <span class="muted">(the first ' + D.rows.length + ' by inclusive time)</span>' : '') +
+       (bySelf && D.waitNs > 0 ? ' <span class="muted">(the waits, [wait &hellip;], are not in the order by self time)</span>' : '');
   h += '<div class="split"><div><table><tr>' + cols.map(c => '<th data-k="' + c[0] + '">' + c[1] + (sortKey === c[0] ? ' &#9660;' : '') + '</th>').join('') +
        '<th>share</th><th class="name">function</th></tr>';
   for (const r of rows.slice(0, 500)) {

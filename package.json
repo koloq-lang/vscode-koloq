@@ -2,7 +2,7 @@
   "name": "koloq-vscode",
   "displayName": "Koloq",
   "description": "Visual Studio Code support for Koloq: syntax highlighting, LSP language server, build integration, and debugging.",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "publisher": "koloq",
   "license": "MIT OR Apache-2.0",
   "repository": {
@@ -1517,6 +1517,7 @@
     "@vscode/test-electron": "^3.1.0",
     "esbuild": "^0.28.2",
     "mocha": "^12.0.3",
+    "playwright-core": "^1.66.1",
     "typescript": "^5.3.3"
   },
   "dependencies": {

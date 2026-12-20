@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/koloq-lang/vscode-koloq/main/icons/koloq-icon.png" alt="Koloq" width="128"></p>
+
 # Koloq Support
 
 Visual Studio Code support for **Koloq**: the language, its package manager
@@ -30,6 +32,10 @@ the native Koloq toolchain.
   actors and their signals (`signal`, `emit`, `subscribe`, `handles`), reply calls (`replyto`),
   `await … within`, `try`/`catch`, `for … in`, `match`.
 
+![A Koloq source: highlighting, and the documentation of a standard-library call on hover](https://raw.githubusercontent.com/koloq-lang/vscode-koloq/main/images/editor-hover.png)
+
+![An import of a package the manifest does not declare, and its quick fix](https://raw.githubusercontent.com/koloq-lang/vscode-koloq/main/images/diagnostic-quick-fix.png)
+
 ## `koloq.toml`, the manifest
 
 - Every key and table **checked as you type**, as `koloq` reads them, with the error
@@ -54,6 +60,8 @@ where it comes from (index, git, path, store), and its own dependencies.
 - **Global libraries** a project allows (`[resolution] allow_global_libs`), with their
   file on the machine.
 - Fetch and lock from the view's title bar.
+
+![The Koloq Project view of a workspace](https://raw.githubusercontent.com/koloq-lang/vscode-koloq/main/images/project-view.png)
 
 ## Built packages (`.kqp`)
 
@@ -106,6 +114,8 @@ project.
   configuration in `launch.json`.
 - **Compile on save** (`koloq.build.compileOnSave`).
 
+![The debugger stopped at a breakpoint: the call stack and the local variables](https://raw.githubusercontent.com/koloq-lang/vscode-koloq/main/images/debugger.png)
+
 ## Tests
 
 The **Testing** view lists each package's tests, as `koloq test` runs them:
@@ -118,6 +128,8 @@ The **Testing** view lists each package's tests, as `koloq test` runs them:
 Run all of them, a package, or one test. A failure says why (an exit status, a timeout,
 a wrong output); an output that differs from `tests/references/<name>.ref` opens as a
 **diff** of the expected and actual output.
+
+![The tests of a package, run from the Testing view](https://raw.githubusercontent.com/koloq-lang/vscode-koloq/main/images/testing.png)
 
 `tests/cases.toml` is checked as you type, with completion and hover for every key:
 

@@ -29,9 +29,9 @@ Only the **native** toolchain is supported: the extension drives its tools (`kol
 
 ### 2.1 Extension Logo
 
-The extension logo represents the official Koloq visual identity defined in `doc/branding/BRAND_GUIDELINES.md`:
-- **Symbol:** Continuous 3D Möbius ribbon forming the letter `N`, rendered in the signature brand gradient: **Electric Cyan `#00F0FF` ➔ Cobalt `#0052FF` ➔ Royal Purple `#7928CA`**.
-- **Container:** Dark squircle using the dark mode primary background `#0B0F19` with a subtle `#1E293B` border (`icons/koloq-icon.svg`, `icons/koloq-icon.png`).
+The extension logo is the Koloq application icon of the website (`koloq-lang/website`, `public/brand/koloq_app_icon.svg`, drawn by `brand/src/`):
+- **Symbol:** the letter `K`, a stem and a chevron with round ends, in the brand gradient: **Electric Cyan `#00F0FF` ➔ Cobalt `#0052FF` ➔ Royal Purple `#7928CA`**.
+- **Container:** Dark squircle using the dark mode primary background `#0B0F19`, a soft cyan glow and a subtle `#1E293B` border, so the logo reads on a light page as on a dark one; the PNG is 256×256 with transparent corners (`icons/koloq-icon.svg`, `icons/koloq-icon.png`).
 
 ### 2.2 File Icons
 
@@ -39,7 +39,7 @@ The extension bundles vector file icons aligned with Section 5 of the Koloq Bran
 
 | File | Icon | Meaning | Brand Gradient | Glyph & Symbolism |
 |------|------|---------|----------------|-------------------|
-| `.kq` | `icons/kq-file.svg` | Koloq source | Cyan ➔ Cobalt (`#00F0FF` ➔ `#0052FF`) | Mini Koloq ribbon motif, `.KQ` tag badge |
+| `.kq` | `icons/kq-file.svg` | Koloq source | Cyan ➔ Cobalt (`#00F0FF` ➔ `#0052FF`) | The `K` of the logo, `.KQ` tag badge |
 | `.kqa` | `icons/kqa-file.svg` | Koloq Assembly source | Amber ➔ Copper (`#FB923C` ➔ `#C2410C`) | Engraved microchip with `ASM` I/O pins |
 | `.kqo` | `icons/kqo-file.svg` | Koloq object file | Cobalt ➔ Blue (`#38BDF8` ➔ `#0369A1`) | Isometric 3D bytecode module cube |
 | `.kqx` | `icons/kqx-file.svg` | Koloq executable | Emerald ➔ Green (`#34D399` ➔ `#047857`) | Lightning bolt & execution arrow |

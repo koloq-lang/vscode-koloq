@@ -293,6 +293,8 @@ export interface RuntimeProblem {
   end: number;
   severity: 'error' | 'warning' | 'hint';
   message: string;
+  /** The code a configuration schema gives the error (`KAM-E102`), shown as the diagnostic's code. */
+  code?: string;
 }
 
 /** Whether `value` fits `spec`; the message's `<what>` when it does not. */

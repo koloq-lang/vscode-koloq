@@ -1,0 +1,16 @@
+# forge/builder/koloq.toml : un membre qui a un programme
+[package]
+name    = "forge_builder"
+version = "2.3.0"
+targets = ["kqx"]
+
+[dependencies]
+mesh      = "1.0"
+forge_api = "2.3"
+
+[[bus.actor]]                               # des copies interchangeables sous un seul nom
+name    = "forge.compile"
+class   = "jobs.Compiler"
+kind    = "actor-pool"
+factory = "jobs.new_compiler"               # fn new_compiler() -> jobs.Compiler
+expose.jsonrpc = ["forge_api.CompileApi"]

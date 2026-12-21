@@ -1,0 +1,12 @@
+# acme.converter/koloq.toml : une proposition (7.2, r. 20)
+[package]
+name    = "acme.converter"
+version = "1.4.0"
+targets = ["kqx"]
+
+[external]
+args    = ["--watch", "data/in"]
+ready   = { file = "/run/converter.ready" }
+restart = "on-failure"
+limits  = { memory = "128M", processes = 4 }
+allow   = { read = ["data/in"], write = ["data/out"] }

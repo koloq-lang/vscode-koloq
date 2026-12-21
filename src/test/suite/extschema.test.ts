@@ -5,7 +5,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { applying, checkFile, checkGovernedFile, importsOf, readSchema, resolve, Schema, schemaProblems, shippedSchemas } from '../../manifest/extschema';
+import { applying, checkFile, checkGovernedFile, findingText, importsOf, MANIFEST_TABLES, readSchema, resolve, Schema, schemaProblems, shippedSchemas } from '../../manifest/extschema';
 import { EXTENSION_LANGUAGE } from '../../manifest/extschemaEditor';
 import { manifestProblems } from '../../manifest/provider';
 import { parseToml } from '../../manifest/toml';
@@ -56,7 +56,7 @@ suite('configuration schemas', () => {
     assert.strictEqual(shippedSchemas(std).map(s => s.name).join(), 'demo');
     assert.deepStrictEqual(read(SCHEMA.replace('type = "duration"\nmin', 'type = "duraton"\nmin')), ['unknown type "duraton" @ "duraton"']);
     assert.deepStrictEqual(read(SCHEMA.replace('[applies]\n', '[applies]\nwhen = 1\n')),
-      ["unknown key 'when' in [applies] (tables, modules, alone, files, published-as) @ when"]);
+      ["unknown key 'when' in [applies] (tables, modules, alone, files, published-as, codes) @ when"]);
     assert.deepStrictEqual(read(SCHEMA.replace('name = "demo"', 'name = "other"')), ['the schema other must be in other.schema.toml @ "other"']);
     assert.deepStrictEqual(read([
       'format = 2', 'name = "demo"', 'colour = 1', '[applies]', 'tables = ["demo"]',
@@ -74,7 +74,7 @@ suite('configuration schemas', () => {
       'the key a is an array: items gives the type of its elements @ "a"',
       'the key a of [demo.<who>] is described twice @ "a"',
       'a [[table]] needs file, path, about and its [[table.key]] @ [[table]]',
-      'unknown check "nope" (class-in-package, one-name-per-class, member-of-implemented, member-of-dependency, function-of-package, subset-of) @ "nope"',
+      'unknown check "nope" (class-in-package, one-name-per-class, member-of-implemented, member-of-dependency, function-of-package, subset-of, route) @ "nope"',
     ]);
   });
 
@@ -85,7 +85,7 @@ suite('configuration schemas', () => {
     assert.deepStrictEqual(read(extra), []);
     assert.deepStrictEqual(read(extra.replace('kind = "actor" }', 'kind = "actor", why = "x" }').replace(', class = "class", kind = "kind" }', ' }')), [
       'published-as needs table, class and kind @ published-as',
-      "unknown key 'why' in a reference (check, key, kind, of, signature) @ why",
+      "unknown key 'why' in a reference (check, key, kind, of, signature, with, keyed, code) @ why",
     ]);
     const schema = readSchema(extra, 'demo.schema.toml').schema!;
     const names = (manifestText: string, imports: string[] = []) => applying([schema], parseToml(manifestText).root, imports).map(s => `${s.name}${s.aloneOnly ? ' (alone)' : ''}`);
@@ -293,6 +293,127 @@ suite('configuration schemas', () => {
       const actor = await vscode.workspace.openTextDocument(actorFile);
       const found = await waitFor(() => vscode.languages.getDiagnostics(actor.uri), d => d.some(x => /at most 1G/.test(x.message)), 'the descriptor\'s check', 10000);
       assert.ok(!found.some(d => /is not a section of a descriptor/.test(d.message)), found.map(d => d.message).join('\n'));
+    } finally {
+      delete process.env.KQ_TEST_SCHEMA_STD_LIB;
+      await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+  // ---- the schema format of D55 (koloq 2.19, T393): codes, unique, conditions, values-with, route ----
+
+  test('the attributes of D55 read, and refused where they do not fit', () => {
+    const D55 = [
+      'format = 1', 'name = "demo"', '', '[applies]', 'tables = ["demo"]', 'codes = { unknown-table = "DEM-E001", unknown-key = "DEM-E002", common = "DEM-E121" }', '',
+      '[[table]]', 'file = "manifest"', 'path = "env"', 'about = "Refused beside [demo]"', 'with = { manifest = "demo", written = false }', 'code = "DEM-E101"', '',
+      '[[table]]', 'file = "manifest"', 'path = "demo.item"', 'array = true', 'unique = "name"', 'code = "DEM-E102"', 'about = "An item"',
+      'with = { manifest = "package.targets", has_not = "kqx" }', 'message = "is not allowed in a program"',
+      'reference = [{ check = "route", key = "route", keyed = { key = "kind", is = ["group", "on-demand"] }, code = "DEM-E104" }]', '',
+      '[[table.key]]', 'name = "name"', 'type = "string"', 'pattern = \'[a-z]+\'', 'required = true', 'about = "Its name"', '',
+      '[[table.key]]', 'name = "kind"', 'type = "enum"', 'values = ["single", "group", "on-demand", "private"]', 'about = "Its kind"',
+      'values-with = [{ value = "private", with = { manifest = "mesh" }, message = "only with [mesh]" }]', '',
+      '[[table.key]]', 'name = "factory"', 'type = "function"', 'about = "Its factory"',
+      'with = { key = "kind", is = ["on-demand", "group"] }', 'required = { key = "kind", is = "on-demand" }', 'code = "DEM-E103"', '',
+      '[[table.key]]', 'name = "buckets"', 'type = "array"', 'items = "int"', 'order = "increasing"', 'about = "Its buckets"', '',
+      '[[table.key]]', 'name = "route"', 'type = "string"', 'about = "Its route"', '',
+    ].join('\n') + '\n';
+    assert.deepStrictEqual(read(D55), []);
+    assert.deepStrictEqual(read(D55.replace('code = "DEM-E101"', 'code = "E101"\n[[table.key]]\nname = "x"\ntype = "int"\nabout = "x"')
+      .replace('unique = "name"\n', '').replace('array = true', 'array = true\nunique = 1')
+      .replace('written = false', 'written = true').replace('check = "route", key', 'check = "subset-of", key').replace('order = "increasing"', 'order = "up"')), [
+      '[env] is koloq\'s: a schema gives it only with, message and code, never a [[table.key]] @ "env"',
+      'written is written only as written = false @ true',
+      '[[table]].code must be a code such as "KAM-E102", not "E101" @ "E101"',
+      '[[table]].unique must be a string @ 1',
+      'keyed is for the check route @ keyed',
+      'order is "increasing", not "up" @ "up"',
+    ]);
+    const schema = readSchema(D55, 'demo.schema.toml').schema!;
+    const check = (text: string) => {
+      const root = parseToml(text).root;
+      return checkFile('manifest', root, MANIFEST_TABLES, [schema], root, [], undefined, undefined, text).findings
+        .map(f => `${findingText(f)} @ ${text.slice(0, f.span[0]).split('\n').length}`);
+    };
+    const LIB = '[package]\nname = "app"\nversion = "0.1.0"\ntargets = ["kqd"]\n\n[demo]\n\n';
+    assert.deepStrictEqual(check(LIB + '[[demo.item]]\nname = "a"\nkind = "single"\n'), []);
+    // in any order: each error once
+    assert.deepStrictEqual(check(LIB + '[env]\nHOME = {}\n\n[[demo.item]]\nname = "a"\nkind = "private"\nfactory = "make"\nbuckets = [1, 5, 3]\nroute = "GET /a/{key}"\ncolour = 1\n\n'
+      + '[[demo.item]]\nname = "a"\nkind = "on-demand"\nroute = "GET /b/{x}/{x}"\n\n[[demo.item]]\nname = "B"\nkind = "group"\n\n[demo.other]\n').sort(), [
+      'error[DEM-E101]: [env] is not allowed with [demo] @ 8',
+      'error[DEM-E104]: route GET /a/{key}: {key} is refused: the URL of this name carries no actor\'s key @ 16',
+      'error[DEM-E002]: [[demo.item]] name = "a": unknown key `colour`; allowed: name, kind, factory, buckets, route @ 17',
+      'error[DEM-E102]: [[demo.item]] name = "a": the elements of buckets must be strictly increasing: 3 follows 5 @ 15',
+      'error[DEM-E103]: [[demo.item]] name = "a": factory has no effect without kind = "on-demand" or "group" @ 14',
+      'error[DEM-E102]: [[demo.item]] name = "a": kind = "private" only with [mesh] @ 13',
+      'error[DEM-E121]: the name `a` is already declared at line 12 @ 20',
+      'error[DEM-E104]: route GET /b/{x}/{x}: the parameter {x} is named twice @ 22',
+      'error[DEM-E104]: route GET /b/{x}/{x}: the path needs {key}, the actor\'s key, under kind = "group" or "on-demand" @ 22',
+      'error[DEM-E103]: [[demo.item]] name = "a": needs factory (Its factory) @ 19',
+      'error[DEM-E102]: [[demo.item]] name = "B": name must match \'[a-z]+\', not "B" @ 25',
+      'error[DEM-E001]: unknown table [demo.other] (neither koloq\'s nor demo\'s) @ 28',
+    ].sort());
+    // a program (`targets` not written is a program): the table refused with its message, named as koloq names it
+    assert.deepStrictEqual(check('[package]\nname = "app"\nversion = "0.1.0"\n\n[demo]\n\n[[demo.item]]\nname = "a"\n'),
+      ['error[DEM-E102]: [[demo.item]] name = "a": [demo.item] is not allowed in a program @ 7']);
+  });
+
+  /** The Actor Mesh schemas of a Koloq tree (`std/policy`): `mesh` (T393, KAM annex A.1) and `runtime`. */
+  const MESH_STD = () => path.dirname(path.dirname(koloqTree('std/policy/mesh.schema.toml')));
+  const A1 = path.resolve(__dirname, '../../../test-fixtures/kam-a1');
+
+  test('the examples of KAM annex A.1 section 5: no false diagnostic', () => {
+    for (const pkg of ['cart', 'shop_gateway', 'forge', 'forge/builder']) {
+      const dir = path.join(A1, pkg);
+      const problems = manifestProblems(fs.readFileSync(path.join(dir, 'koloq.toml'), 'utf8'), MESH_STD(), dir).filter(p => p.severity !== 'information');
+      assert.deepStrictEqual(problems.map(p => p.message), [], pkg);
+    }
+    // koloq refuses its package name (2.2, no `.`): the annex's example, not the extension
+    const dir = path.join(A1, 'acme.converter');
+    assert.deepStrictEqual(manifestProblems(fs.readFileSync(path.join(dir, 'koloq.toml'), 'utf8'), MESH_STD(), dir).filter(p => p.severity !== 'information')
+      .map(p => p.message), ['[package].name must match [a-z0-9][a-z0-9_-]* (ASCII)']);
+    assert.deepStrictEqual(manifestProblems('[package]\nname = "app"\nversion = "0.1.0"\n\n[application]\nname = "Forge"\n', MESH_STD()).map(p => p.message), [
+      '[application] is not allowed in a package that is not the root of a workspace',
+      '[application].name is one segment of a published name: a lowercase ASCII letter, then lowercase letters, digits, _ and -, got "Forge"',
+    ]);
+  });
+
+  test('the forms of A.1 refused with their codes (A.10), as koloq refuses them', () => {
+    const problems = (text: string) => manifestProblems(text, MESH_STD()).filter(p => p.code)
+      .map(p => `error[${p.code}]: koloq.toml:${text.slice(0, p.span[0]).split('\n').length}: ${p.message}`);
+    const nomads = (rest: string) => problems('[package]\nname = "cart"\nversion = "0.1.0"\ntargets = ["kqd"]\n\n[mesh]\n\n' + rest);
+    // as koloq's test: each line begins one of the errors
+    const has = (out: string[], line: string) => assert.ok(out.some(l => l.startsWith(line)), `${line}\n--- not among:\n${out.join('\n')}`);
+    let out = problems('[package]\nname = "app"\nversion = "0.1.0"\n\n[mesh]\n\n[[bus.actor]]\nname = "a"\nclass = "A"\nkind = "single"\n');
+    has(out, 'error[KAM-E101]: koloq.toml:5: [mesh] is not allowed in a package that has a program');
+    out = nomads('[env]\nHOME = {}\n\n[log]\njournal = false\n');
+    has(out, 'error[KAM-E101]: koloq.toml:8: [env] is not allowed in an Actor Mesh package');
+    has(out, 'error[KAM-E101]: koloq.toml:12: journal in [log] is not allowed with [mesh]');
+    out = nomads('[[bus.actor]]\nname = "one"\nclass = "One"\nkind = "single"\nexpose.jsonrpc = ["api.Api"]\nexpose.http = [\n  { route = "GET /one/{key}", message = "api.Api.get" },\n  { route = "GET /y", message = "other.Api.get" },\n  { route = "GET /z" },\n]\n');
+    has(out, 'error[KAM-E104]: koloq.toml:14: route GET /one/{key}: {key} is refused: the URL of this name carries no actor\'s key');
+    has(out, 'error[KAM-E104]: koloq.toml:15: route GET /y: message other.Api.get is not of an interface the name exposes');
+    has(out, 'error[KAM-E104]: koloq.toml:16: [[bus.actor]] name = "one": expose.http needs message');
+    out = nomads('[[config]]\nname = "token"\ndescription = "a token"\nsecret = true\ndefault = "x"\n\n[[telemetry.metric]]\nname = "size"\nkind = "histogram"\nhelp = "size"\nbuckets = [10, 5]\n');
+    has(out, 'error[KAM-E106]: koloq.toml:12: [[config]] name = "token": default has no effect without secret other than "true": a required or secret key has no default');
+    has(out, 'error[KAM-E107]: koloq.toml:18: [[telemetry.metric]] name = "size": the elements of buckets must be strictly increasing: 5 follows 10: buckets are required with "histogram" and refused elsewhere');
+    out = nomads('[[bus.actor]]\nname = "cart"\nclass = "A"\nkind = "single"\n\n[[bus.actor]]\nname = "cart"\nclass = "B"\nkind = "single"\nkinds = 1\n\n[bus.actors.cart]\nclass = "C"\n');
+    has(out, 'error[KAM-E121]: koloq.toml:14: the name `cart` is already declared at line 9');
+    has(out, 'error[KAM-E002]: koloq.toml:17: [[bus.actor]] name = "cart": unknown key `kinds`; allowed: name, class, kind, factory, handover, prepare, handover_parallel');
+    has(out, 'error[KAM-E001]: koloq.toml:19: unknown table [bus.actors] (mesh: did you mean [bus.actor]?)');
+  });
+
+  test('a diagnostic shows the code of its error', async () => {
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kq-kam-')));
+    process.env.KQ_TEST_SCHEMA_STD_LIB = MESH_STD();
+    try {
+      const cart = await vscode.workspace.openTextDocument(path.join(A1, 'cart', 'koloq.toml'));
+      await waitFor(() => vscode.languages.getDiagnostics(cart.uri), () => true, 'the cart\'s check', 2000);
+      assert.deepStrictEqual(vscode.languages.getDiagnostics(cart.uri).filter(d => d.source === 'koloq.toml' && d.severity <= vscode.DiagnosticSeverity.Warning).map(d => d.message), []);
+      const file = path.join(dir, 'koloq.toml');
+      fs.writeFileSync(file, '[package]\nname = "cart"\nversion = "0.1.0"\ntargets = ["kqd"]\n\n[mesh]\n\n[[bus.actor]]\nname = "cart"\nclass = "A"\nkind = "single"\n\n[[bus.actor]]\nname = "cart"\nclass = "B"\nkind = "single"\n');
+      const document = await vscode.workspace.openTextDocument(file);
+      const found = await waitFor(() => vscode.languages.getDiagnostics(document.uri), d => d.some(x => x.code === 'KAM-E121'), 'the code KAM-E121', 10000);
+      const twice = found.find(x => x.code === 'KAM-E121')!;
+      assert.strictEqual(twice.message, 'the name `cart` is already declared at line 9');
+      assert.strictEqual(twice.range.start.line, 13);
     } finally {
       delete process.env.KQ_TEST_SCHEMA_STD_LIB;
       await vscode.commands.executeCommand('workbench.action.closeAllEditors');

@@ -1,0 +1,28 @@
+# shop_gateway/koloq.toml
+[package]
+name    = "shop_gateway"
+version = "2.0.0"
+targets = ["kqx"]
+
+[dependencies]
+mesh = "1.0"
+
+[[bus.actor]]                          # un acteur ancré unique
+name  = "shop.gateway"
+class = "web.Gateway"                  # la classe Gateway du sous-module shop_gateway.web
+kind  = "single"
+expose.mcp = ["gateway_api.GatewayApi"]
+
+[[bus.actor]]                          # un acteur ancré à la demande, créé par le paquet
+name    = "shop.sessions"
+class   = "web.SessionHolder"
+kind    = "on-demand"
+factory = "web.make_session"           # fn make_session(key : string) -> web.SessionHolder
+
+[[config]]                             # un acteur ancré peut lire un secret (12.2, r. 7)
+name        = "smtp_password"
+description = "the SMTP account's password"
+secret      = true
+
+[log]
+journal = false                        # ses lignes ne vont qu'à ses propres Sink

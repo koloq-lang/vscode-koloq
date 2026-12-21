@@ -155,13 +155,13 @@ function extensionTables(document: vscode.TextDocument, problems: RuntimeProblem
   // the base schema describes the tables the VM reads: koloq checks them all, the VM's keys by the format's rules
   const known = schemas.some(s => s.isBase) ? [] : Object.keys(DESCRIPTOR_KEYS);
   // a descriptor lives in the runtime directory: the base schema applies to its package
-  const { findings, handled, based } = checkFile('descriptor', parseToml(document.getText()).root, known, schemas, owner?.root, imports, owner?.dir, true);
+  const { findings, handled, based } = checkFile('descriptor', parseToml(document.getText()).root, known, schemas, owner?.root, imports, owner?.dir, true, document.getText());
   const kept = problems.filter(p => ![...handled].some(t => p.message.startsWith(`[${t}] is not a section of a descriptor`))
     && !(based && / is not a key of a descriptor: ignored$/.test(p.message)));
   for (const f of findings) {
     const start = document.positionAt(f.span[0]);
     const end = document.positionAt(f.span[1]);
-    kept.push({ line: start.line, start: start.character, end: end.line === start.line ? end.character : 1000, severity: f.error ? 'error' : 'warning', message: f.message });
+    kept.push({ line: start.line, start: start.character, end: end.line === start.line ? end.character : 1000, severity: f.error ? 'error' : 'warning', message: f.message, ...(f.code ? { code: f.code } : {}) });
   }
   return kept;
 }
@@ -425,6 +425,9 @@ export function registerRuntimeFiles(context: vscode.ExtensionContext): void {
       const end = Math.min(p.end, document.lineAt(Math.min(p.line, document.lineCount - 1)).text.length);
       const d = new vscode.Diagnostic(new vscode.Range(p.line, Math.min(p.start, end), p.line, end), p.message, severity[p.severity]);
       d.source = 'koloq runtime';
+      if (p.code) {
+        d.code = p.code;
+      }
       return d;
     }));
   };

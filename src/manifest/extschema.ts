@@ -25,20 +25,26 @@ export const TYPES = ['bool', 'int', 'float', 'fraction', 'string', 'enum', 'dur
 
 /** The named checks a table may ask (`reference`), a closed list. */
 export const REFERENCES = ['class-in-package', 'one-name-per-class', 'member-of-implemented', 'member-of-dependency',
-  'function-of-package', 'subset-of'];
+  'function-of-package', 'subset-of', 'route'];
 
 /** The families a key may belong to. */
 export const FAMILIES = ['operation', 'guarantee', 'contract', 'identity'];
 
 /** The keys of a `reference` of a `[[table]]`. */
-export const REFERENCE_KEYS = ['check', 'key', 'kind', 'of', 'signature'];
+export const REFERENCE_KEYS = ['check', 'key', 'kind', 'of', 'signature', 'with', 'keyed', 'code'];
+
+/** The keys of a condition (`with`, a conditional `required`, `values-with`, `keyed`). */
+export const CONDITION_KEYS = ['key', 'manifest', 'is', 'is_not', 'has', 'has_not', 'written'];
 
 export const TOP_KEYS = ['format', 'name', 'extends', 'about', 'applies', 'file', 'table'];
-export const APPLIES_KEYS = ['tables', 'modules', 'alone', 'files', 'published-as'];
+export const APPLIES_KEYS = ['tables', 'modules', 'alone', 'files', 'published-as', 'codes'];
+/** The keys of `[applies] codes`. */
+export const CODES_KEYS = ['unknown-table', 'unknown-key', 'common'];
 export const FILE_KEYS = ['kind', 'path', 'about'];
-export const TABLE_KEYS = ['file', 'path', 'names', 'array', 'extends', 'for', 'about', 'rule', 'one-of', 'reference', 'key'];
+export const TABLE_KEYS = ['file', 'path', 'names', 'array', 'extends', 'for', 'about', 'rule', 'one-of', 'reference', 'key',
+  'with', 'message', 'unique', 'code'];
 export const KEY_KEYS = ['name', 'type', 'items', 'values', 'pattern', 'min', 'max', 'above', 'required', 'default',
-  'family', 'stronger', 'with', 'without', 'typed-by', 'about', 'message', 'rule', 'renamed', 'example'];
+  'family', 'stronger', 'with', 'without', 'typed-by', 'about', 'message', 'rule', 'renamed', 'example', 'code', 'values-with', 'order'];
 
 /** The only attributes of a key that is an old name (`renamed`). */
 export const RENAMED_KEYS = ['name', 'renamed', 'example', 'about'];
@@ -49,9 +55,29 @@ export const FILE_KINDS = ['manifest', 'descriptor', 'runtime-config'];
 /** The top-level tables koloq knows in a manifest (2.1 rule 2). */
 export const MANIFEST_TABLES = ['package', 'dependencies', 'test-dependencies', 'tool-dependencies', 'toolchain', 'resolution',
   'features', 'profile', 'build', 'compile', 'link', 'patch', 'native', 'assets', 'resources', 'runtime',
-  'env', 'indexes', 'policy', 'workspace'];
+  'env', 'indexes', 'policy', 'workspace', 'application'];
 
-export interface Condition { key: string; is?: string; isNot?: string }
+/**
+ * One condition (`with`, a conditional `required`, `values-with`, `keyed`): the key `key` of the
+ * table (`../<key>` for the table that holds it) or the manifest's table or key `manifest` (a
+ * dotted path) is written, and its value is one of `is`, none of `isNot`, holds `has` or not
+ * `hasNot` (an array) when given; with `absent` (`written = false`), it is not written.
+ */
+export interface Condition {
+  key: string;
+  manifest?: string;
+  is?: string[];
+  isNot?: string[];
+  has?: string;
+  hasNot?: string;
+  absent?: boolean;
+}
+
+/** A value of a key allowed only where conditions hold (`values-with`). */
+export interface ValueWith { value: string; conditions: Condition[]; code: string; message: string }
+
+/** A named check of a table (`reference`); the extension makes `route` only, the others need the code. */
+export interface Reference { check: string; key: string; conditions: Condition[]; keyed: Condition[]; code: string }
 
 export interface KeySpec {
   name: string;
@@ -64,11 +90,18 @@ export interface KeySpec {
   max: string;
   above: string;
   required: boolean;
+  /** `required` given as conditions: the key is required where they all hold. */
+  requiredWhen: Condition[];
   default?: string;
   /** `default` as a value's text ('' for none, or a text in `( )`, which is no value): a condition may hold by it. */
   defaultValue: string;
   family: string;
   conditions: Condition[];
+  valuesWith: ValueWith[];
+  /** `order = "increasing"`: the elements of an array, each above the one before; '' for none. */
+  order: string;
+  /** The code of its errors ('' for its table's). */
+  code: string;
   without: string[];
   typedBy: string;
   about: string;
@@ -106,6 +139,16 @@ export interface TableSpec {
   rule: string;
   oneOf: string[][];
   keys: KeySpec[];
+  /** `with`: the table is allowed only where these hold, and `message` says why. */
+  conditions: Condition[];
+  message: string;
+  /** `unique`: the key two elements of an array table never share ('' for none). */
+  unique: string;
+  /** The code of its errors ('' for none). */
+  code: string;
+  references: Reference[];
+  /** A table of koloq's manifest, described only to say where it is allowed (`with`). */
+  koloqTable: boolean;
 }
 
 export interface Schema {
@@ -126,12 +169,16 @@ export interface Schema {
   aloneOnly?: boolean;
   files: { kind: string; path: string; about: string }[];
   tables: TableSpec[];
+  /** `[applies] codes`: the codes of an unknown table, an unknown key and a common rule ('' for none). */
+  codes: { unknownTable: string; unknownKey: string; common: string };
 }
 
 export interface Finding {
   message: string;
   span: Span;
   error: boolean;
+  /** The code the schema gives the error (`KAM-E102`), shown `error[KAM-E102]`; absent for none. */
+  code?: string;
 }
 
 // --- reading a schema ------------------------------------------------------------------------
@@ -192,6 +239,7 @@ export function readSchema(text: string, fileName: string): { schema?: Schema; p
     name: str(root, 'name', 'the schema'), about: str(root, 'about', 'the schema'), file: fileName, isBase: false,
     extendsName: str(root, 'extends', 'the schema'), extendsSpan: root.entries.get('extends')?.value.span ?? [0, 0],
     appliesTables: [], appliesModules: [], alone: [], appliesFiles: [], files: [], tables: [],
+    codes: { unknownTable: '', unknownKey: '', common: '' },
   };
   const base = path.basename(fileName);
   if (base.endsWith('.schema.toml') && base !== `${schema.name}.schema.toml`) {
@@ -212,6 +260,19 @@ export function readSchema(text: string, fileName: string): { schema?: Schema; p
     schema.appliesModules = strs(applies.value, 'modules', '[applies]');
     schema.alone = strs(applies.value, 'alone', '[applies]');
     schema.appliesFiles = strs(applies.value, 'files', '[applies]');
+    const codes = applies.value.entries.get('codes');
+    if (codes) {
+      if (codes.value.kind !== 'table') {
+        fail('codes must be a table', codes.keySpan);
+      } else {
+        only(codes.value, '[applies] codes', CODES_KEYS);
+        schema.codes = {
+          unknownTable: readCode(codes.value, 'unknown-table', 'codes', fail),
+          unknownKey: readCode(codes.value, 'unknown-key', 'codes', fail),
+          common: readCode(codes.value, 'common', 'codes', fail),
+        };
+      }
+    }
     const published = applies.value.entries.get('published-as');
     if (published) {
       const p = published.value;
@@ -279,6 +340,86 @@ type Only = (t: TomlTable, what: string, keys: string[]) => void;
 type Str = (t: TomlTable, key: string, what: string) => string;
 type Strs = (t: TomlTable, key: string, what: string) => string[];
 
+/** A code of the errors a schema names, `<PREFIX>-<letter><digits>` (`KAM-E102`); '' when not written. */
+function readCode(t: TomlTable, key: string, what: string, fail: Fail): string {
+  const v = t.entries.get(key)?.value;
+  if (!v) {
+    return '';
+  }
+  if (v.kind !== 'string') {
+    fail(`${what}.${key} must be a string`, v.span);
+    return '';
+  }
+  if (!/^[A-Z][A-Z0-9]*-[A-Z][0-9]+$/.test(v.value)) {
+    fail(`${what}.${key} must be a code such as "KAM-E102", not "${v.value}"`, v.span);
+    return '';
+  }
+  return v.value;
+}
+
+/** The texts of a scalar or of a list of scalars (`is = "a"`, `is = ["a", "b"]`). */
+function scalars(v: TomlValue): string[] {
+  return v.kind === 'array' ? v.items.map(scalarText) : [scalarText(v)];
+}
+
+/**
+ * The conditions of `t[key]`: a table or a list of tables, each `{ key = "...", ... }` or
+ * `{ manifest = "...", ... }` with `is`, `is_not`, `has`, `has_not`, `written = false`.
+ */
+function readConditions(t: TomlTable, key: string, fail: Fail, only: Only): Condition[] {
+  const w = t.entries.get(key)?.value;
+  if (!w) {
+    return [];
+  }
+  const items = w.kind === 'table' ? [w] : w.kind === 'array' ? w.items : undefined;
+  if (!items) {
+    fail(`${key} must be a table or a list of tables`, w.span);
+    return [];
+  }
+  const out: Condition[] = [];
+  for (const c of items) {
+    if (c.kind !== 'table' || c.entries.has('key') === c.entries.has('manifest')) {
+      fail(`a condition of ${key} needs key or manifest`, c.span);
+      continue;
+    }
+    only(c, `a condition of ${key}`, CONDITION_KEYS);
+    const subject = (c.entries.get('key') ?? c.entries.get('manifest'))!.value;
+    if (subject.kind !== 'string') {
+      fail(`${key}.${c.entries.has('key') ? 'key' : 'manifest'} must be a string`, subject.span);
+      continue;
+    }
+    const cond: Condition = c.entries.has('key') ? { key: subject.value } : { key: '', manifest: subject.value };
+    const is = c.entries.get('is')?.value;
+    const isNot = c.entries.get('is_not')?.value;
+    const has = c.entries.get('has')?.value;
+    const hasNot = c.entries.get('has_not')?.value;
+    if (is) {
+      cond.is = scalars(is);
+    }
+    if (isNot) {
+      cond.isNot = scalars(isNot);
+    }
+    if (has) {
+      cond.has = scalarText(has);
+    }
+    if (hasNot) {
+      cond.hasNot = scalarText(hasNot);
+    }
+    const written = c.entries.get('written');
+    if (written) {
+      if (written.value.kind !== 'boolean' || written.value.value) {
+        fail('written is written only as written = false', written.value.span);
+      }
+      cond.absent = true;
+      if (is || isNot || has || hasNot) {
+        fail('written = false goes alone with its key', written.keySpan);
+      }
+    }
+    out.push(cond);
+  }
+  return out;
+}
+
 /** A `[[table]]`; `partial` in a schema that extends a base, where a table on a base's path may leave out what the base says. */
 function readTable(t: TomlTable, kinds: string[], fail: Fail, only: Only, str: Str, strs: Strs, partial: boolean): TableSpec | undefined {
   const what = '[[table]]';
@@ -287,12 +428,22 @@ function readTable(t: TomlTable, kinds: string[], fail: Fail, only: Only, str: S
   if (ext) {
     fail('extends = true is no longer read: write extends = "runtime" at the top of the file', ext.keySpan);
   }
-  if (!t.entries.has('file') || !t.entries.has('path') || (!t.entries.has('about') && !partial) || !t.entries.has('key')) {
+  // a table of koloq's manifest is described only to say where it is allowed (`with`): its keys stay koloq's
+  const fileValue = t.entries.get('file')?.value;
+  const pathValue = t.entries.get('path')?.value;
+  const koloqTable = fileValue?.kind === 'string' && fileValue.value === 'manifest' && pathValue?.kind === 'string'
+    && MANIFEST_TABLES.includes(pathValue.value);
+  if (koloqTable && (t.entries.has('key') || !t.entries.has('with'))) {
+    fail(`[${(pathValue as { value: string }).value}] is koloq's: a schema gives it only with, message and code, never a [[table.key]]`, pathValue!.span);
+  }
+  if (!t.entries.has('file') || !t.entries.has('path') || (!t.entries.has('about') && !partial) || (!t.entries.has('key') && !koloqTable)) {
     fail('a [[table]] needs file, path, about and its [[table.key]]', t.span);
   }
   const table: TableSpec = {
     file: str(t, 'file', what), segments: [], names: {}, namesPatterns: {}, repeated: false, onBase: false, baseKeys: [],
     span: t.entries.get('path')?.value.span ?? t.span, about: str(t, 'about', what), rule: str(t, 'rule', what), oneOf: [], keys: [],
+    conditions: readConditions(t, 'with', fail, only), message: str(t, 'message', what), unique: str(t, 'unique', what),
+    code: readCode(t, 'code', what, fail), references: [], koloqTable,
   };
   if (t.entries.has('file') && !kinds.includes(table.file)) {
     fail(`file '${table.file}' is neither manifest, descriptor, runtime-config nor the kind of a [[file]]`, t.entries.get('file')!.value.span);
@@ -337,6 +488,9 @@ function readTable(t: TomlTable, kinds: string[], fail: Fail, only: Only, str: S
   }
   const array = t.entries.get('array')?.value;
   table.repeated = array?.kind === 'boolean' && array.value;
+  if (table.unique && !table.repeated) {
+    fail('unique is for an array table (array = true)', t.entries.get('unique')!.keySpan);
+  }
   if (t.entries.has('for')) {
     strs(t, 'for', what);
     if (table.file !== 'descriptor') {
@@ -365,9 +519,17 @@ function readTable(t: TomlTable, kinds: string[], fail: Fail, only: Only, str: S
         }
         if (r.kind === 'table') {
           only(r, 'a reference', REFERENCE_KEYS);
-          for (const k of REFERENCE_KEYS.slice(1)) {
+          for (const k of ['key', 'kind', 'of', 'signature']) {
             str(r, k, 'reference');
           }
+          const keyed = r.entries.get('keyed');
+          if (keyed && check?.kind === 'string' && check.value !== 'route') {
+            fail('keyed is for the check route', keyed.keySpan);
+          }
+          table.references.push({
+            check: check ? scalarText(check) : '', key: str(r, 'key', 'reference'), conditions: readConditions(r, 'with', fail, only),
+            keyed: readConditions(r, 'keyed', fail, only), code: readCode(r, 'code', 'reference', fail),
+          });
         }
       }
     }
@@ -399,7 +561,8 @@ function readKey(k: TomlTable, fail: Fail, only: Only, str: Str, strs: Strs, par
   const nameSpan = k.entries.get('name')?.value.span ?? k.span;
   const key: KeySpec = {
     name: str(k, 'name', what), types: [], items: '', values: [], pattern: str(k, 'pattern', what), min: '', max: '', above: '',
-    required: false, defaultValue: '', family: '', conditions: [], without: strs(k, 'without', what), typedBy: str(k, 'typed-by', what),
+    required: false, requiredWhen: [], defaultValue: '', family: '', conditions: [], valuesWith: [], order: '', code: '',
+    without: strs(k, 'without', what), typedBy: str(k, 'typed-by', what),
     about: str(k, 'about', what), message: str(k, 'message', what), rule: str(k, 'rule', what),
     renamed: '', example: '', owner: '', ofBase: false, tightened: false, written: [...k.entries.keys()], span: nameSpan,
   };
@@ -464,10 +627,12 @@ function readKey(k: TomlTable, fail: Fail, only: Only, str: Str, strs: Strs, par
   }
   const required = k.entries.get('required')?.value;
   if (required) {
-    if (required.kind !== 'boolean') {
-      fail('required must be true or false', required.span);
-    } else {
+    if (required.kind === 'boolean') {
       key.required = required.value;
+    } else if (required.kind === 'table' || required.kind === 'array') {
+      key.requiredWhen = readConditions(k, 'required', fail, only);
+    } else {
+      fail('required must be true, false or conditions', required.span);
     }
   }
   const def = k.entries.get('default')?.value;
@@ -481,22 +646,30 @@ function readKey(k: TomlTable, fail: Fail, only: Only, str: Str, strs: Strs, par
       fail(`family must be operation, guarantee, contract or identity, not '${key.family}'`, k.entries.get('family')!.value.span);
     }
   }
-  const w = k.entries.get('with')?.value;
-  if (w) {
-    const conditions = w.kind === 'table' ? [w] : w.kind === 'array' ? w.items : undefined;
-    if (!conditions) {
-      fail('with must be a table or a list of tables', w.span);
+  key.conditions = readConditions(k, 'with', fail, only);
+  const valuesWith = k.entries.get('values-with')?.value;
+  if (valuesWith) {
+    if (valuesWith.kind !== 'array') {
+      fail('values-with must be a list of tables', valuesWith.span);
     } else {
-      for (const c of conditions) {
-        if (c.kind !== 'table' || !c.entries.has('key')) {
-          fail('a condition of with needs key', c.span);
+      for (const e of valuesWith.items) {
+        if (e.kind !== 'table' || !e.entries.has('value') || !e.entries.has('with')) {
+          fail('each entry of values-with needs value and with', e.span);
           continue;
         }
-        only(c, 'a condition of with', ['key', 'is', 'is_not']);
-        const is = c.entries.get('is')?.value;
-        const isNot = c.entries.get('is_not')?.value;
-        key.conditions.push({ key: str(c, 'key', 'with'), ...(is ? { is: scalarText(is) } : {}), ...(isNot ? { isNot: scalarText(isNot) } : {}) });
+        only(e, 'an entry of values-with', ['value', 'with', 'code', 'message']);
+        key.valuesWith.push({
+          value: scalarText(e.entries.get('value')!.value), conditions: readConditions(e, 'with', fail, only),
+          code: readCode(e, 'code', 'values-with', fail), message: str(e, 'message', 'values-with'),
+        });
       }
+    }
+  }
+  key.code = readCode(k, 'code', what, fail);
+  if (k.entries.has('order')) {
+    key.order = str(k, 'order', what);
+    if (key.order !== 'increasing') {
+      fail(`order is "increasing", not "${key.order}"`, k.entries.get('order')!.value.span);
     }
   }
   return key;
@@ -964,9 +1137,11 @@ export function hasType(ty: string, v: TomlValue, key: KeySpec): boolean {
     case 'name': return full('[a-z0-9_-]+(\\.[a-z0-9_-]+)*', s);
     case 'key': return full('[a-z][a-z0-9_]*', s);
     case 'module': return full('[a-z_][a-z0-9_]*(\\.[a-z_][a-z0-9_]*)*', s);
-    case 'class': case 'interface': return full('[a-z_][a-z0-9_]*(\\.[a-z_][a-z0-9_]*)*\\.[A-Z][A-Za-z0-9_]*', s);
+    // a class or a function of the package may be named relative to its module: `Basket`, `store.Basket`, `web.make`
+    case 'class': return full('([a-z_][a-z0-9_]*\\.)*[A-Z][A-Za-z0-9_]*', s);
+    case 'interface': return full('[a-z_][a-z0-9_]*(\\.[a-z_][a-z0-9_]*)*\\.[A-Z][A-Za-z0-9_]*', s);
     case 'member': return full('[a-z_][a-z0-9_]*(\\.[a-z_][a-z0-9_]*)*\\.[A-Z][A-Za-z0-9_]*\\.[a-z_][A-Za-z0-9_]*', s);
-    case 'function': return full('[a-z_][a-z0-9_]*(\\.[a-z_][a-z0-9_]*)*\\.[a-z_][A-Za-z0-9_]*', s);
+    case 'function': return full('([a-z_][a-z0-9_]*\\.)*[a-z_][A-Za-z0-9_]*', s);
     case 'target': return full('(cnx|ext):[a-z0-9_-]+(\\.[a-z0-9_-]+)*', s);
     case 'published': return full('cnx:[a-z0-9_-]+(\\.[a-z0-9_-]+)*(\\.\\*)?', s);
   }
@@ -976,8 +1151,8 @@ export function hasType(ty: string, v: TomlValue, key: KeySpec): boolean {
 /** How a type is shown in a message: `a duration ("15min")`. */
 export const TYPE_SHOWN: Record<string, string> = {
   duration: 'a duration ("15min")', size: 'a size ("64M")', rate: 'a rate ("20/s")', semver: 'a version ("1.2.0")',
-  fraction: 'a fraction in ]0, 1]', class: 'a class ("<module>.<Class>")', interface: 'an interface ("<module>.<Interface>")',
-  member: 'a member ("<module>.<Interface>.<member>")', function: 'a function ("<module>.<function>")',
+  fraction: 'a fraction in ]0, 1]', class: 'a class ("<module>.<Class>", or "<Class>" of the package\'s module)', interface: 'an interface ("<module>.<Interface>")',
+  member: 'a member ("<module>.<Interface>.<member>")', function: 'a function ("<module>.<function>", or "<function>" of the package\'s module)',
   target: 'a target ("cnx:<name>" or "ext:<name>")', published: 'a published name ("cnx:<name>" or "cnx:<prefix>.*")', name: 'a published name ("media.player")', key: 'a key ("retry_limit")',
   module: 'a module name', int: 'an integer', float: 'a number', bool: 'true or false', string: 'a string',
   enum: 'one of its values', array: 'an array', value: 'a value',
@@ -1002,23 +1177,59 @@ class Walk {
   readonly findings: Finding[] = [];
   /** Only a base schema applies to the file: an unknown table or key is a warning, not an error. */
   lenient = false;
-  constructor(readonly kind: string, readonly schemas: Schema[]) {}
+  /** The tables that hold the one checked, the closest last: a condition's `../<key>`, a route's interfaces. */
+  readonly parents: TomlTable[] = [];
+  /** The element of an array table being checked, as the messages name it (`[[bus.actor]] name = "cart"`), and the length of its path; '' outside one. */
+  label = '';
+  labelDepth = 0;
+  /** `unique`: the offset of each value already seen, by `<table path>\t<value>`. */
+  readonly seen = new Map<string, number>();
+  constructor(readonly kind: string, readonly schemas: Schema[], readonly manifest: TomlTable | undefined = undefined,
+    readonly lineOf: (offset: number) => number | undefined = () => undefined) {}
   /** A table or a key no schema describes: a warning under a base schema alone, else an error. */
-  unknown(span: Span, message: string): void {
-    this.findings.push({ message, span, error: !this.lenient });
+  unknown(span: Span, message: string, code = ''): void {
+    if (this.lenient) {
+      this.warning(span, message);
+    } else {
+      this.error(span, message, code);
+    }
   }
-  error(span: Span, message: string): void {
-    this.findings.push({ message, span, error: true });
+  /** An error; inside an element of an array table, its message follows the element's name. */
+  error(span: Span, message: string, code = ''): void {
+    this.plainError(span, this.label ? `${this.label}: ${message}` : message, code);
+  }
+  /** An error whose message names its place itself (a route, a name declared twice). */
+  plainError(span: Span, message: string, code: string): void {
+    this.findings.push({ message, span, error: true, ...(code ? { code } : {}) });
   }
   warning(span: Span, message: string): void {
     this.findings.push({ message, span, error: false });
   }
 }
 
+/** A finding as koloq writes it: `error[KAM-E102]: <message>`, `warning: <message>`. */
+export function findingText(f: Finding): string {
+  return `${f.error ? 'error' : 'warning'}${f.code ? `[${f.code}]` : ''}: ${f.message}`;
+}
+
 const withMessage = (detail: string, key: KeySpec) => key.message ? `${detail}: ${key.message}` : detail;
 
-function checkValue(w: Walk, p: string[], table: TomlTable, key: KeySpec, v: TomlValue): void {
-  const where = `${key.name} in ${shown(p)}`;
+/** The place of `p` as a message names it: `[a.b]`; inside the element of an array table, '' for the element itself, its sub-table's path for one. */
+function rel(w: Walk, p: string[]): string {
+  if (!w.label || p.length < w.labelDepth) {
+    return shown(p);
+  }
+  return p.slice(w.labelDepth).join('.');
+}
+
+/** ` in <place>`, or '' in the element itself. */
+const inPlace = (w: Walk, p: string[]) => rel(w, p) ? ` in ${rel(w, p)}` : '';
+
+/** The code of the errors of a key: its own, else its table's. */
+const keyCode = (spec: TableSpec, key: KeySpec) => key.code || spec.code;
+
+function checkValue(w: Walk, p: string[], table: TomlTable, key: KeySpec, v: TomlValue, code = ''): void {
+  const where = `${key.name}${inPlace(w, p)}`;
   let types = key.types;
   const typedBy = key.typedBy ? table.entries.get(key.typedBy)?.value : undefined;
   if (typedBy?.kind === 'string') {
@@ -1026,23 +1237,32 @@ function checkValue(w: Walk, p: string[], table: TomlTable, key: KeySpec, v: Tom
   }
   const ty = types.find(t => hasType(t, v, key));
   if (!ty) {
-    if (types.length === 1 && types[0] === 'enum' && v.kind === 'string') {
-      w.error(v.span, withMessage(`${valueText(v)} is not allowed for ${where} (${key.values.map(x => `"${x}"`).join(', ')})`, key));
+    if (types.length === 1 && types[0] === 'string' && v.kind === 'string' && key.pattern) {
+      w.error(v.span, withMessage(`${where} must match '${key.pattern}', not ${valueText(v)}`, key), code);
+    } else if (types.length === 1 && types[0] === 'enum' && v.kind === 'string') {
+      w.error(v.span, withMessage(`${valueText(v)} is not allowed for ${where} (${key.values.map(x => `"${x}"`).join(', ')})`, key), code);
     } else {
-      w.error(v.span, withMessage(`${where} is ${types.map(t => TYPE_SHOWN[t] ?? t).join(' or ')}, not ${valueText(v)}`, key));
+      w.error(v.span, withMessage(`${where} is ${types.map(t => TYPE_SHOWN[t] ?? t).join(' or ')}, not ${valueText(v)}`, key), code);
     }
     return;
   }
   if (ty === 'array' && v.kind === 'array') {
     const bad = v.items.find(i => !hasType(key.items, i, key));
     if (bad) {
-      w.error(bad.span, withMessage(`an element of ${where} is ${TYPE_SHOWN[key.items] ?? key.items}, not ${valueText(bad)}`, key));
+      w.error(bad.span, withMessage(`an element of ${where} is ${TYPE_SHOWN[key.items] ?? key.items}, not ${valueText(bad)}`, key), code);
       return;
+    }
+    if (key.order === 'increasing') {
+      const j = v.items.findIndex((x, i) => i > 0 && numberOf(x, key.items) <= numberOf(v.items[i - 1], key.items));
+      if (j > 0) {
+        w.error(v.items[j].span, withMessage(`the elements of ${where} must be strictly increasing: ${valueText(v.items[j])} follows ${valueText(v.items[j - 1])}`, key), code);
+        return;
+      }
     }
   }
   const n = numberOf(v, ty);
   if (ty === 'fraction' && (n <= 0 || n > 1)) {
-    w.error(v.span, withMessage(`${where} must be in ]0, 1], not ${valueText(v)}`, key));
+    w.error(v.span, withMessage(`${where} must be in ]0, 1], not ${valueText(v)}`, key), code);
     return;
   }
   if (['int', 'float', 'fraction', 'duration', 'size', 'rate', 'array'].includes(ty)) {
@@ -1050,32 +1270,115 @@ function checkValue(w: Walk, p: string[], table: TomlTable, key: KeySpec, v: Tom
     const max = boundValue(key.max, ty, table);
     const above = boundValue(key.above, ty, table);
     if (key.min && min >= 0 && n < min) {
-      w.error(v.span, withMessage(`${where} must be at least ${key.min}, not ${valueText(v)}`, key));
+      w.error(v.span, withMessage(`${where} must be at least ${key.min}, not ${valueText(v)}`, key), code);
     } else if (key.max && max >= 0 && n > max) {
-      w.error(v.span, withMessage(`${where} must be at most ${key.max}, not ${valueText(v)}`, key));
+      w.error(v.span, withMessage(`${where} must be at most ${key.max}, not ${valueText(v)}`, key), code);
     } else if (key.above && above >= 0 && n <= above) {
-      w.error(v.span, withMessage(`${where} must be above ${key.above}, not ${valueText(v)}`, key));
+      w.error(v.span, withMessage(`${where} must be above ${key.above}, not ${valueText(v)}`, key), code);
     }
   }
 }
 
-/** Whether the condition holds on `table`: a key not written takes its `default` when that is a value. */
-function conditionHolds(c: Condition, table: TomlTable, spec: TableSpec): boolean {
-  const v = table.entries.get(c.key)?.value;
-  let text: string;
-  if (!v) {
-    const def = spec.keys.find(k => k.name === c.key)?.defaultValue ?? '';
-    if (!def || def.startsWith('(')) {
-      return false;
+/**
+ * Whether the condition holds on `table`: a key not written takes its `default` (when the schema
+ * gives one that is a value); `../<key>` reads the table that holds this one; `manifest` reads the
+ * manifest, where `package.targets` not written is koloq's default, a program.
+ */
+function conditionHolds(w: Walk, c: Condition, table: TomlTable, spec: TableSpec): boolean {
+  let holder: TomlTable | undefined = table;
+  let name = c.key;
+  let up = 0;
+  if (c.manifest) {
+    const parts = c.manifest.split('.');
+    holder = w.manifest;
+    for (const part of parts.slice(0, -1)) {
+      const next: TomlValue | undefined = holder?.entries.get(part)?.value;
+      holder = next?.kind === 'table' ? next : undefined;
     }
-    text = def;
+    name = parts[parts.length - 1];
   } else {
-    text = v.kind === 'string' ? v.value : v.kind === 'boolean' || v.kind === 'integer' ? String(v.value) : '';
+    while (name.startsWith('../')) {
+      name = name.slice(3);
+      up++;
+    }
+    if (up > 0) {
+      if (w.parents.length < up) {
+        return !!c.absent;
+      }
+      holder = w.parents[w.parents.length - up];
+    }
   }
-  return !(c.is !== undefined && text !== c.is) && !(c.isNot !== undefined && text === c.isNot);
+  const v = holder?.entries.get(name)?.value;
+  let written = !!v;
+  let text = '';
+  let items: string[] = [];
+  if (v) {
+    if (v.kind === 'array') {
+      items = v.items.map(scalarText);
+    } else {
+      text = scalarText(v);
+    }
+  } else if (c.manifest === 'package.targets') {
+    written = true;
+    items = ['kqx'];
+  } else if (!c.manifest && up === 0) {
+    const def = spec.keys.find(k => k.name === name)?.defaultValue ?? '';
+    if (def && !def.startsWith('(')) {
+      written = true;
+      text = def;
+    }
+  }
+  if (c.absent) {
+    return !written;
+  }
+  return written && !(c.is && !c.is.includes(text)) && !(c.isNot && c.isNot.includes(text))
+    && !(c.has && !items.includes(c.has)) && !(c.hasNot && items.includes(c.hasNot));
 }
 
-const conditionShown = (c: Condition) => c.is !== undefined ? `${c.key} = "${c.is}"` : c.isNot !== undefined ? `${c.key} other than "${c.isNot}"` : c.key;
+const allHold = (w: Walk, conditions: Condition[], table: TomlTable, spec: TableSpec) => conditions.every(c => conditionHolds(w, c, table, spec));
+
+/** What a condition reads, as the messages name it: `kind`, `[mesh]`, `[package] targets`. */
+function conditionSubject(c: Condition): string {
+  if (!c.manifest) {
+    return c.key.replace(/^(\.\.\/)+/, '');
+  }
+  const parts = c.manifest.split('.');
+  return parts.length === 1 ? `[${parts[0]}]` : `[${parts.slice(0, -1).join('.')}] ${parts[parts.length - 1]}`;
+}
+
+const quotedOr = (values: string[]) => values.map(v => `"${v}"`).join(' or ');
+
+/** A condition in words, for a hover: `` `kind` = "on-demand" or "actor-pool" ``, `` `[mesh]` not written ``. */
+export function conditionShown(c: Condition): string {
+  const subject = `\`${conditionSubject(c)}\``;
+  if (c.absent) {
+    return `${subject} not written`;
+  }
+  const parts = [c.is && `${subject} = ${quotedOr(c.is)}`, c.isNot && `${subject} other than ${quotedOr(c.isNot)}`,
+    c.has && `"${c.has}" in ${subject}`, c.hasNot && `no "${c.hasNot}" in ${subject}`].filter(x => x);
+  return parts.length ? parts.join(' and ') : subject;
+}
+
+/** Why a key or a table is refused when the condition `c` does not hold. */
+function conditionFailure(c: Condition): string {
+  const subject = conditionSubject(c);
+  if (c.absent) {
+    return `is not allowed with ${subject}`;
+  }
+  if (c.hasNot) {
+    return `is not allowed with "${c.hasNot}" in ${subject}`;
+  }
+  if (c.has) {
+    return `has no effect without "${c.has}" in ${subject}`;
+  }
+  if (c.is) {
+    return `has no effect without ${subject} = ${quotedOr(c.is)}`;
+  }
+  if (c.isNot) {
+    return `has no effect without ${subject} other than ${quotedOr(c.isNot)}`;
+  }
+  return `has no effect without ${subject}`;
+}
 
 /** The keys `spec` describes, by the schema that describes them: `runtime: limit, when_full; mesh: monitor`. */
 function keysByOwner(spec: TableSpec, owner: string): string {
@@ -1087,6 +1390,9 @@ function keysByOwner(spec: TableSpec, owner: string): string {
   }
   return [...groups].map(([who, names]) => `${who}: ${names.join(', ')}`).join('; ');
 }
+
+/** The keys a table allows, for an unknown key under a schema that codes it: `name, class, kind`. */
+const allowed = (spec: TableSpec) => spec.keys.filter(k => !k.renamed && !k.name.startsWith('<')).map(k => k.name).join(', ');
 
 /**
  * Whether the schema judges the value of `key`: a key of the base is judged by the runtime's own
@@ -1110,25 +1416,43 @@ function judged(w: Walk, spec: TableSpec, key: KeySpec, table: TomlTable, v: Tom
 }
 
 function checkTable(w: Walk, p: string[], table: TomlTable, spec: TableSpec, owner: string, at: Span): void {
+  for (const c of spec.conditions) {
+    if (!conditionHolds(w, c, table, spec)) {
+      w.error(at, `${rel(w, p) || shown(p)} ${spec.message || conditionFailure(c)}`, spec.code);
+    }
+  }
+  for (const ref of spec.references) {
+    if (ref.check === 'route' && allHold(w, ref.conditions, table, spec)) {
+      checkRoute(w, table, spec, ref);
+    }
+  }
+  const unknownCode = w.schemas.find(s => s.name === owner)?.codes.unknownKey ?? '';
   // a key the author names (`<attribute>`): its name typed by `names`, its value by the key
   const named = spec.keys.find(x => x.name.startsWith('<'));
   for (const [k, e] of table.entries) {
     const child = e.value;
     const key = spec.keys.find(x => x.name === k);
-    if ((child.kind === 'table' || child.kind === 'array') && !key && walkChild(w, [...p, k], child, e.keySpan)) {
-      continue;
+    if ((child.kind === 'table' || child.kind === 'array') && !key) {
+      w.parents.push(table);
+      const walked = walkChild(w, [...p, k], child, e.keySpan);
+      w.parents.pop();
+      if (walked) {
+        continue;
+      }
     }
     if (key) {
       if (judged(w, spec, key, table, child)) {
-        checkValue(w, p, table, key, child);
+        checkValue(w, p, table, key, child, keyCode(spec, key));
       }
     } else if (named) {
       const type = spec.names[named.name.slice(1, -1)];
       if (type && !hasType(type, { kind: 'string', value: k, span: e.keySpan }, plainKey(k))) {
-        w.error(e.keySpan, `the key '${k}' of ${shown(p)} is not ${TYPE_SHOWN[type] ?? type}`);
+        w.error(e.keySpan, `the key '${k}' of ${shown(p)} is not ${TYPE_SHOWN[type] ?? type}`, keyCode(spec, named));
       } else {
-        checkValue(w, p, table, named, child);
+        checkValue(w, p, table, named, child, keyCode(spec, named));
       }
+    } else if (unknownCode) {
+      w.unknown(e.keySpan, `unknown key \`${k}\`${inPlace(w, p)}; allowed: ${allowed(spec)}`, unknownCode);
     } else {
       w.unknown(e.keySpan, `unknown key '${k}' in ${shown(p)} (${keysByOwner(spec, owner)})`);
     }
@@ -1138,36 +1462,113 @@ function checkTable(w: Walk, p: string[], table: TomlTable, spec: TableSpec, own
       // the runtime's own checks judge a key of the base
       continue;
     }
+    const code = keyCode(spec, key);
     const e = table.entries.get(key.name);
-    if (key.required && !e) {
-      w.error(at, withMessage(`${shown(p)} needs ${key.name} (${key.about})`, key));
+    const needed = key.required || (key.requiredWhen.length > 0 && allHold(w, key.requiredWhen, table, spec));
+    if (needed && !e) {
+      w.error(at, withMessage(`${rel(w, p) ? `${rel(w, p)} ` : ''}needs ${key.name} (${key.about})`, key), code);
     }
     if (!e) {
       continue;
     }
     for (const c of key.conditions) {
-      if (!conditionHolds(c, table, spec)) {
-        w.error(e.keySpan, withMessage(`${key.name} in ${shown(p)} has no effect without ${conditionShown(c)}`, key));
+      if (!conditionHolds(w, c, table, spec)) {
+        w.error(e.keySpan, withMessage(`${key.name}${inPlace(w, p)} ${conditionFailure(c)}`, key), code);
       }
     }
     for (const other of key.without) {
       if (table.entries.has(other)) {
-        w.error(e.keySpan, withMessage(`${key.name} and ${other} in ${shown(p)} are not written together`, key));
+        w.error(e.keySpan, withMessage(`${key.name} and ${other}${inPlace(w, p)} are not written together`, key), code);
+      }
+    }
+    const text = scalarText(e.value);
+    for (const vw of key.valuesWith.filter(x => x.value === text)) {
+      for (const c of vw.conditions) {
+        if (!conditionHolds(w, c, table, spec)) {
+          w.error(e.keySpan, `${key.name} = "${text}"${inPlace(w, p)} ${vw.message || conditionFailure(c)}`, vw.code || code);
+        }
       }
     }
   }
   for (const group of spec.oneOf) {
     const written = group.filter(g => table.entries.has(g));
     if (written.length > 1) {
-      w.error(at, `${written.join(' and ')} in ${shown(p)} are not written together`);
+      w.error(at, `${written.join(' and ')}${inPlace(w, p)} are not written together`, spec.code);
     }
+  }
+}
+
+/** `unique`: the element's value of the key, not already that of another element of the table. */
+function checkUnique(w: Walk, element: TomlTable, spec: TableSpec, owner: string): void {
+  const e = spec.unique ? element.entries.get(spec.unique) : undefined;
+  if (!e) {
+    return;
+  }
+  const value = scalarText(e.value);
+  const mark = `${spec.segments.join('.')}\t${value}`;
+  const first = w.seen.get(mark);
+  if (first === undefined) {
+    w.seen.set(mark, e.keySpan[0]);
+    return;
+  }
+  const line = w.lineOf(first);
+  w.plainError(e.keySpan, `the ${spec.unique} \`${value}\` is already declared ${line === undefined ? 'above' : `at line ${line}`}`,
+    w.schemas.find(s => s.name === owner)?.codes.common ?? '');
+}
+
+/** `route`: the route of an HTTP exposure, `"<METHOD> <path>"`: no parameter named twice, a member of an exposed interface, and `{key}` where `keyed` holds, never elsewhere. */
+function checkRoute(w: Walk, table: TomlTable, spec: TableSpec, ref: Reference): void {
+  const e = table.entries.get(ref.key);
+  if (e?.value.kind !== 'string') {
+    return;
+  }
+  const route = e.value.value;
+  const code = ref.code || spec.code;
+  const names: string[] = [];
+  for (let start = route.indexOf('{'); start >= 0; start = route.indexOf('{', start + 1)) {
+    const end = route.indexOf('}', start + 1);
+    if (end < 0) {
+      w.plainError(e.value.span, `route ${route}: a parameter is not closed by }`, code);
+      return;
+    }
+    const name = route.slice(start + 1, end);
+    if (names.includes(name)) {
+      w.plainError(e.value.span, `route ${route}: the parameter {${name}} is named twice`, code);
+    }
+    names.push(name);
+    start = end;
+  }
+  // the member the route reaches, of an interface the parent table exposes
+  const parent = w.parents[w.parents.length - 1];
+  if (parent) {
+    const exposed = [...parent.entries.values()].flatMap(x => x.value.kind === 'array' ? x.value.items : [])
+      .filter(i => i.kind === 'string').map(i => (i as { value: string }).value);
+    for (const memberKey of ['message', 'signal']) {
+      const m = table.entries.get(memberKey);
+      if (m?.value.kind === 'string') {
+        const parts = m.value.value.split('.');
+        if (parts.length > 1 && !exposed.includes(parts.slice(0, -1).join('.'))) {
+          w.plainError(m.value.span, `route ${route}: ${memberKey} ${m.value.value} is not of an interface the name exposes`, code);
+        }
+      }
+    }
+  }
+  if (ref.keyed.length === 0) {
+    return;
+  }
+  const keyed = allHold(w, ref.keyed, table, spec);
+  if (keyed && !names.includes('key')) {
+    const under = ref.keyed.filter(c => c.is).map(c => `${conditionSubject(c)} = ${quotedOr(c.is!)}`).join(' and ');
+    w.plainError(e.value.span, `route ${route}: the path needs {key}, the actor's key, under ${under}`, code);
+  } else if (!keyed && names.includes('key')) {
+    w.plainError(e.value.span, `route ${route}: {key} is refused: the URL of this name carries no actor's key`, code);
   }
 }
 
 /** A key with nothing but a name, to type a name the author writes. */
 function plainKey(name: string): KeySpec {
-  return { name, types: [], items: '', values: [], pattern: '', min: '', max: '', above: '', required: false, defaultValue: '', family: '',
-    conditions: [], without: [], typedBy: '', about: '', message: '', rule: '', renamed: '', example: '', owner: '', ofBase: false,
+  return { name, types: [], items: '', values: [], pattern: '', min: '', max: '', above: '', required: false, requiredWhen: [], defaultValue: '', family: '',
+    conditions: [], valuesWith: [], order: '', code: '', without: [], typedBy: '', about: '', message: '', rule: '', renamed: '', example: '', owner: '', ofBase: false,
     tightened: false, written: [], span: [0, 0] };
 }
 
@@ -1182,9 +1583,9 @@ function checkSegments(w: Walk, p: string[], spec: TableSpec, at: Span): void {
   const type = spec.names[name];
   const pattern = spec.namesPatterns[name] ?? '';
   if (type && !hasType(type, { kind: 'string', value: p[i], span: at }, plainKey(p[i]))) {
-    w.error(at, `the name '${p[i]}' in ${shown(p)} is not ${TYPE_SHOWN[type] ?? type}`);
+    w.error(at, `the name '${p[i]}' in ${shown(p)} is not ${TYPE_SHOWN[type] ?? type}`, spec.code);
   } else if (type && pattern && !full(pattern, p[i])) {
-    w.error(at, `the name '${p[i]}' in ${shown(p)} does not match '${pattern}'`);
+    w.error(at, `the name '${p[i]}' in ${shown(p)} does not match '${pattern}'`, spec.code);
   }
 }
 
@@ -1195,7 +1596,15 @@ function walkChild(w: Walk, p: string[], value: TomlValue, at: Span): boolean {
     if (found.table.repeated && value.kind === 'array') {
       for (const item of value.items) {
         if (item.kind === 'table') {
-          checkTable(w, p, item, found.table, found.owner, at);
+          checkUnique(w, item, found.table, found.owner);
+          const [label, depth] = [w.label, w.labelDepth];
+          const unique = found.table.unique ? item.entries.get(found.table.unique)?.value : undefined;
+          if (found.table.unique) {
+            w.label = `[${shown(p)}]${unique?.kind === 'string' ? ` ${found.table.unique} = "${unique.value}"` : ''}`;
+            w.labelDepth = p.length;
+          }
+          checkTable(w, p, item, found.table, found.owner, item.span);
+          [w.label, w.labelDepth] = [label, depth];
         }
       }
       return true;
@@ -1209,12 +1618,18 @@ function walkChild(w: Walk, p: string[], value: TomlValue, at: Span): boolean {
   if (value.kind === 'table' && w.schemas.some(s => s.tables.some(t => t.file === w.kind && prefixMatches(t.segments, p)))) {
     for (const [k, e] of value.entries) {
       if (!walkChild(w, [...p, k], e.value, e.keySpan)) {
-        w.unknown(e.keySpan, `unknown table ${shown([...p, k])} (${suggestion(w.schemas, w.kind, [...p, k])})`);
+        w.unknown(e.keySpan, `unknown table ${shown([...p, k])} (${suggestion(w.schemas, w.kind, [...p, k])})`, unknownTableCode(w, [...p, k]));
       }
     }
     return true;
   }
   return false;
+}
+
+/** The code of an unknown table: that of the first schema that applies and names one. */
+function unknownTableCode(w: Walk, p: string[]): string {
+  return w.schemas.find(s => s.codes.unknownTable
+    && (p.length === 1 || s.tables.some(t => t.file === w.kind && t.segments.length > 0 && matches(t.segments[0], p[0]))))?.codes.unknownTable ?? '';
 }
 
 /** Two names one edit apart. */
@@ -1283,7 +1698,7 @@ function suggestion(schemas: Schema[], kind: string, p: string[]): string {
  * concern (left to this check), and whether a base schema applied (its checks replace the format's hints).
  */
 export function checkFile(kind: string, root: TomlTable, known: string[], schemas: Schema[], manifest: TomlTable | undefined, imports: string[] = [], dir?: string,
-  hasRuntime = manifest ? hasRuntimeDir(manifest, dir) : false): { findings: Finding[]; handled: Set<string>; based: boolean } {
+  hasRuntime = manifest ? hasRuntimeDir(manifest, dir) : false, text?: string): { findings: Finding[]; handled: Set<string>; based: boolean } {
   const handled = new Set<string>();
   const apply = manifest ? applying(schemas, manifest, imports, dir, hasRuntime) : [];
   const others = schemas.filter(s => !s.isBase && !apply.some(a => a.name === s.name));
@@ -1291,11 +1706,17 @@ export function checkFile(kind: string, root: TomlTable, known: string[], schema
     || apply.some(s => (!s.aloneOnly && !s.isBase) || (s.isBase && kind === 'descriptor'));
   const extended = apply.some(s => s.extendsName && !s.aloneOnly);
   const why = `the package declares none of ${others.flatMap(s => s.appliesTables.map(t => `[${t}]`)).join(', ')}`;
-  const w = new Walk(kind, apply);
+  const w = new Walk(kind, apply, manifest, lineIn(text));
   w.lenient = kind === 'descriptor' && !extended;
   for (const [k, e] of root.entries) {
     if (known.includes(k)) {
-      // a table koloq knows: its own checks judge it
+      // a table koloq knows: its own checks judge it; a schema may say where it is allowed
+      const found = describedTable(apply, kind, [k]);
+      for (const c of found?.table.conditions ?? []) {
+        if (!conditionHolds(w, c, e.value.kind === 'table' ? e.value : { kind: 'table', entries: new Map(), span: e.keySpan, inline: false }, found!.table)) {
+          w.error(e.keySpan, `${shown([k])} ${found!.table.message || conditionFailure(c)}`, found!.table.code);
+        }
+      }
       continue;
     }
     if (apply.length > 0 && walkChild(w, [k], e.value, e.keySpan)) {
@@ -1306,7 +1727,7 @@ export function checkFile(kind: string, root: TomlTable, known: string[], schema
       w.warning(e.keySpan, `${shown([k])} has no effect: ${why}`);
       handled.add(k);
     } else if (strict) {
-      w.unknown(e.keySpan, `unknown table ${shown([k])} (${suggestion(apply, kind, [k])})`);
+      w.unknown(e.keySpan, `unknown table ${shown([k])} (${suggestion(apply, kind, [k])})`, unknownTableCode(w, [k]));
       handled.add(k);
     }
   }
@@ -1319,7 +1740,7 @@ export function checkFile(kind: string, root: TomlTable, known: string[], schema
  * `[applies] files` names its kind, which apply to it alone (its presence suffices). Every
  * table of the file must be described. Undefined when no schema governs a file at `relative`.
  */
-export function checkGovernedFile(relative: string, root: TomlTable, schemas: Schema[], owner: { root: TomlTable; dir: string }): Finding[] | undefined {
+export function checkGovernedFile(relative: string, root: TomlTable, schemas: Schema[], owner: { root: TomlTable; dir: string }, text?: string): Finding[] | undefined {
   const apply = applying(schemas, owner.root, importsOf(owner.dir, sourceDirOf(owner.root)), owner.dir);
   const governing: Schema[] = [];
   let kind = '';
@@ -1333,13 +1754,18 @@ export function checkGovernedFile(relative: string, root: TomlTable, schemas: Sc
   if (governing.length === 0) {
     return undefined;
   }
-  const w = new Walk(kind, governing);
+  const w = new Walk(kind, governing, owner.root, lineIn(text));
   for (const [k, e] of root.entries) {
     if (!walkChild(w, [k], e.value, e.keySpan)) {
-      w.unknown(e.keySpan, `unknown table ${shown([k])} (${suggestion(governing, kind, [k])})`);
+      w.unknown(e.keySpan, `unknown table ${shown([k])} (${suggestion(governing, kind, [k])})`, unknownTableCode(w, [k]));
     }
   }
   return w.findings;
+}
+
+/** The line (from 1) of an offset of `text`, for a message that names another line; undefined without the text. */
+function lineIn(text: string | undefined): (offset: number) => number | undefined {
+  return offset => text === undefined ? undefined : text.slice(0, offset).split('\n').length;
 }
 
 /** The manifest of the package a file at `file` belongs to: the nearest `koloq.toml` above it, parsed, and its directory. */

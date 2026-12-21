@@ -251,6 +251,14 @@ export const SECTIONS: SectionSpec[] = [
     ],
     snippet: '[workspace]\nmembers = ["${1:*}"]\n$0',
   },
+  {
+    name: 'application', unknownKeys: 'error', virtual: true,
+    doc: 'The application the workspace makes (Actor Mesh annex A.1): read at the root of a workspace only, beside `[workspace]`; its members that have a program are its packages.',
+    keys: [
+      { name: 'name', kind: 'string', required: true, doc: 'The application\'s name, one segment of a published name: a lowercase ASCII letter, then lowercase letters, digits, `_` and `-`.', insert: '"$1"' },
+    ],
+    snippet: '[application]\nname = "$1"\n$0',
+  },
 ];
 
 /** Tables koloq refuses outright, with why. */

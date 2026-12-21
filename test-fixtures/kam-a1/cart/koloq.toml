@@ -1,0 +1,62 @@
+# cart/koloq.toml
+[package]
+name    = "cart"                       # le paquet est le module cart
+version = "1.5.0"
+targets = ["kqd"]
+schemas = true                         # exigé d'un paquet Actor Mesh par la politique (NC-D556)
+
+[toolchain]
+required = ">=1.0.0"
+
+[dependencies]
+cart_api  = "1.2"                      # le contrat
+mesh = "1.0"
+
+[mesh]                                 # demande le mode Actor Mesh
+capabilities = [
+    "service:database:orders:rw",
+    "service:http:*.partner.com",
+]
+
+[[bus.actor]]                          # kam:cart/<clé>
+name  = "cart"
+class = "store.Basket"                 # la classe Basket du sous-module cart.store
+kind  = "on-demand"
+expose.jsonrpc = ["cart_api.CartApi"]
+expose.http = [
+    { route = "POST /carts/{key}/items", message = "cart_api.CartApi.add", status = 201 },
+    { route = "GET /carts/{key}", message = "cart_api.CartApi.total", errors = { "cart_api.EmptyCartException" = 409 } },
+]
+
+[[bus.actor]]                          # un acteur privé, joignable par sa référence seule
+name  = "session"
+class = "store.Session"
+kind  = "private"
+
+[[config]]
+name        = "max_items"
+description = "the most lines a cart accepts"
+type        = "int"
+default     = 200
+
+[[config]]
+name        = "partner_url"
+description = "the partner's API, a sandbox in a test space"
+type        = "string"
+required    = true
+
+[log]
+level = "error"                        # relève le seuil ; jamais plus bas que "warn"
+
+[[telemetry.metric]]
+name   = "orders_total"
+kind   = "counter"
+help   = "validated orders"
+labels = ["outcome"]
+
+[[telemetry.metric]]
+name    = "checkout_latency"
+kind    = "histogram"
+help    = "time to validate an order"
+unit    = "ms"
+buckets = [5, 20, 100, 500, 2000]

@@ -4,7 +4,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { resolveToolchain } from '../build/resolver';
 import {
-  APPLIES_KEYS, describedTable, FAMILIES, FILE_KEYS, KEY_KEYS, KeySpec, MANIFEST_TABLES, REFERENCES, schemaProblems, shippedSchemas,
+  APPLIES_KEYS, conditionShown, describedTable, FAMILIES, FILE_KEYS, KEY_KEYS, KeySpec, MANIFEST_TABLES, REFERENCES, schemaProblems, shippedSchemas,
   TABLE_KEYS, TableSpec, TOP_KEYS, TYPE_SHOWN, TYPES, applying, checkGovernedFile, hasRuntimeDir, importsOf, manifestOf, sourceDirOf,
 } from './extschema';
 import { parseToml } from './toml';
@@ -27,7 +27,8 @@ const KEY_DOCS: Record<string, Record<string, string>> = {
     tables: 'The schema applies to a package whose manifest has one of these top-level tables.',
     modules: 'The schema applies to a package that imports one of these modules.',
     alone: 'Tables the schema describes that are read even when it does not apply.',
-    'published-as': 'The manifest\'s table that publishes a class under a kind, for `for`: `{ table = "bus.actors.<name>", class = "class", kind = "kind" }`.',
+    'published-as': 'The manifest\'s table that publishes a class under a kind, for `for`: `{ table = "bus.actor", class = "class", kind = "kind" }`; an array table, each element a name.',
+    codes: 'The codes of the errors no table names: `{ unknown-table = "KAM-E001", unknown-key = "KAM-E002", common = "KAM-E121" }`, shown `error[KAM-E001]`.',
     files: 'Kinds of `[[file]]`: the presence of such a file applies the schema to that file alone (`["security"]`).',
   },
   file: {
@@ -45,7 +46,11 @@ const KEY_DOCS: Record<string, Record<string, string>> = {
     about: 'What the table is for. Required; shown on hover in the file it describes.',
     rule: 'The rule the table carries, in words.',
     'one-of': 'Groups of keys of which one at most is written: `[["keep_images", "keep_for"]]`.',
-    reference: `Named checks on the table's references: \`[{ check = "…" }]\`, ${REFERENCES.map(r => `\`${r}\``).join(', ')}.`,
+    reference: `Named checks on the table's references: \`[{ check = "…" }]\`, ${REFERENCES.map(r => `\`${r}\``).join(', ')}; \`with\` makes one only where its conditions hold, \`code\` gives its errors a code; \`keyed\` (of \`route\`): where its conditions hold, \`{key}\` is required in the route, elsewhere refused.`,
+    with: 'Conditions without which the table is refused: `{ manifest = "mesh", written = false }`, `{ key = "../kind", is_not = "private" }`. On a table of koloq\'s manifest, the only thing a schema says of it.',
+    message: 'What the error says when a condition of `with` does not hold, instead of the condition.',
+    unique: 'For an array table: the key two elements never share (`"name"`); the messages name an element by it (`[[bus.actor]] name = "cart"`).',
+    code: 'The code of the table\'s errors (`"KAM-E102"`), shown `error[KAM-E102]`; a key or a reference may give its own.',
     key: 'The table\'s keys, `[[table.key]]`.',
   },
   'table.key': {
@@ -57,11 +62,14 @@ const KEY_DOCS: Record<string, Record<string, string>> = {
     min: 'A lower bound, included: a number, a duration, a size, a rate, or `key:<name>` for another key of the table.',
     max: 'An upper bound, included: a number, a duration, a size, a rate, or `key:<name>`.',
     above: 'A lower bound, excluded.',
-    required: '`true`: the table must write the key.',
+    required: '`true`: the table must write the key; or conditions, as `with`, where it must.',
     default: 'Its default, shown, never applied.',
     family: `What the key is about: ${FAMILIES.map(f => `\`${f}\``).join(', ')}.`,
     stronger: 'Its values, from the weakest to the strongest.',
-    with: 'A condition, or a list of them, without which the key has no effect: `{ key = "mode", is = "safe" }`, `is_not`, or `key` alone.',
+    with: 'A condition, or a list of them, without which the key has no effect: `{ key = "mode", is = "safe" }`; `key` (`../<key>` for the table that holds it) or `manifest = "<table>[.<key>]"`, with `is` or `is_not` (a value or a list), `has` or `has_not` (in an array), or `written = false`.',
+    'values-with': 'Values allowed only where conditions hold: `[{ value = "private", with = { manifest = "mesh" }, code = "…", message = "…" }]`.',
+    order: '`"increasing"`: the elements of the array, each above the one before.',
+    code: 'The code of the key\'s errors (`"KAM-E105"`), instead of its table\'s.',
     without: 'Keys it is not written with.',
     'typed-by': 'Another key of the table whose value gives this key\'s type (`value`).',
     about: 'What the key means. Required; shown on hover and in the message of a missing required key.',
@@ -174,12 +182,17 @@ export function describedKeyDoc(key: KeySpec, owner: string): string {
   }
   if (key.required) {
     parts.push('Required.');
+  } else if (key.requiredWhen.length) {
+    parts.push(`Required with ${key.requiredWhen.map(conditionShown).join(' and ')}.`);
   }
   if (key.default !== undefined) {
     parts.push(`Default: \`${key.default}\`.`);
   }
   if (key.conditions.length) {
-    parts.push(`Has no effect without ${key.conditions.map(c => c.is !== undefined ? `\`${c.key} = "${c.is}"\`` : c.isNot !== undefined ? `\`${c.key}\` other than \`"${c.isNot}"\`` : `\`${c.key}\``).join(' and ')}.`);
+    parts.push(`Has no effect without ${key.conditions.map(conditionShown).join(' and ')}.`);
+  }
+  for (const vw of key.valuesWith) {
+    parts.push(`\`"${vw.value}"\` only with ${vw.conditions.map(conditionShown).join(' and ')}.`);
   }
   if (key.without.length) {
     parts.push(`Not written with ${key.without.map(w => `\`${w}\``).join(', ')}.`);
@@ -257,11 +270,14 @@ function governedProblems(document: vscode.TextDocument): vscode.Diagnostic[] {
     return [];
   }
   const relative = path.relative(owner.dir, document.uri.fsPath).split(path.sep).join('/');
-  const findings = checkGovernedFile(relative, parseToml(document.getText()).root, schemas, owner) ?? [];
+  const findings = checkGovernedFile(relative, parseToml(document.getText()).root, schemas, owner, document.getText()) ?? [];
   return findings.map(f => {
     const d = new vscode.Diagnostic(new vscode.Range(document.positionAt(f.span[0]), document.positionAt(f.span[1])), f.message,
       f.error ? vscode.DiagnosticSeverity.Error : vscode.DiagnosticSeverity.Warning);
     d.source = 'configuration schema';
+    if (f.code) {
+      d.code = f.code;
+    }
     return d;
   });
 }

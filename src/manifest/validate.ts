@@ -19,6 +19,8 @@ export interface Problem {
   message: string;
   span: Span;
   severity: Severity;
+  /** The code a configuration schema gives the error (`KAM-E102`), shown as the diagnostic's code. */
+  code?: string;
 }
 
 const NAME = /^[a-z0-9][a-z0-9_-]*$/;
@@ -66,6 +68,14 @@ class Checker {
     }
     for (const entry of root.entries.values()) {
       this.section(entry, virtual);
+    }
+    const application = root.entries.get('application');
+    if (application && !workspace) {
+      this.error('[application] is not allowed in a package that is not the root of a workspace', application.keySpan);
+    }
+    const appName = application?.value.kind === 'table' ? application.value.entries.get('name')?.value : undefined;
+    if (appName?.kind === 'string' && !/^[a-z][a-z0-9_-]*$/.test(appName.value)) {
+      this.error(`[application].name is one segment of a published name: a lowercase ASCII letter, then lowercase letters, digits, _ and -, got "${appName.value}"`, appName.span);
     }
     if (pkg && pkg.value.kind === 'table') {
       this.packageRules(pkg.value);

@@ -660,6 +660,30 @@ not know (`src/manifest/extschema.ts`, `extschemaEditor.ts`):
   reads their form (a `reference` a table: `check`, `key`, `kind`, `of`, `signature`;
   `[applies] published-as`: `table`, `class`, `kind`).
 
+**The schema format of D55 (koloq T393, KAM annex A.1).** The editor reads and checks, as
+`koloq` does (`pkg/extschema/schema.kq`, `check.kq`):
+- **codes**: `code` on a `[[table]]`, a `[[table.key]]`, a `reference` or an entry of
+  `values-with`, and `[applies] codes` (`unknown-table`, `unknown-key`, `common`), each
+  `<PREFIX>-<letter><digits>`. An error that has one shows it as the diagnostic's code
+  (`KAM-E102`, beside the source in the Problems view and the hover), its message `koloq`'s;
+- **`unique`** on an array table: an element whose key repeats another's is refused (the
+  name `cart` is already declared at line 9, the `common` code), and the messages of an
+  element name it: `[[bus.actor]] name = "cart": …`;
+- **conditions** (`with`, `required`, `values-with`, a reference's `with` and `keyed`): `key`
+  (`../<key>` for the table that holds it) or `manifest = "<table>[.<key>]"` (`package.targets`
+  not written is a program), with `is` and `is_not` a value or a list, `has` and `has_not` in
+  an array, or `written = false`; `required` as conditions; `values-with`, a value allowed only
+  where its conditions hold; `with` and `message` on a table, and on a table of `koloq`'s
+  manifest (`[env]`), which a schema describes by them alone;
+- **`route`**, the one named check made before compiling: a parameter named twice, a member of
+  an interface the name does not expose, `{key}` required where `keyed` holds and refused
+  elsewhere; `order = "increasing"`; `published-as` on an array table; the types `class` and
+  `function` named relative to the package's module (`store.Basket`, `make`).
+
+`[application]` (`name`) is a table of `koloq.toml`, at the root of a workspace only.
+`test-fixtures/kam-a1` holds the examples of A.1 section 5: they give no diagnostic but
+`acme.converter`'s name, which `koloq` refuses too (2.2: no `.` in a package name).
+
 ### 9.2 quater KQA files (0.9.0; the frame-slot VM's)
 
 `.kqa`, the Koloq assembly, is a language of this extension (`src/kqa/`, merged from

@@ -65,10 +65,10 @@ export function manifestProblems(text: string, stdLib = resolveToolchain().stdLi
     return problems;
   }
   const root = parseToml(text).root;
-  const { findings, handled } = checkFile('manifest', root, MANIFEST_TABLES, schemas, root, importsOf(dir, sourceDirOf(root)), dir);
+  const { findings, handled } = checkFile('manifest', root, MANIFEST_TABLES, schemas, root, importsOf(dir, sourceDirOf(root)), dir, undefined, text);
   return [
     ...problems.filter(p => ![...handled].some(t => p.message === `[${t}] is not a table of koloq.toml: koloq ignores it` || p.message === `'${t}' is not a table of koloq.toml: koloq ignores it`)),
-    ...findings.map(f => ({ message: f.message, span: f.span, severity: f.error ? 'error' as const : 'warning' as const })),
+    ...findings.map(f => ({ message: f.message, span: f.span, severity: f.error ? 'error' as const : 'warning' as const, ...(f.code ? { code: f.code } : {}) })),
   ];
 }
 
@@ -82,6 +82,9 @@ function toDiagnostics(document: vscode.TextDocument): vscode.Diagnostic[] {
       : p.severity === 'warning' ? vscode.DiagnosticSeverity.Warning : vscode.DiagnosticSeverity.Information;
     const d = new vscode.Diagnostic(range, p.message, severity);
     d.source = 'koloq.toml';
+    if (p.code) {
+      d.code = p.code;
+    }
     return d;
   });
 }

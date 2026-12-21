@@ -1,0 +1,6 @@
+# forge/koloq.toml : la racine du workspace
+[workspace]
+members = ["builder", "web", "contract"]    # contract (forge_api), une bibliothèque de contrat, n'a pas de programme
+
+[application]
+name = "forge"                              # ses paquets : forge_builder et forge_web, qui ont un programme

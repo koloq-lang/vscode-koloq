@@ -25,7 +25,7 @@ export const TYPES = ['bool', 'int', 'float', 'fraction', 'string', 'enum', 'dur
 
 /** The named checks a table may ask (`reference`), a closed list. */
 export const REFERENCES = ['class-in-package', 'one-name-per-class', 'member-of-implemented', 'member-of-dependency',
-  'function-of-package', 'subset-of', 'route'];
+  'function-of-package', 'subset-of', 'route', 'implemented-interface'];
 
 /** The families a key may belong to. */
 export const FAMILIES = ['operation', 'guarantee', 'contract', 'identity'];
@@ -76,7 +76,7 @@ export interface Condition {
 /** A value of a key allowed only where conditions hold (`values-with`). */
 export interface ValueWith { value: string; conditions: Condition[]; code: string; message: string }
 
-/** A named check of a table (`reference`); the extension makes `route` only, the others need the code. */
+/** A named check of a table (`reference`); the extension makes `route` only, the others (`implemented-interface` too) need the code. */
 export interface Reference { check: string; key: string; conditions: Condition[]; keyed: Condition[]; code: string }
 
 export interface KeySpec {
@@ -1182,6 +1182,10 @@ class Walk {
   /** The element of an array table being checked, as the messages name it (`[[bus.actor]] name = "cart"`), and the length of its path; '' outside one. */
   label = '';
   labelDepth = 0;
+  /** The length of the path of the element of an array table being checked; 0 outside one. */
+  elementDepth = 0;
+  /** The file's lines, to tell a table declared by a header from one by dotted keys or inline (A.1 § 1.7); empty without the text. */
+  lines: string[] = [];
   /** `unique`: the offset of each value already seen, by `<table path>\t<value>`. */
   readonly seen = new Map<string, number>();
   constructor(readonly kind: string, readonly schemas: Schema[], readonly manifest: TomlTable | undefined = undefined,
@@ -1596,20 +1600,23 @@ function walkChild(w: Walk, p: string[], value: TomlValue, at: Span): boolean {
     if (found.table.repeated && value.kind === 'array') {
       for (const item of value.items) {
         if (item.kind === 'table') {
+          checkHeader(w, p, item.span, true, found.owner);
           checkUnique(w, item, found.table, found.owner);
-          const [label, depth] = [w.label, w.labelDepth];
+          const [label, depth, elementDepth] = [w.label, w.labelDepth, w.elementDepth];
           const unique = found.table.unique ? item.entries.get(found.table.unique)?.value : undefined;
           if (found.table.unique) {
             w.label = `[${shown(p)}]${unique?.kind === 'string' ? ` ${found.table.unique} = "${unique.value}"` : ''}`;
             w.labelDepth = p.length;
           }
+          w.elementDepth = p.length;
           checkTable(w, p, item, found.table, found.owner, item.span);
-          [w.label, w.labelDepth] = [label, depth];
+          [w.label, w.labelDepth, w.elementDepth] = [label, depth, elementDepth];
         }
       }
       return true;
     }
     if (value.kind === 'table') {
+      checkHeader(w, p, value.span, false, found.owner);
       checkTable(w, p, value, found.table, found.owner, at);
       return true;
     }
@@ -1624,6 +1631,37 @@ function walkChild(w: Walk, p: string[], value: TomlValue, at: Span): boolean {
     return true;
   }
   return false;
+}
+
+/**
+ * Whether the table at `offset` is declared by a header (`[a.b]`, `[[a.b]]`, spaces before it
+ * allowed), as koloq tells it: by its line, which a header begins with `[`; a table declared by
+ * dotted keys or inline begins at a key, never at `[`.
+ */
+function isHeader(w: Walk, offset: number): boolean {
+  const line = w.lineOf(offset);
+  return line !== undefined && line > 0 && line <= w.lines.length && w.lines[line - 1].trim().startsWith('[');
+}
+
+/**
+ * The common rules of a schema's TOML files on a table its header declares (Actor Mesh annex A.1
+ * § 1.7, rules 17 and 18): two levels at most, and no sub-table under an element of an array
+ * table: what details an element is written as dotted keys or inline values. The manifest only:
+ * the descriptors and security.toml keep the forms their schemas give; a schema without a code
+ * for its common rules (koloq's own) keeps TOML's forms.
+ */
+function checkHeader(w: Walk, p: string[], span: Span, repeated: boolean, owner: string): void {
+  const code = w.schemas.find(s => s.name === owner)?.codes.common ?? '';
+  if (w.kind !== 'manifest' || !code || !isHeader(w, span[0])) {
+    return;
+  }
+  const place = repeated ? `[${shown(p)}]` : shown(p);
+  if (w.elementDepth > 0 && p.length > w.elementDepth) {
+    w.plainError(span, `${place}: an element of [${shown(p.slice(0, w.elementDepth))}] has no sub-table: `
+      + `write ${p.slice(w.elementDepth).join('.')}.<key> = … in the element, or an inline value`, code);
+  } else if (p.length > 2) {
+    w.plainError(span, `${place}: a header has two levels at most: write the rest as dotted keys of ${shown(p.slice(0, 2))}`, code);
+  }
 }
 
 /** The code of an unknown table: that of the first schema that applies and names one. */
@@ -1707,6 +1745,7 @@ export function checkFile(kind: string, root: TomlTable, known: string[], schema
   const extended = apply.some(s => s.extendsName && !s.aloneOnly);
   const why = `the package declares none of ${others.flatMap(s => s.appliesTables.map(t => `[${t}]`)).join(', ')}`;
   const w = new Walk(kind, apply, manifest, lineIn(text));
+  w.lines = text?.split('\n') ?? [];
   w.lenient = kind === 'descriptor' && !extended;
   for (const [k, e] of root.entries) {
     if (known.includes(k)) {
@@ -1755,6 +1794,7 @@ export function checkGovernedFile(relative: string, root: TomlTable, schemas: Sc
     return undefined;
   }
   const w = new Walk(kind, governing, owner.root, lineIn(text));
+  w.lines = text?.split('\n') ?? [];
   for (const [k, e] of root.entries) {
     if (!walkChild(w, [k], e.value, e.keySpan)) {
       w.unknown(e.keySpan, `unknown table ${shown([k])} (${suggestion(governing, kind, [k])})`, unknownTableCode(w, [k]));

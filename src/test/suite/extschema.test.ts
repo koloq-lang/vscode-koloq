@@ -74,7 +74,7 @@ suite('configuration schemas', () => {
       'the key a is an array: items gives the type of its elements @ "a"',
       'the key a of [demo.<who>] is described twice @ "a"',
       'a [[table]] needs file, path, about and its [[table.key]] @ [[table]]',
-      'unknown check "nope" (class-in-package, one-name-per-class, member-of-implemented, member-of-dependency, function-of-package, subset-of, route) @ "nope"',
+      'unknown check "nope" (class-in-package, one-name-per-class, member-of-implemented, member-of-dependency, function-of-package, subset-of, route, implemented-interface) @ "nope"',
     ]);
   });
 
@@ -398,6 +398,27 @@ suite('configuration schemas', () => {
     has(out, 'error[KAM-E121]: koloq.toml:14: the name `cart` is already declared at line 9');
     has(out, 'error[KAM-E002]: koloq.toml:17: [[bus.actor]] name = "cart": unknown key `kinds`; allowed: name, class, kind, factory, handover, prepare, handover_parallel');
     has(out, 'error[KAM-E001]: koloq.toml:19: unknown table [bus.actors] (mesh: did you mean [bus.actor]?)');
+  });
+
+  test('the common rules on headers (A.1 § 1.7, rules 17 and 18), as koloq refuses them', () => {
+    const problems = (text: string) => manifestProblems(text, MESH_STD()).filter(p => p.code)
+      .map(p => `error[${p.code}]: koloq.toml:${text.slice(0, p.span[0]).split('\n').length}: ${p.message}`);
+    const nomads = (rest: string) => problems('[package]\nname = "cart"\nversion = "0.1.0"\ntargets = ["kqd"]\n\n[mesh]\n\n' + rest);
+    // koloq's test_the_common_rules_on_headers: what details an element is written as dotted keys or inline
+    const name = '[[bus.actor]]\nname = "one"\nclass = "One"\nkind = "single"\n';
+    assert.deepStrictEqual(nomads(name + 'expose.jsonrpc = ["api.Api"]\n'), []);
+    assert.deepStrictEqual(nomads(name + 'expose = { jsonrpc = ["api.Api"] }\n'), []);
+    assert.deepStrictEqual(nomads(name + 'expose.http = [{ route = "GET /one", message = "api.Api.get" }]\nexpose.jsonrpc = ["api.Api"]\n'), []);
+    assert.deepStrictEqual(nomads(name + '\n  [bus.actor.expose]   # what it exposes\njsonrpc = ["api.Api"]\n'), [
+      'error[KAM-E121]: koloq.toml:13: [bus.actor.expose]: an element of [[bus.actor]] has no sub-table: write expose.<key> = … in the element, or an inline value',
+    ]);
+    assert.deepStrictEqual(nomads(name + 'expose.jsonrpc = ["api.Api"]\n\n[[bus.actor.expose.http]] # a route\nroute = "GET /one"\nmessage = "api.Api.get"\n'), [
+      'error[KAM-E121]: koloq.toml:14: [[bus.actor.expose.http]]: an element of [[bus.actor]] has no sub-table: write expose.http.<key> = … in the element, or an inline value',
+    ]);
+    // implemented-interface (A.1 § 6.1 rule 5) is read; it needs the code, which the extension has not
+    const mesh = readSchema(fs.readFileSync(koloqTree('std/policy/mesh.schema.toml'), 'utf8'), 'mesh.schema.toml');
+    assert.deepStrictEqual(mesh.problems.map(p => p.message), []);
+    assert.ok(mesh.schema!.tables.some(t => t.references.some(r => r.check === 'implemented-interface')));
   });
 
   test('a diagnostic shows the code of its error', async () => {

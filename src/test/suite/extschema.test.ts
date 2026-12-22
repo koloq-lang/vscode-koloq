@@ -74,7 +74,7 @@ suite('configuration schemas', () => {
       'the key a is an array: items gives the type of its elements @ "a"',
       'the key a of [demo.<who>] is described twice @ "a"',
       'a [[table]] needs file, path, about and its [[table.key]] @ [[table]]',
-      'unknown check "nope" (class-in-package, one-name-per-class, member-of-implemented, member-of-dependency, function-of-package, subset-of, route, implemented-interface) @ "nope"',
+      'unknown check "nope" (class-in-package, one-name-per-class, member-of-implemented, member-of-dependency, function-of-package, subset-of, route, implemented-interface, published-by-package, interface-of-package) @ "nope"',
     ]);
   });
 
@@ -134,11 +134,11 @@ suite('configuration schemas', () => {
     const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kq-security-')));
     try {
       const owner = { root: parseToml('[package]\nname = "cart_api"\n').root, dir };
-      const security = '[access.name."cnx:billing.*"]\ncallers = ["a"]\n[access.name."ext:stripe"]\ncallers = ["b"]\n[acess]\n';
+      const security = '[access.name."kam:billing.*"]\ncallers = ["a"]\n[access.name."ext:stripe"]\ncallers = ["b"]\n[acess]\n';
       assert.strictEqual(checkGovernedFile('security.toml', parseToml(security).root, [forms], owner), undefined);
       fs.writeFileSync(path.join(dir, 'security.toml'), security);
       assert.deepStrictEqual((checkGovernedFile('security.toml', parseToml(security).root, [forms], owner) ?? []).map(f => f.message), [
-        'the name \'ext:stripe\' in [access.name."ext:stripe"] is not a published name ("cnx:<name>" or "cnx:<prefix>.*")',
+        'the name \'ext:stripe\' in [access.name."ext:stripe"] is not a published name ("kam:<name>" or "kam:<prefix>.*")',
         "unknown table [acess] (not a table of forms's)",
       ]);
       assert.strictEqual(checkGovernedFile('other.toml', parseToml(security).root, [forms], owner), undefined);
@@ -419,6 +419,75 @@ suite('configuration schemas', () => {
     const mesh = readSchema(fs.readFileSync(koloqTree('std/policy/mesh.schema.toml'), 'utf8'), 'mesh.schema.toml');
     assert.deepStrictEqual(mesh.problems.map(p => p.message), []);
     assert.ok(mesh.schema!.tables.some(t => t.references.some(r => r.check === 'implemented-interface')));
+  });
+
+  /** The schemas of the T399 branch of koloq (2980b0d): `[[file]] needs`, `published-by-package`, `interface-of-package`. */
+  const T399_STD = path.resolve(__dirname, '../../../test-fixtures/t399-std');
+
+  test('[[file]] needs and the checks of security.toml, as koloq reads them (T399)', () => {
+    // the schemas of the T399 branch read clean
+    const schemas = ['mesh', 'runtime'].map(n => {
+      const text = fs.readFileSync(path.join(T399_STD, 'policy', `${n}.schema.toml`), 'utf8');
+      assert.deepStrictEqual(read(text, `${n}.schema.toml`), [], n);
+      return readSchema(text, `${n}.schema.toml`).schema!;
+    });
+    assert.deepStrictEqual(resolve(schemas), []);
+    assert.deepStrictEqual(schemaProblems(fs.readFileSync(path.join(T399_STD, 'policy', 'mesh.schema.toml'), 'utf8'), 'mesh.schema.toml', T399_STD), []);
+    const mesh = schemas[0];
+    assert.deepStrictEqual(mesh.files.map(f => [f.kind, f.needs.join(), f.needsCode, f.needsMessage]),
+      [['security', 'published-name,exported-interface', 'KAM-E120', 'the package publishes no name and exports no interface']]);
+    const checks = mesh.tables.filter(t => t.file === 'security').flatMap(t => t.references.map(r => `${t.segments.join('.')} ${r.check} ${r.key}${r.kind ? ` ${r.kind}` : ''} ${r.code}`));
+    assert.deepStrictEqual(checks, [
+      'access.name published-by-package target KAM-E120',
+      'access.interface interface-of-package target KAM-E120',
+      'access.member interface-of-package target member KAM-E120',
+      'inspection published-by-package name KAM-E120',
+    ]);
+    // needs: any, a non-empty list of what koloq knows, code and message; nothing else
+    const FILE = (needs: string) => ['format = 1', 'name = "demo"', '[applies]', 'tables = ["demo"]', '[[file]]', 'kind = "security"', 'path = "security.toml"', needs,
+      '[[table]]', 'file = "security"', 'path = "access"', 'about = "x"', '[[table.key]]', 'name = "a"', 'type = "int"', 'about = "a"'].join('\n') + '\n';
+    assert.deepStrictEqual(read(FILE('needs = { any = ["exported-interface"], code = "KAM-E120", message = "m" }')), []);
+    assert.deepStrictEqual(read(FILE('needs = { any = [], code = "KAM-E120", message = "m" }')), ['needs takes any (a non-empty list), message and code @ needs']);
+    assert.deepStrictEqual(read(FILE('needs = { any = ["published-name"], message = "m" }')), ['needs takes any (a non-empty list), message and code @ needs']);
+    assert.deepStrictEqual(read(FILE('needs = "published-name"')), ['needs takes any (a non-empty list), message and code @ needs']);
+    assert.deepStrictEqual(read(FILE('needs = { any = ["published-name", "own-class"], code = "KAM-E120", message = "m", when = 1 }')), [
+      "unknown key 'when' in needs (any, code, message) @ when",
+      'needs any: unknown "own-class" (published-name, exported-interface) @ "own-class"',
+    ]);
+    assert.deepStrictEqual(read(FILE('needs = { any = ["published-name"], code = "E120", message = "m" }')).length, 1);
+  });
+
+  test('published-by-package before compiling: a name of security.toml is one the manifest publishes', () => {
+    const schemas = shippedSchemas(T399_STD);
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kq-t399-')));
+    const CART = '[package]\nname = "cart"\nversion = "1.5.0"\ntargets = ["kqd"]\n\n[mesh]\n\n[[bus.actor]]\nname = "cart"\nclass = "store.Basket"\nkind = "on-demand"\nfactory = "store.open"\n';
+    const check = (manifestText: string, security: string) => {
+      fs.writeFileSync(path.join(dir, 'koloq.toml'), manifestText);
+      fs.writeFileSync(path.join(dir, 'security.toml'), security);
+      return (checkGovernedFile('security.toml', parseToml(security).root, schemas, { root: parseToml(manifestText).root, dir }, security) ?? [])
+        .map(f => `${findingText(f)} @ ${security.slice(0, f.span[0]).split('\n').length}`);
+    };
+    try {
+      // koloq's test_the_targets_of_security_toml, the cases decided before compiling
+      assert.deepStrictEqual(check(CART, '[[access.name]]\ntarget = "kam:cart"\nroles = ["shop"]\n\n[[inspection]]\nname = "kam:cart"\narguments = "deny"\n'), []);
+      assert.deepStrictEqual(check(CART + '\n[[bus.actor]]\nname = "shop.front"\nclass = "store.Front"\nkind = "single"\n', '[[access.name]]\ntarget = "kam:shop.*"\nroles = ["shop"]\n'), []);
+      assert.deepStrictEqual(check(CART, '[[access.name]]\ntarget = "kam:cart.*"\nroles = ["shop"]\n'),
+        ['error[KAM-E120]: [[access.name]] target = "kam:cart.*": the package publishes no name under kam:cart.* @ 2']);
+      assert.deepStrictEqual(check(CART, '[[access.name]]\ntarget = "kam:carts"\nroles = ["shop"]\n\n[[inspection]]\nname = "kam:shop.*"\nstate = "deny"\n'), [
+        'error[KAM-E120]: [[access.name]] target = "kam:carts": the package publishes no name kam:carts @ 2',
+        'error[KAM-E120]: [[inspection]] name = "kam:shop.*": the package publishes no name under kam:shop.* @ 6',
+      ]);
+      assert.deepStrictEqual(check('[package]\nname = "cart_api"\nversion = "1.2.0"\n', '[[access.name]]\ntarget = "kam:cart"\nroles = ["shop"]\n'), [
+        'error[KAM-E120]: [[access.name]] target = "kam:cart": the package publishes no name: the roles and the inspection of a name go in the security.toml of the package that publishes it @ 2',
+      ]);
+      // the old prefix of a published name is told; the other checks are the build's
+      assert.deepStrictEqual(check(CART, '[[access.name]]\ntarget = "cnx:cart"\nroles = ["shop"]\n'), [
+        'error: [[access.name]] target = "cnx:cart": target is a published name ("kam:<name>" or "kam:<prefix>.*"), not "cnx:cart" (the prefix of a published name is kam:, no longer cnx:) @ 2',
+      ]);
+      assert.deepStrictEqual(check(CART, '[[access.interface]]\ntarget = "cart_api.Cartt"\nroles = ["customer"]\n'), []);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   test('a diagnostic shows the code of its error', async () => {

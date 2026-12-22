@@ -184,7 +184,7 @@ are listed in the *Koloq Project* view; **Compare Profiles** and **Export Profil
 |---|---|
 | `koloq.cliPath` | the directory of the Koloq commands (default: `KOLOQ_STD_BIN`, else `koloq` on `PATH`) |
 | `koloq.stdLibPath` | the standard library (default: `KOLOQ_STD_LIB`) |
-| `koloq.build.defaultProfile` | `debug`, `release`, or a profile of `koloq.toml` |
+| `koloq.build.defaultProfile` | `debug` or `release`, the profile builds start with |
 | `koloq.build.offline`, `koloq.build.locked` | build offline, or refuse a lock that would change |
 | `koloq.build.features` | the features to enable |
 | `koloq.build.indexUrl` | the package index for registry dependencies |

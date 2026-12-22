@@ -955,7 +955,7 @@
       "explorer/context": [
         {
           "command": "koloq.kqa.disassemble",
-          "when": "resourceExtname =~ /^\\.kq[oeld]$/",
+          "when": "resourceExtname =~ /^\\.kq[oxsd]$/",
           "group": "navigation@9"
         },
         {
@@ -1038,7 +1038,7 @@
               "stopOnEntry": {
                 "type": "boolean",
                 "description": "Pause at the start of main. Default: the `koloq.debug.stopOnEntry` setting (false): the program runs to the first breakpoint.",
-                "default": true
+                "default": false
               },
               "cwd": {
                 "type": "string",

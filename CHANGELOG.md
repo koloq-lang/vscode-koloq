@@ -7,6 +7,16 @@
   wider conditions, `required` under conditions, `values-with`, a conditional `reference`,
   `route`, `published-as` on an array table. An error a schema gives a code shows it as the
   diagnostic's code (`KAM-E102`). `[application]` is known at the root of a workspace.
+- In `[[bus.actor]]`, `class`, `factory` and `expose.*` complete from the package's code, as
+  koloq-lsp's `koloq/actorClasses` gives it, unbuilt: its actor classes, the functions whose
+  signature suits `kind` (`fn (key : string) -> <class>` for `"on-demand"`, `fn () -> <class>`
+  for `"actor-pool"`), the interfaces the element's class implements.
+- The schemas of koloq T399 read: `[[file]] needs` and the checks `published-by-package`
+  (made as you type in `security.toml`: a name the package does not publish) and
+  `interface-of-package`. A published name is written `kam:`, as koloq writes it.
+- Disassemble is offered in the explorer on `.kqx` and `.kqs` files (not on `.kqe`, `.kql`);
+  `stopOnEntry` proposed in `launch.json` is `false`, the setting's default; the README no
+  longer says `koloq.build.defaultProfile` takes a profile of `koloq.toml`.
 
 ## 0.20.1
 

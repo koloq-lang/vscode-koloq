@@ -146,6 +146,11 @@ async function restartLanguageServer(context: vscode.ExtensionContext): Promise<
   }
 }
 
+/** The running language client, for the extension's own requests (`koloq/actorClasses`); undefined when none runs. */
+export function languageClient(): LanguageClient | undefined {
+  return client?.isRunning() ? client : undefined;
+}
+
 /**
  * Stops the running Koloq Language Server.
  */

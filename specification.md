@@ -680,6 +680,28 @@ not know (`src/manifest/extschema.ts`, `extschemaEditor.ts`):
   elsewhere; `order = "increasing"`; `published-as` on an array table; the types `class` and
   `function` named relative to the package's module (`store.Basket`, `make`).
 
+**The checks of security.toml (koloq T399).** `[[file]]` takes `needs = { any = [...], code =
+…, message = … }`, `any` a non-empty list of `"published-name"` and `"exported-interface"`,
+`code` and `message` required, nothing else; `koloq build` checks it after compiling. The named
+checks `published-by-package` and `interface-of-package` are read; `published-by-package` is
+made before compiling, as `koloq` makes it: `"kam:<name>"` a name the manifest publishes (by
+`published-as`, any kind), `"kam:<prefix>.*"` covering one, a package that publishes none told
+where the value belongs. `interface-of-package` reads the code: `koloq build`'s. A published
+name and a target are written `kam:` (`ext:` for a target), a value written `cnx:` told so.
+`test-fixtures/t399-std` holds the schemas of that branch (2980b0d).
+
+**Values from the package's code (koloq T413).** After `key = ` in a described table of
+`koloq.toml`, a key whose `reference` reads the code is completed from koloq-lsp's
+`koloq/actorClasses` (koloq-lsp 1.4, the package's sources as they are, not built;
+`manifest/actorClasses.ts`): `class-in-package` the classes (`kind = "actor"`: the actor
+classes) relative to the package's module (`Cart`, `store.Store`); `function-of-package` the
+functions whose signature is the reference's for the element (`fn (string) -> <class>` with
+`kind = "on-demand"`, `fn () -> <class>` with `"actor-pool"`, the element's `class`, else any
+actor class); `implemented-interface` the interfaces the element's `class` implements (with
+`kind = "member"`, their members). A condition on the manifest is left to the checks; the
+element is read from its header to the next. An inline table (`expose = { … }`) is not
+completed. Without koloq-lsp, or one from before the request, nothing is offered.
+
 `[application]` (`name`) is a table of `koloq.toml`, at the root of a workspace only.
 `test-fixtures/kam-a1` holds the examples of A.1 section 5: they give no diagnostic but
 `acme.converter`'s name, which `koloq` refuses too (2.2: no `.` in a package name).
@@ -1597,6 +1619,7 @@ vscode-koloq/
     manifest/lockCheck.ts              lock check on save, "Lock now" lens (9.2 bis)
     manifest/config.ts, policy.ts      ~/.koloq/config.toml and *.policy.toml (9.2 ter)
     manifest/extschema.ts, extschemaEditor.ts  configuration schemas (9.2 ter)
+    manifest/actorClasses.ts           class, factory, expose completed from koloq/actorClasses (9.2 ter)
     packages/addWizard.ts              the Add Dependency wizard
     packages/importFix.ts              quick fix of an unresolved import
     packages/release.ts                Release Package

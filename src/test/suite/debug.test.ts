@@ -186,4 +186,11 @@ suite('Debugging with koloq-dap', () => {
       fs.rmSync(root, { recursive: true, force: true });
     }
   });
+
+  test('stopOnEntry proposed in launch.json is the setting\'s default, false', () => {
+    const contributes = vscode.extensions.getExtension('koloq.koloq-vscode')!.packageJSON.contributes;
+    const launch = contributes.debuggers.find((d: { type: string }) => d.type === 'koloq').configurationAttributes.launch.properties;
+    assert.strictEqual(contributes.configuration.properties['koloq.debug.stopOnEntry'].default, false);
+    assert.strictEqual(launch.stopOnEntry.default, false);
+  });
 });

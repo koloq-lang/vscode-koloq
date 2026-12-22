@@ -89,4 +89,16 @@ suite('Disassembly listings', () => {
     assert.strictEqual((tab!.input as vscode.TabInputCustom).viewType, 'koloq.binaryViewer');
     await vscode.window.tabGroups.close(tab!);
   });
+
+  test('the explorer offers Disassemble on the compiled files, .kqo, .kqx, .kqs and .kqd', () => {
+    const menus = vscode.extensions.getExtension('koloq.koloq-vscode')!.packageJSON.contributes.menus['explorer/context'] as { command: string; when: string }[];
+    const when = menus.find(m => m.command === 'koloq.kqa.disassemble')!.when;
+    const pattern = /resourceExtname =~ \/(.*)\/$/.exec(when)![1].replace(/\\\\/g, '\\');
+    for (const ext of ['.kqo', '.kqx', '.kqs', '.kqd']) {
+      assert.match(ext, new RegExp(pattern), ext);
+    }
+    for (const ext of ['.kqe', '.kql', '.kqp', '.kq']) {
+      assert.doesNotMatch(ext, new RegExp(pattern), ext);
+    }
+  });
 });

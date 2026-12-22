@@ -4,6 +4,7 @@ import * as fs from 'fs';
 import * as nodePath from 'path';
 import * as vscode from 'vscode';
 import { resolveToolchain } from '../build/resolver';
+import { describedValueItems } from './actorClasses';
 import { gitRefs, indexPackages, indexVersions, stringItems } from './remoteCompletion';
 import { parseToml, TomlTable } from './toml';
 import {
@@ -171,6 +172,13 @@ class ManifestCompletion implements vscode.CompletionItemProvider {
       const remote = await this.dependencyString(document, position, path, prefix);
       if (remote) {
         return remote;
+      }
+    }
+    if (path.length > 0 && !keysOf(path) && document.uri.scheme === 'file' && !openInlineTable(prefix)) {
+      // a key of a table a schema describes, whose values come from the package's code (`class`, `factory`, `expose.*`)
+      const described = await describedValueItems(document, position, path, prefix);
+      if (described) {
+        return described;
       }
     }
     const items = this.local(document, position, prefix);

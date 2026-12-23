@@ -14,6 +14,9 @@
 - The schemas of koloq T399 read: `[[file]] needs` and the checks `published-by-package`
   (made as you type in `security.toml`: a name the package does not publish) and
   `interface-of-package`. A published name is written `kam:`, as koloq writes it.
+- A schema key may carry `malformed = "<name>"` beside `pattern`: a value that does not match reads
+  `the capability `*` is malformed: <message>` (koloq 2.19), as `koloq build` says it, instead of
+  `must match '<pattern>'`; a string element of an array under a `pattern` reads the same way.
 - Disassemble is offered in the explorer on `.kqx` and `.kqs` files (not on `.kqe`, `.kql`);
   `stopOnEntry` proposed in `launch.json` is `false`, the setting's default; the README no
   longer says `koloq.build.defaultProfile` takes a profile of `koloq.toml`.

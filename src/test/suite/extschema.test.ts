@@ -400,6 +400,20 @@ suite('configuration schemas', () => {
     has(out, 'error[KAM-E001]: koloq.toml:19: unknown table [bus.actors] (mesh: did you mean [bus.actor]?)');
   });
 
+  test('a malformed capability reads as koloq build says it (`malformed` of a key)', () => {
+    const cart = fs.readFileSync(path.join(A1, 'cart', 'koloq.toml'), 'utf8');
+    const star = cart.replace('    "service:http:*.partner.com",\n', '    "service:http:*.partner.com",\n    "*",\n');
+    assert.notStrictEqual(star, cart);
+    const why = 'a capability is "service:<service>:<target>[:<mode>]", and a joker "*." only leads its target';
+    assert.deepStrictEqual(manifestProblems(star, MESH_STD(), path.join(A1, 'cart')).filter(p => p.code).map(p => `${p.code}: ${p.message}`),
+      [`KAM-E105: the capability \`*\` is malformed: ${why}`]);
+    // a schema may write the attribute, a string
+    const schema = (extra: string) => 'format = 1\nname = "demo"\n\n[applies]\ntables = ["demo"]\n\n[[table]]\nfile = "manifest"\npath = "demo"\nabout = "d"\n\n'
+      + `[[table.key]]\nname = "tag"\ntype = "string"\npattern = '[a-z]+'\nabout = "a tag"\n${extra}`;
+    assert.deepStrictEqual(readSchema(schema('malformed = "tag"\nmessage = "lowercase letters"\n'), 'demo.schema.toml').problems, []);
+    assert.ok(readSchema(schema('malformed = 3\n'), 'demo.schema.toml').problems.some(p => p.message.includes('malformed')));
+  });
+
   test('the common rules on headers (A.1 § 1.7, rules 17 and 18), as koloq refuses them', () => {
     const problems = (text: string) => manifestProblems(text, MESH_STD()).filter(p => p.code)
       .map(p => `error[${p.code}]: koloq.toml:${text.slice(0, p.span[0]).split('\n').length}: ${p.message}`);

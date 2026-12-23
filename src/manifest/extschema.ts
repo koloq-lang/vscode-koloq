@@ -46,7 +46,7 @@ export const NEEDS_KINDS = ['published-name', 'exported-interface'];
 export const TABLE_KEYS = ['file', 'path', 'names', 'array', 'extends', 'for', 'about', 'rule', 'one-of', 'reference', 'key',
   'with', 'message', 'unique', 'code'];
 export const KEY_KEYS = ['name', 'type', 'items', 'values', 'pattern', 'min', 'max', 'above', 'required', 'default',
-  'family', 'stronger', 'with', 'without', 'typed-by', 'about', 'message', 'rule', 'renamed', 'example', 'code', 'values-with', 'order'];
+  'family', 'stronger', 'with', 'without', 'typed-by', 'about', 'message', 'malformed', 'rule', 'renamed', 'example', 'code', 'values-with', 'order'];
 
 /** The only attributes of a key that is an old name (`renamed`). */
 export const RENAMED_KEYS = ['name', 'renamed', 'example', 'about'];
@@ -111,6 +111,8 @@ export interface KeySpec {
   typedBy: string;
   about: string;
   message: string;
+  /** `malformed`: what a value that does not match `pattern` is called (`capability`); '' for none. */
+  malformed: string;
   rule: string;
   /** The key's new name: this one is an old name, always refused. */
   renamed: string;
@@ -607,7 +609,7 @@ function readKey(k: TomlTable, fail: Fail, only: Only, str: Str, strs: Strs, par
     name: str(k, 'name', what), types: [], items: '', values: [], pattern: str(k, 'pattern', what), min: '', max: '', above: '',
     required: false, requiredWhen: [], defaultValue: '', family: '', conditions: [], valuesWith: [], order: '', code: '',
     without: strs(k, 'without', what), typedBy: str(k, 'typed-by', what),
-    about: str(k, 'about', what), message: str(k, 'message', what), rule: str(k, 'rule', what),
+    about: str(k, 'about', what), message: str(k, 'message', what), malformed: str(k, 'malformed', what), rule: str(k, 'rule', what),
     renamed: '', example: '', owner: '', ofBase: false, tightened: false, written: [...k.entries.keys()], span: nameSpan,
   };
   if (!k.entries.has('name')) {
@@ -836,7 +838,7 @@ function mergeKey(fail: (span: Span, message: string) => void, p: string, baseNa
   ext.defaultValue = base.defaultValue;
   ext.default = base.default;
   ext.about = base.about;
-  for (const [a, f] of [['rule', 'rule'], ['message', 'message'], ['typed-by', 'typedBy'], ['family', 'family']] as const) {
+  for (const [a, f] of [['rule', 'rule'], ['message', 'message'], ['malformed', 'malformed'], ['typed-by', 'typedBy'], ['family', 'family']] as const) {
     if (!written(a)) {
       ext[f] = base[f];
     }
@@ -1346,6 +1348,17 @@ const keyCode = (spec: TableSpec, key: KeySpec) => key.code || spec.code;
 /** What a refused value written with the old prefix of a published name adds to its message. */
 const oldPrefix = (v: TomlValue) => v.kind === 'string' && v.value.startsWith('cnx:') ? ' (the prefix of a published name is kam:, no longer cnx:)' : '';
 
+/**
+ * A string that does not match the key's pattern: the value named by what it is
+ * (`the capability `*` is malformed: <why>`) when the schema says it, else the pattern itself.
+ */
+function patternFailure(where: string, key: KeySpec, v: TomlValue): string {
+  if (key.malformed && v.kind === 'string') {
+    return `the ${key.malformed} \`${v.value}\` is malformed: ${key.message || key.about}${oldPrefix(v)}`;
+  }
+  return withMessage(`${where} must match '${key.pattern}', not ${valueText(v)}${oldPrefix(v)}`, key);
+}
+
 function checkValue(w: Walk, p: string[], table: TomlTable, key: KeySpec, v: TomlValue, code = ''): void {
   const where = `${key.name}${inPlace(w, p)}`;
   let types = key.types;
@@ -1356,7 +1369,7 @@ function checkValue(w: Walk, p: string[], table: TomlTable, key: KeySpec, v: Tom
   const ty = types.find(t => hasType(t, v, key));
   if (!ty) {
     if (types.length === 1 && types[0] === 'string' && v.kind === 'string' && key.pattern) {
-      w.error(v.span, withMessage(`${where} must match '${key.pattern}', not ${valueText(v)}${oldPrefix(v)}`, key), code);
+      w.error(v.span, patternFailure(where, key, v), code);
     } else if (types.length === 1 && types[0] === 'enum' && v.kind === 'string') {
       w.error(v.span, withMessage(`${valueText(v)} is not allowed for ${where} (${key.values.map(x => `"${x}"`).join(', ')})`, key), code);
     } else {
@@ -1367,6 +1380,10 @@ function checkValue(w: Walk, p: string[], table: TomlTable, key: KeySpec, v: Tom
   if (ty === 'array' && v.kind === 'array') {
     const bad = v.items.find(i => !hasType(key.items, i, key));
     if (bad) {
+      if (key.items === 'string' && bad.kind === 'string' && key.pattern) {
+        w.error(bad.span, patternFailure(`an element of ${where}`, key, bad), code);
+        return;
+      }
       w.error(bad.span, withMessage(`an element of ${where} is ${TYPE_SHOWN[key.items] ?? key.items}, not ${valueText(bad)}${oldPrefix(bad)}`, key), code);
       return;
     }
@@ -1688,7 +1705,7 @@ function checkRoute(w: Walk, table: TomlTable, spec: TableSpec, ref: Reference):
 /** A key with nothing but a name, to type a name the author writes. */
 function plainKey(name: string): KeySpec {
   return { name, types: [], items: '', values: [], pattern: '', min: '', max: '', above: '', required: false, requiredWhen: [], defaultValue: '', family: '',
-    conditions: [], valuesWith: [], order: '', code: '', without: [], typedBy: '', about: '', message: '', rule: '', renamed: '', example: '', owner: '', ofBase: false,
+    conditions: [], valuesWith: [], order: '', code: '', without: [], typedBy: '', about: '', message: '', malformed: '', rule: '', renamed: '', example: '', owner: '', ofBase: false,
     tightened: false, written: [], span: [0, 0] };
 }
 

@@ -361,6 +361,7 @@ export function descriptorText(className: string): string {
     '[mailbox]',
     '# limit = 1000                # no bound by default',
     '# when_full = "reject"        # "wait", "drop-oldest"',
+    '# expired = "run"             # "drop"',
     '',
   ].join('\n');
 }

@@ -69,10 +69,12 @@ suite('Runtime files', () => {
     assert.deepStrictEqual(toml('[actor]\nclass = "W"\n[restart]\npolicy = "always"\npolicy = "never"\n'), ["5: invalid TOML: 'policy' is defined twice"]);
     assert.deepStrictEqual(toml('[actor]\nclass = "W"\nclass = "V"\n'), ["3: invalid TOML: 'class' is defined twice"]);
     assert.deepStrictEqual(messages(checkDescriptor(parseRuntimeFile(
-      '[actor]\nclass = "W"\nheap_size = "lots"\n[mailbox]\nlimit = 0\nwhen_full = "spill"\n'))), [
+      '[actor]\nclass = "W"\nheap_size = "lots"\n[mailbox]\nlimit = 0\nwhen_full = "spill"\nexpired = "skip"\n'))), [
       'error: line 3: [actor].heap_size must be a size in a string, as `kqvm --heap-size` takes it (`heap_size = "64M"`, "3G"), or a number of bytes: heap_size = "lots"',
       'error: line 5: [mailbox].limit must be an integer from 1 to 2147483647: limit = 0',
-      'error: line 6: [mailbox].when_full must be "reject", "wait" or "drop-oldest": when_full = "spill"']);
+      'error: line 6: [mailbox].when_full must be "reject", "wait" or "drop-oldest": when_full = "spill"',
+      // koloq's tests/lang/modules/runtime basics (a20): the same text
+      'error: line 7: [mailbox].expired must be "run" or "drop": expired = "skip"']);
     assert.deepStrictEqual([parseSize('64M'), parseSize('1.5k'), parseSize('3GB'), parseSize('0'), parseSize('-1M'), parseSize('64X')],
       [64 * 1024 * 1024, 1536, 3 * 1024 ** 3, 0, 0, 0]);
     // ignored, so that a descriptor of a later version still loads (2.3)

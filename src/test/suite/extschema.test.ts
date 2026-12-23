@@ -98,6 +98,10 @@ suite('configuration schemas', () => {
     assert.deepStrictEqual(checkFile('manifest', parseToml('[demo_alone]\nclass = "a.B"\n[other]\n').root, ['package'], alone, parseToml('[demo_alone]\n').root).findings, []);
   });
 
+  /** The keys runtime.schema.toml gives [mailbox] of a descriptor, in its order: what an unknown key of it lists. */
+  const mailboxKeys = (base: Schema) => base.tables.find(t => t.file === 'descriptor' && t.segments.join('.') === 'mailbox')!
+    .keys.filter(k => !k.renamed).map(k => k.name).join(', ');
+
   test('keys the author names, the base extended, published names, a schema applying to a file', () => {
     const FORMS = [
       'format = 1', 'name = "forms"', 'extends = "runtime"', '[applies]', 'tables = ["forms"]', 'files = ["security"]',
@@ -117,6 +121,7 @@ suite('configuration schemas', () => {
       'extends = true is no longer read: write extends = "runtime" at the top of the file @ extends',
     ]);
     const base = readSchema(fs.readFileSync(RUNTIME_SCHEMA(), 'utf8'), 'runtime.schema.toml').schema!;
+    const mailbox = mailboxKeys(base);
     const forms = readSchema(FORMS, 'forms.schema.toml').schema!;
     assert.deepStrictEqual(resolve([base, forms]), []);
     const descriptor = '[actor]\nclass = "a.B"\n[attributes]\ncustomer = "string"\nCustomer = "int"\nregion = "place"\n[mailbox]\nlimit = 0\nalert_above = 1.5\nalert_abov = 1\n';
@@ -126,7 +131,7 @@ suite('configuration schemas', () => {
       'error: the key \'Customer\' of [attributes] is not a key ("retry_limit") @ Customer',
       'error: "place" is not allowed for <attribute> in [attributes] ("string", "int", "bool") @ "place"',
       'error: alert_above in [mailbox] must be in ]0, 1], not 1.5 @ 1.5',
-      "error: unknown key 'alert_abov' in [mailbox] (runtime: limit, when_full; forms: alert_above) @ alert_abov",
+      `error: unknown key 'alert_abov' in [mailbox] (runtime: ${mailbox}; forms: alert_above) @ alert_abov`,
     ]);
     assert.ok(result.based);
 
@@ -175,7 +180,7 @@ suite('configuration schemas', () => {
     assert.deepStrictEqual(findings('[mailbox]\nlimit = 0\n', tight, '[tight]\n'), []);
     // the base alone: what no schema describes is a warning
     assert.deepStrictEqual(findings('[mailbox]\nlimit = 2000\nlimt = 1\n[durability]\n', tight, ''), [
-      "warning: unknown key 'limt' in [mailbox] (runtime: limit, when_full)",
+      `warning: unknown key 'limt' in [mailbox] (runtime: ${mailboxKeys(base())})`,
       "warning: unknown table [durability] (not runtime's)",
     ]);
     assert.deepStrictEqual(findings('[durability]\n', [base()], ''), ["warning: unknown table [durability] (not runtime's)"]);
@@ -401,7 +406,8 @@ suite('configuration schemas', () => {
   });
 
   test('a malformed capability reads as koloq build says it (`malformed` of a key)', () => {
-    const cart = fs.readFileSync(path.join(A1, 'cart', 'koloq.toml'), 'utf8');
+    // read as LF: a checkout with core.autocrlf gives the fixture CRLF
+    const cart = fs.readFileSync(path.join(A1, 'cart', 'koloq.toml'), 'utf8').replace(/\r\n/g, '\n');
     const star = cart.replace('    "service:http:*.partner.com",\n', '    "service:http:*.partner.com",\n    "*",\n');
     assert.notStrictEqual(star, cart);
     const why = 'a capability is "service:<service>:<target>[:<mode>]", and a joker "*." only leads its target';

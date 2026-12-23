@@ -161,6 +161,7 @@ export const DESCRIPTOR_KEYS: Record<string, KeySpec[]> = {
   mailbox: [
     { key: 'limit', kind: 'integer', min: 1, example: '1000', doc: 'The messages of methods that may wait in the mailbox of an actor of the class; the lifecycle messages never count. No bound by default.' },
     { key: 'when_full', kind: 'choice', choices: ['reject', 'wait', 'drop-oldest'], default: '"reject"', doc: 'What a message meets when the mailbox is full: refused, its sender waiting for room within its call time limit, or replacing the oldest waiting message.' },
+    { key: 'expired', kind: 'choice', choices: ['run', 'drop'], default: '"run"', doc: 'A call of this process whose caller\'s deadline (`await ... within`) passed before it began: run with no time left, or dropped and counted (`ActorInfo.expired()`). A call under its chain\'s deadline, or from another node, is dropped under either; a call without a reply has no deadline.' },
   ],
   stream: [
     { key: 'credits', kind: 'integer', min: 1, default: '16', doc: 'The values a stream of a method of the class may hold for its reader.' },
@@ -187,6 +188,7 @@ export const BUILD_SECTIONS = ['lifecycle', 'relations'];
 export const RUNTIME_KEYS: Record<'runtime' | 'pool', KeySpec[]> = {
   runtime: [
     { key: 'call_wait_timeout', kind: 'duration', min: 1, example: '30s', doc: 'How long an `await` waits for its reply (language 11.8.2); none by default. Not under the debugger.' },
+    { key: 'remote_timeout', kind: 'duration', min: 1, default: '"30s"', doc: 'How long an `await` of an actor of another node waits when nothing else bounds it (language 11.8.6); `kqvm --remote-timeout` takes priority.' },
   ],
   pool: [
     { key: 'threads', kind: 'integer', min: 1, default: 'one per core', doc: 'The number of workers of the pool; `kqvm --workers <n>` takes priority for the pool `actors`.' },

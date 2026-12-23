@@ -24,8 +24,9 @@
   default, or `"drop"`, what becomes of a call whose caller's deadline passed before it began;
   a wrong value reads `[mailbox].expired must be "run" or "drop"`, as the VM says it, and a new
   descriptor names it. `runtime.toml` knows `[runtime] remote_timeout` (a duration, `"30s"` by
-  default): how long an `await` of another node's actor waits when nothing else bounds it. The profiler names the natives of koloq's catalog as it is now
-  (`actor_expired`, `link_*`, `metrics_*` among them).
+  default): how long an `await` of another node's actor waits when nothing else bounds it. The
+  profiler names the natives of koloq's catalog as it is now (`actor_expired`, `link_*`,
+  `metrics_*` among them).
 
 ## 0.20.1
 

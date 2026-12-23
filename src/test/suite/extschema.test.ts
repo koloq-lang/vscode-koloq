@@ -122,6 +122,8 @@ suite('configuration schemas', () => {
     ]);
     const base = readSchema(fs.readFileSync(RUNTIME_SCHEMA(), 'utf8'), 'runtime.schema.toml').schema!;
     const mailbox = mailboxKeys(base);
+    // the list is read by readSchema, the code under test: once, the schema of koloq main as it is written
+    assert.strictEqual(mailbox, 'limit, when_full, expired');
     const forms = readSchema(FORMS, 'forms.schema.toml').schema!;
     assert.deepStrictEqual(resolve([base, forms]), []);
     const descriptor = '[actor]\nclass = "a.B"\n[attributes]\ncustomer = "string"\nCustomer = "int"\nregion = "place"\n[mailbox]\nlimit = 0\nalert_above = 1.5\nalert_abov = 1\n';
